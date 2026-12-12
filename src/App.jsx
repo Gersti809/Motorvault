@@ -43,15 +43,16 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
-// KONSTANTEN FÜR PERFORMANCE, PAGINATION & UI-ANIMATIONEN
+// KONSTANTEN FÜR PERFORMANCE, PAGINATION & GPU-BESCHLEUNIGTE UI-ANIMATIONEN
 // ============================================================================
 
 const PAGE_SIZE = 24;
 const WIKIMEDIA_BATCH_SIZE = 40;
+const CARD_THUMB_WIDTH = 900;
 
-// Wiederverwendbare Left-to-Right Underline Hover-Animation in Hellblau (Sky-400)
+// Snappy Left-to-Right Underline Hover-Animation in Hellblau (Sky-400) mit GPU-Hint
 const UNDERLINE_HOVER_CLASS =
-  "relative inline-flex items-center gap-1 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[2px] after:w-full after:bg-sky-400 after:scale-x-0 after:origin-left after:transition-transform after:duration-300 group-hover:after:scale-x-100 hover:after:scale-x-100";
+  "relative inline-flex items-center gap-1 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[2px] after:w-full after:bg-sky-400 after:scale-x-0 after:origin-left after:will-change-transform after:transition-transform after:duration-200 after:ease-out group-hover:after:scale-x-100 hover:after:scale-x-100";
 
 // ============================================================================
 // DATENBANK: IKONISCHE FAHRZEUGE MIT WIKIPEDIA SUMMARY API & STAMMBAUM
@@ -72,7 +73,7 @@ const VEHICLES = [
     drivetrainShort: 'Heckantrieb (FR)',
     family: 'BMW M3',
     familyOrder: 1,
-    predecessorId: null,
+    predecessorId: 'bmw-323i-e21',
     successorId: 'bmw-m3-e36',
     wikiSummaryTitle: null, // Baureihen-spezifisches HD-Originalfoto direkt über Wikimedia Commons
     wikiFile: 'File:BMW M3 E30 (5698107755).jpg',
@@ -177,7 +178,7 @@ const VEHICLES = [
     family: 'BMW M3',
     familyOrder: 3,
     predecessorId: 'bmw-m3-e36',
-    successorId: null,
+    successorId: 'bmw-m3-csl-e46',
     wikiSummaryTitle: null,
     wikiFile: 'File:BMW M3 E46 Coupe.JPG',
     wikiFallbackFile: 'File:BMW M3 E46 Cabrio side.JPG',
@@ -683,16 +684,1177 @@ const VEHICLES = [
     history:
       'Zum 90. Geburtstag der Scuderia Ferrari vorgestellt, sprengte der SF90 Stradale als erstes Serien-Plug-in-Hybrid-Modell aus Maranello die magische 1.000-PS-Grenze. Zwei Elektromotoren an der Vorderachse (RAC-e Torque Vectoring) und ein weiterer zwischen dem 780 PS starken V8-Biturbo und dem neuen Achtgang-Doppelkupplungsgetriebe katapultieren ihn in atemberaubenden 2,5 Sekunden auf Tempo 100. Dank aktiver „Shut-Off Gurney“-Aerodynamik am Heck übertraf er sogar den LaFerrari auf der Teststrecke in Fiorano.',
   },
+  {
+    id: 'bmw-1500-neue-klasse',
+    brand: 'BMW',
+    model: '1500 „Neue Klasse“',
+    generation: 'Typ 115',
+    fullName: 'BMW 1500 „Neue Klasse“',
+    subtitle: 'Die sportliche Mittelklasse-Limousine, die BMW rettete',
+    years: '1962–1966',
+    startYear: 1962,
+    epoch: '1960er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Neue Klasse & 3er',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-2002-turbo-e20',
+    wikiSummaryTitle: 'BMW_New_Class',
+    wikiFile: 'File:BMW 1500 (1963) (52858551100).jpg',
+    wikiFallbackFile: 'File:BMW 1500 side.jpg',
+    specs: {
+      hp: 80,
+      kw: 59,
+      torqueNm: 118,
+      zeroToHundred: 15.0,
+      topSpeedKmh: 150,
+      weightKg: 1060,
+      engine: '1,5 l Reihenvierzylinder-Saugmotor (M10), 8V',
+      engineCode: 'M10B15 (M115)',
+      aspiration: 'Saugmotor (Solex-Fallstromvergaser)',
+      redlineRpm: 6000,
+      displacement: '1.499 cm³',
+      transmission: '4-Gang Schaltgetriebe',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,44',
+      fuelConsumption: '9,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '23.554 Exemplare (1500)',
+      originalPrice: '9.485 DM (~4.850 €)',
+      collectorValue: '28.000 – 48.000 €',
+      designer: 'Wilhelm Hofmeister & Giovanni Michelotti',
+      funFact:
+        'Mit dem 1500 debütierte der weltberühmte „Hofmeister-Knick“ in der C-Säule, der bis heute ein zentrales Designmerkmal fast aller BMW-Modelle ist.',
+      rivals: ['Alfa Romeo Giulia TI', 'Mercedes-Benz 190 (W110)', 'Ford Taunus 17M'],
+    },
+    history:
+      'Auf der IAA 1961 enthüllt, begründete die „Neue Klasse“ das Segment der sportlichen Mittelklasse-Limousine und sicherte BMW das wirtschaftliche Überleben. Ihr neu konstruierter M10-Vierzylinder bildete über Jahrzehnte das Rückgrat der Marke bis hin zum Formel-1-Weltmeistermotor.',
+  },
+  {
+    id: 'bmw-2002-turbo-e20',
+    brand: 'BMW',
+    model: '2002 turbo',
+    generation: 'E20',
+    fullName: 'BMW 2002 turbo (E20)',
+    subtitle: 'Europas erstes Serienauto mit Abgasturbolader',
+    years: '1973–1975',
+    startYear: 1973,
+    epoch: '1970er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Neue Klasse & 3er',
+    familyOrder: 2,
+    predecessorId: 'bmw-1500-neue-klasse',
+    successorId: 'bmw-323i-e21',
+    wikiSummaryTitle: 'BMW_02_Series',
+    wikiFile: 'File:BMW 2002 turbo (1974).jpg',
+    wikiFallbackFile: 'File:1974 BMW 2002 Turbo.jpg',
+    specs: {
+      hp: 170,
+      kw: 125,
+      torqueNm: 240,
+      zeroToHundred: 7.0,
+      topSpeedKmh: 211,
+      weightKg: 1080,
+      engine: '2,0 l Reihenvierzylinder-Turbo (M10), KKK-Lader',
+      engineCode: 'M31 (M10 Turbo)',
+      aspiration: 'Turbolader (KKK, 0,55 bar, Kugelfischer-Einspritzung)',
+      redlineRpm: 6400,
+      displacement: '1.990 cm³',
+      transmission: '4-Gang Schaltgetriebe (optional 5-Gang)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,41',
+      fuelConsumption: '13,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '1.672 Exemplare',
+      originalPrice: '18.720 DM (~9.570 €)',
+      collectorValue: '115.000 – 185.000 €',
+      designer: 'Georg Bertram & Manfred Rennen',
+      funFact:
+        'Der berühmte spiegelverkehrte „2002 turbo“-Schriftzug auf dem Frontspoiler sorgte mitten in der Ölkrise 1973 für politische Debatten und wurde ab Werk nur noch beigelegt.',
+      rivals: ['Porsche 911 Carrera 2.7', 'Ford Capri RS 2600', 'Alfa Romeo 2000 GTV'],
+    },
+    history:
+      'Als erstes europäisches Serienfahrzeug mit Abgasturbolader schockierte der 2002 turbo 1973 die Sportwagenwelt mit brutalem Schub und angenieteten Kotflügelverbreiterungen. Durch die einsetzende Ölkrise blieb die Stückzahl auf nur 1.672 Einheiten begrenzt.',
+  },
+  {
+    id: 'bmw-323i-e21',
+    brand: 'BMW',
+    model: '323i',
+    generation: 'E21',
+    fullName: 'BMW 323i (E21)',
+    subtitle: 'Der erste 3er BMW mit seidenweichem Reihensechszylinder',
+    years: '1975–1983',
+    startYear: 1975,
+    epoch: '1970er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Neue Klasse & 3er',
+    familyOrder: 3,
+    predecessorId: 'bmw-2002-turbo-e20',
+    successorId: 'bmw-m3-e30',
+    wikiSummaryTitle: 'BMW_3_Series_(E21)',
+    wikiFile: 'File:BMW E21 323i.jpg',
+    wikiFallbackFile: 'File:BMW 323i E21.jpg',
+    specs: {
+      hp: 143,
+      kw: 105,
+      torqueNm: 190,
+      zeroToHundred: 8.7,
+      topSpeedKmh: 190,
+      weightKg: 1135,
+      engine: '2,3 l Reihensechszylinder-Saugmotor (M20B23), 12V',
+      engineCode: 'M20B23',
+      aspiration: 'Saugmotor (Bosch K-Jetronic)',
+      redlineRpm: 6400,
+      displacement: '2.315 cm³',
+      transmission: '4-Gang Schaltgetriebe (optional 5-Gang Schon-/Sportgetriebe)',
+      weightDistribution: '54:46',
+      dragCoefficient: '0,44',
+      fuelConsumption: '11,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '137.107 Exemplare (323i)',
+      originalPrice: 'ca. 22.850 DM (~11.680 €)',
+      collectorValue: '28.000 – 52.000 €',
+      designer: 'Paul Bracq',
+      funFact:
+        'Der E21 führte das zum Fahrer geneigte Cockpit ein und bot als 323i eine markante Doppelrohr-Auspuffanlage links und rechts sowie Scheibenbremsen an allen vier Rädern.',
+      rivals: ['Alfa Romeo Alfetta GTV 2.0', 'Ford Capri 2.3 S', 'Volkswagen Golf GTI'],
+    },
+    history:
+      'Als erster Vertreter der legendären 3er-Reihe löste der E21 die 02-Serie ab und brachte mit dem ab 1978 gebauten 323i erstmals einen Reihensechszylinder in die kompakte Mittelklasse. Sein agiles Fahrwerk und die Doppelscheinwerfer prägten das Markenimage nachhaltig.',
+  },
+  {
+    id: 'bmw-m3-csl-e46',
+    brand: 'BMW',
+    model: 'M3 CSL',
+    generation: 'E46',
+    fullName: 'BMW M3 CSL (E46)',
+    subtitle: 'Carbon-Airbox, 110 kg Diät und legendäres Ansauggeräusch',
+    years: '2003',
+    startYear: 2003,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M3',
+    familyOrder: 4,
+    predecessorId: 'bmw-m3-e46',
+    successorId: 'bmw-m3-e92',
+    wikiSummaryTitle: null,
+    wikiFile: 'File:Black BMW M3 CSL E46 fr.jpg',
+    wikiFallbackFile: 'File:Black BMW M3 CSL E46 rr.jpg',
+    specs: {
+      hp: 360,
+      kw: 265,
+      torqueNm: 370,
+      zeroToHundred: 4.9,
+      topSpeedKmh: 250,
+      weightKg: 1385,
+      engine: '3,2 l Hochdrehzahl-R6 (S54B32HP) mit Carbon-Airbox',
+      engineCode: 'S54B32HP',
+      aspiration: 'Saugmotor (Carbon-Airbox, 6 Einzeldrosseln)',
+      redlineRpm: 8000,
+      displacement: '3.246 cm³',
+      transmission: '6-Gang SMG II mit Drivelogic',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,33',
+      fuelConsumption: '11,9 L/100 km',
+      nuerburgringTime: '7:50 min (Sport Auto Supertest)',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: '1.383 Exemplare',
+      originalPrice: '85.000 €',
+      collectorValue: '125.000 – 195.000 €',
+      designer: 'Ulf Weidhase (BMW M GmbH)',
+      funFact:
+        'Um exakt 110 kg gegenüber dem regulären M3 E46 einzusparen, erhielt der CSL ein Sichtcarbon-Dach, Dünnglas-Heckscheibe und sogar einen Kofferraumboden aus stabiler Wabenpappe.',
+      rivals: ['Porsche 911 GT3 (996.2)', 'Ferrari 360 Challenge Stradale', 'Mercedes-Benz CLK DTM AMG'],
+    },
+    history:
+      'Das Kürzel „Coupé Sport Leichtbau“ kehrte 2003 mit dem M3 CSL in Reinform zurück: Dank Carbon-Dach, Semi-Slicks und der ikonischen Carbon-Airbox brüllte der auf 360 PS erstarkte S54-Sechszylinder in 7:50 Minuten über die Nordschleife. Nur 1.383 Exemplare wurden gefertigt.',
+  },
+  {
+    id: 'bmw-m3-e92',
+    brand: 'BMW',
+    model: 'M3',
+    generation: 'E92',
+    fullName: 'BMW M3 (E92)',
+    subtitle: 'Der einzige Serien-M3 mit 8.400/min-V8-Saugmotor',
+    years: '2007–2013',
+    startYear: 2007,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M3',
+    familyOrder: 5,
+    predecessorId: 'bmw-m3-csl-e46',
+    successorId: 'bmw-m3-f80',
+    wikiSummaryTitle: 'BMW_3_Series_(E90)',
+    wikiFile: 'File:BMW M3 E92 side.jpg',
+    wikiFallbackFile: 'File:BMW M3 Coupe (E92).jpg',
+    specs: {
+      hp: 420,
+      kw: 309,
+      torqueNm: 400,
+      zeroToHundred: 4.8,
+      topSpeedKmh: 250,
+      weightKg: 1655,
+      engine: '4,0 l Hochdrehzahl-V8-Saugmotor (S65B40), 32V',
+      engineCode: 'S65B40',
+      aspiration: 'Saugmotor (8 Einzeldrosselklappen)',
+      redlineRpm: 8400,
+      displacement: '3.999 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 7-Gang M DKG)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '12,4 L/100 km',
+      nuerburgringTime: '8:05 min (Sport Auto Supertest)',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: '40.092 Exemplare (E92 Coupé)',
+      originalPrice: 'ab 66.650 €',
+      collectorValue: '42.000 – 72.000 €',
+      designer: 'Marc Michael Markefka',
+      funFact:
+        'Der direkt vom M5-V10 abgeleitete S65-V8 war dank Aluminium-Silizium-Kurbelgehäuse rund 15 Kilogramm leichter als der Vorgänger-Reihensechszylinder aus dem E46.',
+      rivals: ['Mercedes-Benz C 63 AMG (W204)', 'Audi RS 5 (8T)', 'Lexus IS F'],
+    },
+    history:
+      'Als bislang einziger Serien-M3 setzte die vierte Generation auf einen frei saugenden V8 mit acht Einzeldrosselklappen und einer Nenndrehzahl bis 8.400 U/min. Serienmäßiges Carbon-Dach und charakteristischer Powerdome machten das E92 Coupé zur zeitlosen Klang-Ikone.',
+  },
+  {
+    id: 'bmw-m3-f80',
+    brand: 'BMW',
+    model: 'M3',
+    generation: 'F80',
+    fullName: 'BMW M3 (F80)',
+    subtitle: 'Rückkehr zum Reihensechszylinder – erstmals mit Biturbo-Power',
+    years: '2014–2018',
+    startYear: 2014,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M3',
+    familyOrder: 6,
+    predecessorId: 'bmw-m3-e92',
+    successorId: 'bmw-m3-competition-g80',
+    wikiSummaryTitle: 'BMW_3_Series_(F30)',
+    wikiFile: 'File:BMW M3 F80 side.jpg',
+    wikiFallbackFile: 'File:2015 BMW M3 (F80) sedan.jpg',
+    specs: {
+      hp: 431,
+      kw: 317,
+      torqueNm: 550,
+      zeroToHundred: 4.1,
+      topSpeedKmh: 250,
+      weightKg: 1595,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S55B30), 24V',
+      engineCode: 'S55B30',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader, Wasser-LLK)',
+      redlineRpm: 7600,
+      displacement: '2.979 cm³',
+      transmission: '7-Gang M DKG (optional 6-Gang Schaltgetriebe)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,34',
+      fuelConsumption: '8,3 L/100 km',
+      nuerburgringTime: '7:52 min (Sport Auto)',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: '34.677 Exemplare',
+      originalPrice: 'ab 71.500 €',
+      collectorValue: '48.000 – 75.000 €',
+      designer: 'Christopher Weil',
+      funFact:
+        'Erstmals wurde das Coupé als eigenständiger M4 ausgegliedert, sodass der F80 ausschließlich als muskulös verbreiterte Viertürer-Limousine mit Carbon-Dach und Carbon-Kardanwelle erschien.',
+      rivals: ['Mercedes-AMG C 63 (W205)', 'Alfa Romeo Giulia Quadrifoglio', 'Audi RS 4 Avant (B9)'],
+    },
+    history:
+      'Mit dem F80 vollzog die M GmbH den Wechsel zur Turboaufladung und senkte gleichzeitig das Gewicht gegenüber dem E90 durch massiven Einsatz von Carbon und Aluminium. Seine enorme Drehmomentwelle von 550 Nm ab 1.850/min definierte die moderne M-Performance neu.',
+  },
+  {
+    id: 'bmw-m3-competition-g80',
+    brand: 'BMW',
+    model: 'M3 Competition',
+    generation: 'G80',
+    fullName: 'BMW M3 Competition (G80)',
+    subtitle: '510 PS S58-Biturbo mit optionalem M xDrive Allradantrieb',
+    years: '2021–heute',
+    startYear: 2021,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive / FR)',
+    drivetrainShort: 'Allrad / Heck (AWD)',
+    family: 'BMW M3',
+    familyOrder: 7,
+    predecessorId: 'bmw-m3-f80',
+    successorId: null,
+    wikiSummaryTitle: 'BMW_M3',
+    wikiFile: 'File:BMW G80 M3 Competition.jpg',
+    wikiFallbackFile: 'File:BMW M3 Competition (G80) side.jpg',
+    specs: {
+      hp: 510,
+      kw: 375,
+      torqueNm: 650,
+      zeroToHundred: 3.5,
+      topSpeedKmh: 290,
+      weightKg: 1780,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S58B30T0), 24V',
+      engineCode: 'S58B30T0',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader, 3D-gedruckter Zylinderkopf)',
+      redlineRpm: 7200,
+      displacement: '2.993 cm³',
+      transmission: '8-Gang M Steptronic mit Drivelogic',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,34',
+      fuelConsumption: '10,1 L/100 km',
+      nuerburgringTime: '7:28,76 min (M3 CS / Touring-Basis)',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 94.200 €',
+      collectorValue: '75.000 – 105.000 €',
+      designer: 'Domagoj Dukec & Oliver Heilmer',
+      funFact:
+        'Erstmals in der M3-Geschichte ist mit M xDrive ein Allradantrieb verfügbar, der sich per Knopfdruck komplett in einen reinen 2WD-Heckantriebs-Modus umschalten lässt.',
+      rivals: ['Alfa Romeo Giulia Quadrifoglio', 'Mercedes-AMG C 63 S E Performance', 'Audi RS 4 Competition'],
+    },
+    history:
+      'Trotz polarisierender vertikaler Doppelniere überzeugte der G80 M3 Competition Fachpresse und Trackday-Fahrer mit überragender Vorderachs-Präzision und standfestem S58-Biturbo. Als M3 Touring erfüllte er zudem erstmals den jahrzehntelangen Wunsch nach einem Serien-Kombi.',
+  },
+  {
+    id: 'bmw-130i-e87',
+    brand: 'BMW',
+    model: '130i',
+    generation: 'E87',
+    fullName: 'BMW 130i (E87)',
+    subtitle: 'Der einzigartige Kompakt-Hatchback mit Reihensechszylinder & Heckantrieb',
+    years: '2005–2011',
+    startYear: 2005,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 1er',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-m135i-f20',
+    wikiSummaryTitle: 'BMW_1_Series_(E87)',
+    wikiFile: 'File:BMW 130i E87.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series E87 side.jpg',
+    specs: {
+      hp: 265,
+      kw: 195,
+      torqueNm: 315,
+      zeroToHundred: 6.1,
+      topSpeedKmh: 250,
+      weightKg: 1450,
+      engine: '3,0 l Reihensechszylinder-Saugmotor (N52B30), Valvetronic',
+      engineCode: 'N52B30',
+      aspiration: 'Saugmotor (Magnesium-Alu-Verbundblock, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.996 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 6-Gang Automatik)',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,31',
+      fuelConsumption: '9,2 L/100 km',
+      nuerburgringTime: '8:38 min (Sport Auto)',
+      productionLocation: 'Regensburg & Leipzig, Deutschland',
+      productionCount: 'ca. 28.000 Exemplare (geschätzt)',
+      originalPrice: 'ab 32.500 €',
+      collectorValue: '15.000 – 26.000 €',
+      designer: 'Chris Chapman (unter Chris Bangle)',
+      funFact:
+        'Der 130i war weltweit der einzige Fünftürer der Kompaktklasse mit längs eingebautem Reihensechszylinder-Saugmotor, 50:50-Gewichtsverteilung und reinem Heckantrieb.',
+      rivals: ['VW Golf V R32', 'Audi S3 (8P)', 'Alfa Romeo 147 GTA'],
+    },
+    history:
+      'Während die gesamte Kompaktklasse auf Frontantrieb setzte, brachte BMW 2005 mit dem 130i E87 einen 265 PS starken Dreiliter-Saugmotor mit Hinterradantrieb ins Steilheck-Format. Dank drehfreudigem N52-Triebwerk gilt er heute als gefragter Youngtimer für Puristen.',
+  },
+  {
+    id: 'bmw-1er-m-coupe-e82',
+    brand: 'BMW',
+    model: '1er M Coupé',
+    generation: 'E82',
+    fullName: 'BMW 1er M Coupé (E82)',
+    subtitle: 'Das streng limitierte Skunkworks-Meisterstück mit breiten Hüften',
+    years: '2011',
+    startYear: 2011,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 1er M & M2',
+    familyOrder: 1,
+    predecessorId: 'bmw-130i-e87',
+    successorId: 'bmw-m2-competition-f87',
+    wikiSummaryTitle: 'BMW_1_Series_M_Coupe',
+    wikiFile: 'File:BMW 1M Coupe Valencia Orange.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series M Coupe side.jpg',
+    specs: {
+      hp: 340,
+      kw: 250,
+      torqueNm: 450,
+      zeroToHundred: 4.9,
+      topSpeedKmh: 250,
+      weightKg: 1495,
+      engine: '3,0 l Reihensechszylinder-Biturbo (N54B30TO), Overboost 500 Nm',
+      engineCode: 'N54B30TO',
+      aspiration: 'Biturbo (2x Turbolader + 50 Nm Overboost)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '6-Gang Schaltgetriebe',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,37',
+      fuelConsumption: '9,6 L/100 km',
+      nuerburgringTime: '8:15 min (Sport Auto Supertest)',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: '6.309 Exemplare',
+      originalPrice: 'ab 50.500 €',
+      collectorValue: '62.000 – 95.000 €',
+      designer: 'Christopher Weil',
+      funFact:
+        'Um den historischen Namen M1 nicht zu verwässern, taufte BMW den Wagen offiziell „1er M Coupé“ – und verpasste ihm kurzerhand die komplette Hinterachse und Bremsanlage des M3 E92.',
+      rivals: ['Audi TT RS (8J)', 'Porsche Cayman R (987)', 'Nissan 370Z'],
+    },
+    history:
+      'In Rekordzeit von einem kleinen Team der M GmbH entwickelt, kombinierte das 1er M Coupé den kurzen Radstand des E82 mit der breiten Spur des M3 E92 und einem handschaltbaren N54-Biturbo. Nur ein einziges Jahr gebaut, stieg sein Sammlerwert rasch über den Neupreis.',
+  },
+  {
+    id: 'bmw-m135i-f20',
+    brand: 'BMW',
+    model: 'M135i',
+    generation: 'F20',
+    fullName: 'BMW M135i (F20)',
+    subtitle: 'M Performance Turbo-Sechszylinder im kompakten Hecktriebler',
+    years: '2012–2016',
+    startYear: 2012,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 1er',
+    familyOrder: 2,
+    predecessorId: 'bmw-130i-e87',
+    successorId: 'bmw-m135i-xdrive-f40',
+    wikiSummaryTitle: 'BMW_1_Series_(F20)',
+    wikiFile: 'File:BMW M135i F20.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series F20 side.jpg',
+    specs: {
+      hp: 320,
+      kw: 235,
+      torqueNm: 450,
+      zeroToHundred: 4.9,
+      topSpeedKmh: 250,
+      weightKg: 1500,
+      engine: '3,0 l Reihensechszylinder-Turbo (N55B30O0), TwinScroll',
+      engineCode: 'N55B30O0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 8-Gang ZF Automatik)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,33',
+      fuelConsumption: '8,0 L/100 km',
+      nuerburgringTime: '8:18 min (Sport Auto Supertest)',
+      productionLocation: 'Regensburg & Leipzig, Deutschland',
+      productionCount: 'Großserie (M Performance)',
+      originalPrice: 'ab 39.850 €',
+      collectorValue: '19.000 – 30.000 €',
+      designer: 'Nicolas Huet',
+      funFact:
+        'Der F20 M135i war das allererste M-Performance-Benzinmodell überhaupt und bildete mit seinem Facelift-Bruder M140i den Schlusspunkt der Sechszylinder-Heckantriebs-Ära im 1er.',
+      rivals: ['Mercedes-Benz A 45 AMG (W176)', 'Audi S3 (8V)', 'VW Golf VII R'],
+    },
+    history:
+      'Als erster M-Performance-Benziner überbrückte der M135i ab 2012 die Lücke zwischen Serie und Vollblut-M-Modell. Mit 320 PS (ab 2015: 326 PS), bärenstarkem Drehmoment und Hinterradantrieb bot er eine einzigartige Balance aus Alltagskomfort und Querdynamik.',
+  },
+  {
+    id: 'bmw-m135i-xdrive-f40',
+    brand: 'BMW',
+    model: 'M135i xDrive',
+    generation: 'F40',
+    fullName: 'BMW M135i xDrive (F40)',
+    subtitle: 'Der radikale Plattformwechsel auf Turbo-Vierzylinder & Allrad',
+    years: '2019–2024',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 1er',
+    familyOrder: 3,
+    predecessorId: 'bmw-m135i-f20',
+    successorId: null,
+    wikiSummaryTitle: 'BMW_1_Series_(F40)',
+    wikiFile: 'File:BMW M135i xDrive F40.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series F40 side.jpg',
+    specs: {
+      hp: 306,
+      kw: 225,
+      torqueNm: 450,
+      zeroToHundred: 4.8,
+      topSpeedKmh: 250,
+      weightKg: 1600,
+      engine: '2,0 l Reihenvierzylinder-Turbo (B48A20T1), 16V',
+      engineCode: 'B48A20T1',
+      aspiration: 'Single-Turbo (Twin-Scroll, 2,0 bar Ladedruck)',
+      redlineRpm: 6500,
+      displacement: '1.998 cm³',
+      transmission: '8-Gang Steptronic Sport mit Torsen-Sperre vorn',
+      weightDistribution: '59:41',
+      dragCoefficient: '0,34',
+      fuelConsumption: '7,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Leipzig & Regensburg, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 48.900 €',
+      collectorValue: '29.000 – 44.000 €',
+      designer: 'Sébastien Ingrassia',
+      funFact:
+        'Sein B48A20T1 war bei Markteinführung der stärkste Vierzylindermotor der BMW-Unternehmensgeschichte und übernahm die Traktionskontrolle ARB direkt vom Elektroauto i3s.',
+      rivals: ['Mercedes-AMG A 35 4MATIC', 'Audi S3 (8Y)', 'VW Golf VIII R'],
+    },
+    history:
+      'Mit der dritten 1er-Generation F40 verabschiedete sich BMW vom Heckantrieb zugunsten der UKL2-Front-/Allradplattform für mehr Innenraum. Der M135i xDrive kompensierte dies mit 306 PS, mechanischer Torsen-Vorderachssperre und hoher Allwetter-Traktion.',
+  },
+  {
+    id: 'bmw-m2-competition-f87',
+    brand: 'BMW',
+    model: 'M2 Competition',
+    generation: 'F87',
+    fullName: 'BMW M2 Competition (F87)',
+    subtitle: 'Kompaktes Traum-Coupé mit echtem M3/M4-S55-Biturbo',
+    years: '2018–2021',
+    startYear: 2018,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 1er M & M2',
+    familyOrder: 2,
+    predecessorId: 'bmw-1er-m-coupe-e82',
+    successorId: 'bmw-m2-g87',
+    wikiSummaryTitle: 'BMW_2_Series_(F22)',
+    wikiFile: 'File:BMW M2 Competition F87.jpg',
+    wikiFallbackFile: 'File:BMW M2 F87 side.jpg',
+    specs: {
+      hp: 410,
+      kw: 302,
+      torqueNm: 550,
+      zeroToHundred: 4.2,
+      topSpeedKmh: 280,
+      weightKg: 1625,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S55B30), 24V',
+      engineCode: 'S55B30',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader)',
+      redlineRpm: 7600,
+      displacement: '2.979 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 7-Gang M DKG)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,35',
+      fuelConsumption: '9,9 L/100 km',
+      nuerburgringTime: '7:52,36 min (Sport Auto Supertest)',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: 'ca. 28.000 Exemplare (Competition)',
+      originalPrice: 'ab 61.900 €',
+      collectorValue: '48.000 – 68.000 €',
+      designer: 'Hussein Al-Attar',
+      funFact:
+        'Neben dem S55-Motor übernahm der M2 Competition auch die markante 1,5 kg leichte CFK-Domstrebe aus dem M4, die die Vorderachspräzision spürbar schärfte.',
+      rivals: ['Porsche 718 Cayman GTS', 'Audi TT RS (8S)', 'Mercedes-AMG CLA 45 S'],
+    },
+    history:
+      'Als Nachfolger des regulären F87 M2 erhielt der M2 Competition 2018 das vollwertige S55-Biturbo-Triebwerk samt Kühlpaket aus dem M4. Mit kompakten Abmessungen, klassischer Handschaltung und spielerischem Heck gilt er als moderner M-Klassiker.',
+  },
+  {
+    id: 'bmw-m2-g87',
+    brand: 'BMW',
+    model: 'M2',
+    generation: 'G87',
+    fullName: 'BMW M2 (G87)',
+    subtitle: 'Kantiges Design und 460 PS S58-Biturbo auf M4-Technikbasis',
+    years: '2023–heute',
+    startYear: 2023,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 1er M & M2',
+    familyOrder: 3,
+    predecessorId: 'bmw-m2-competition-f87',
+    successorId: null,
+    wikiSummaryTitle: 'BMW_M2',
+    wikiFile: 'File:BMW M2 G87 side.jpg',
+    wikiFallbackFile: 'File:2023 BMW M2 (G87).jpg',
+    specs: {
+      hp: 460,
+      kw: 338,
+      torqueNm: 550,
+      zeroToHundred: 4.1,
+      topSpeedKmh: 285,
+      weightKg: 1775,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S58B30T0), 24V',
+      engineCode: 'S58B30T0',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader)',
+      redlineRpm: 7200,
+      displacement: '2.993 cm³',
+      transmission: '8-Gang M Steptronic (optional 6-Gang Schaltgetriebe)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,34',
+      fuelConsumption: '9,8 L/100 km',
+      nuerburgringTime: '7:38,706 min (Werkszeit, Jörg Weidinger)',
+      productionLocation: 'San Luis Potosí, Mexiko',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 72.800 €',
+      collectorValue: '65.000 – 82.000 €',
+      designer: 'Jose Alberto Casas Peña',
+      funFact:
+        'Der G87 ist der letzte rein verbrennergetriebene BMW M ohne jede Hybridisierung und unterbot auf der Nordschleife den Vorgänger M2 Competition um mehr als 13 Sekunden.',
+      rivals: ['Porsche 718 Cayman GTS 4.0', 'Toyota GR Supra 3.0', 'Audi RS 3 Limousine'],
+    },
+    history:
+      'Auf der verkürzten CLAR-Plattform des G82 M4 aufgebaut, übernimmt die zweite M2-Generation Achsen, Bremsen und den gewaltigen S58-Biturbo (ab 2024 sogar 480 PS). Trotz höherem Gewicht glänzt er mit extremer Traktion und optionalem Handschaltgetriebe.',
+  },
+  {
+    id: 'bmw-m4-gts-f82',
+    brand: 'BMW',
+    model: 'M4 GTS',
+    generation: 'F82',
+    fullName: 'BMW M4 GTS (F82)',
+    subtitle: 'Track-Tool mit Wassereinspritzung und OLED-Rückleuchten',
+    years: '2016',
+    startYear: 2016,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M4',
+    familyOrder: 1,
+    predecessorId: 'bmw-m3-e92',
+    successorId: 'bmw-m4-csl-g82',
+    wikiSummaryTitle: 'BMW_4_Series_(F32)',
+    wikiFile: 'File:BMW M4 GTS F82.jpg',
+    wikiFallbackFile: 'File:2016 BMW M4 GTS.jpg',
+    specs: {
+      hp: 500,
+      kw: 368,
+      torqueNm: 600,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 305,
+      weightKg: 1585,
+      engine: '3,0 l R6-Biturbo (S55B30) mit Wassereinspritzung',
+      engineCode: 'S55B30 (Water Injection)',
+      aspiration: 'Biturbo + Saugrohr-Wassereinspritzung',
+      redlineRpm: 7600,
+      displacement: '2.979 cm³',
+      transmission: '7-Gang M DKG',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,36',
+      fuelConsumption: '8,5 L/100 km',
+      nuerburgringTime: '7:27,88 min (Werkszeit)',
+      productionLocation: 'München & Garching, Deutschland',
+      productionCount: '700 Exemplare (+ 103 Sondermodelle)',
+      originalPrice: '142.600 €',
+      collectorValue: '115.000 – 160.000 €',
+      designer: 'BMW M GmbH',
+      funFact:
+        'Ein 5-Liter-Wassertank im Kofferraum sprüht bei Volllast feinen Wassernebel in den Sammler, senkt die Ansaugtemperatur um bis zu 25 °C und ermöglicht 500 PS ohne Klopfgefahr.',
+      rivals: ['Porsche 911 GT3 (991.1)', 'Mercedes-AMG GT R', 'Jaguar XE SV Project 8'],
+    },
+    history:
+      'Zum 30. Geburtstag des M3 enthüllt, feierte der streng limitierte M4 GTS gleich zwei Weltpremieren im Serienbau: Wassereinspritzung im Turbomotor und serienmäßige OLED-Rückleuchten. Mit Überrollbügel, Gewindefahrwerk und 7:28 min auf der Nordschleife war er ein radikales Rennstreckengerät.',
+  },
+  {
+    id: 'bmw-m4-csl-g82',
+    brand: 'BMW',
+    model: 'M4 CSL',
+    generation: 'G82',
+    fullName: 'BMW M4 CSL (G82)',
+    subtitle: '550 PS, 100 kg weniger Gewicht und schnellster Serien-BMW aller Zeiten',
+    years: '2022',
+    startYear: 2022,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M4',
+    familyOrder: 2,
+    predecessorId: 'bmw-m4-gts-f82',
+    successorId: null,
+    wikiSummaryTitle: 'BMW_M4',
+    wikiFile: 'File:BMW M4 CSL G82.jpg',
+    wikiFallbackFile: 'File:2022 BMW M4 CSL.jpg',
+    specs: {
+      hp: 550,
+      kw: 405,
+      torqueNm: 650,
+      zeroToHundred: 3.7,
+      topSpeedKmh: 307,
+      weightKg: 1625,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S58B30T0), 2,1 bar',
+      engineCode: 'S58B30T0 (CSL)',
+      aspiration: 'Biturbo (2,1 bar Ladedruck, Titan-Endschalldämpfer)',
+      redlineRpm: 7200,
+      displacement: '2.993 cm³',
+      transmission: '8-Gang M Steptronic',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,35',
+      fuelConsumption: '10,1 L/100 km',
+      nuerburgringTime: '7:18,137 min (Werkszeit, 20,8 km)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '1.000 Exemplare',
+      originalPrice: '165.200 €',
+      collectorValue: '155.000 – 210.000 €',
+      designer: 'BMW M GmbH',
+      funFact:
+        'Durch Entfall der Rückbank, Carbon-Vollschalensitze, CFK-Motorhaube, Titan-Auspuff und Laserlicht-Akzente in Gelb sparte BMW exakt 100 kg gegenüber dem M4 Competition ein.',
+      rivals: ['Porsche 911 GT3 (992)', 'Alfa Romeo Giulia GTAm', 'Mercedes-AMG GT Black Series'],
+    },
+    history:
+      'Pünktlich zum 50-jährigen Bestehen der BMW M GmbH belebte der auf 1.000 Stück limitierte M4 CSL das legendäre Leichtbau-Kürzel neu. Mit 550 PS rein an der Hinterachse und 7:18,137 Minuten wurde er zum bis dato schnellsten Serien-BMW auf der Nürburgring-Nordschleife.',
+  },
+  {
+    id: 'bmw-z1-e30z',
+    brand: 'BMW',
+    model: 'Z1',
+    generation: 'E30/Z',
+    fullName: 'BMW Z1 (E30/Z)',
+    subtitle: 'Futuristischer Technikträger mit elektrisch versenkbaren Türen',
+    years: '1989–1991',
+    startYear: 1989,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 2,
+    predecessorId: 'bmw-328-roadster',
+    successorId: 'bmw-z3-m-coupe-e36-8',
+    wikiSummaryTitle: 'BMW_Z1',
+    wikiFile: 'File:BMW Z1 side.jpg',
+    wikiFallbackFile: 'File:BMW Z1 (1990).jpg',
+    specs: {
+      hp: 170,
+      kw: 125,
+      torqueNm: 222,
+      zeroToHundred: 7.9,
+      topSpeedKmh: 225,
+      weightKg: 1250,
+      engine: '2,5 l Reihensechszylinder-Saugmotor (M20B25), 12V',
+      engineCode: 'M20B25',
+      aspiration: 'Saugmotor (Bosch Motronic)',
+      redlineRpm: 6500,
+      displacement: '2.494 cm³',
+      transmission: '5-Gang Schaltgetriebe (Getrag 260)',
+      weightDistribution: '49:51',
+      dragCoefficient: '0,36',
+      fuelConsumption: '9,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '8.000 Exemplare',
+      originalPrice: '83.000 DM (~42.440 €)',
+      collectorValue: '55.000 – 95.000 €',
+      designer: 'Harm Lagaay (BMW Technik GmbH)',
+      funFact:
+        'Alle Kunststoff-Außenhautteile lassen sich theoretisch in rund 40 Minuten komplett gegen eine andere Farbe tauschen – und man darf völlig legal mit versenkten Türen fahren.',
+      rivals: ['Alfa Romeo Spider (Serie 4)', 'Mercedes-Benz 300 SL (R129)', 'Mazda MX-5 (NA)'],
+    },
+    history:
+      'Als erstes Projekt der neu gegründeten BMW Technik GmbH läutete der Z1 die moderne Z-Reihe („Zukunft“) ein. Neben den spektakulären versenkbaren Türen führte er erstmals die Z-Hinterachse ein, die später das Handling des 3er E36 revolutionierte.',
+  },
+  {
+    id: 'bmw-z3-m-coupe-e36-8',
+    brand: 'BMW',
+    model: 'Z3 M Coupé',
+    generation: 'E36/8',
+    fullName: 'BMW Z3 M Coupé (E36/8)',
+    subtitle: 'Der legendäre „Turnschuh“ mit M3-Power und extrem steifer Karosserie',
+    years: '1998–2002',
+    startYear: 1998,
+    epoch: '1990er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 3,
+    predecessorId: 'bmw-z1-e30z',
+    successorId: 'bmw-z8-e52',
+    wikiSummaryTitle: 'BMW_M_Coupé_and_Roadster',
+    wikiFile: 'File:BMW Z3 M Coupe side.jpg',
+    wikiFallbackFile: 'File:BMW M Coupe (E36-8).jpg',
+    specs: {
+      hp: 321,
+      kw: 236,
+      torqueNm: 350,
+      zeroToHundred: 5.4,
+      topSpeedKmh: 250,
+      weightKg: 1465,
+      engine: '3,2 l Reihensechszylinder-Saugmotor (S50B32 / ab 2001 S54)',
+      engineCode: 'S50B32 / S54B32',
+      aspiration: 'Saugmotor (6 Einzeldrosseln)',
+      redlineRpm: 7600,
+      displacement: '3.201 cm³',
+      transmission: '5-Gang Schaltgetriebe',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,37',
+      fuelConsumption: '11,1 L/100 km',
+      nuerburgringTime: '8:22 min (Sport Auto Supertest)',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: '6.291 Exemplare',
+      originalPrice: 'ca. 94.000 DM (~48.060 €)',
+      collectorValue: '55.000 – 115.000 €',
+      designer: 'Burkhard Göschel & Joji Nagashima',
+      funFact:
+        'Das Shooting-Brake-Coupé entstand zunächst als heimliches Feierabendprojekt von BMW-Ingenieuren, die den Z3 Roadster massiv versteifen wollten – die Verwindungssteifigkeit verdreifachte sich fast.',
+      rivals: ['Porsche 911 Carrera (996)', 'TVR Cerbera', 'Audi TT 1.8T quattro'],
+    },
+    history:
+      'Aufgrund seiner unverwechselbaren Shooting-Brake-Silhouette liebevoll „Turnschuh“ genannt, zählt das Z3 M Coupé heute zu den kultigsten BMW M aller Zeiten. Mit kurzem Radstand, mechanischer Differenzialsperre und erst dem S50-, später dem S54-Motor fordert es echte Fahrerhände.',
+  },
+  {
+    id: 'bmw-z8-e52',
+    brand: 'BMW',
+    model: 'Z8',
+    generation: 'E52',
+    fullName: 'BMW Z8 (E52)',
+    subtitle: 'Handgefertigte Aluminium-Skulptur mit M5-V8 und Bond-Kultstatus',
+    years: '2000–2003',
+    startYear: 2000,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 4,
+    predecessorId: 'bmw-z3-m-coupe-e36-8',
+    successorId: 'bmw-z4-m-coupe-e86',
+    wikiSummaryTitle: 'BMW_Z8',
+    wikiFile: 'File:BMW Z8 side.jpg',
+    wikiFallbackFile: 'File:BMW Z8 (E52).jpg',
+    specs: {
+      hp: 400,
+      kw: 294,
+      torqueNm: 500,
+      zeroToHundred: 4.7,
+      topSpeedKmh: 250,
+      weightKg: 1585,
+      engine: '4,9 l V8-Saugmotor (S62B50), 32V, Doppel-VANOS',
+      engineCode: 'S62B50',
+      aspiration: 'Saugmotor (8 Einzeldrosseln)',
+      redlineRpm: 7000,
+      displacement: '4.941 cm³',
+      transmission: '6-Gang Schaltgetriebe (Getrag 420G)',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,38',
+      fuelConsumption: '14,5 L/100 km',
+      nuerburgringTime: '8:15 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing & München, Deutschland',
+      productionCount: '5.703 Exemplare',
+      originalPrice: '235.000 DM (~120.150 €)',
+      collectorValue: '210.000 – 320.000 €',
+      designer: 'Henrik Fisker (unter Chris Bangle)',
+      funFact:
+        'BMW garantierte Käufern des Z8 eine Ersatzteilversorgung von mindestens 50 Jahren; für den James-Bond-Film „Die Welt ist nicht genug“ entstanden vor Serienstart spezielle Stunt-Nachbauten.',
+      rivals: ['Ferrari 360 Spider', 'Aston Martin DB7 Vantage Volante', 'Mercedes-Benz SL 55 AMG'],
+    },
+    history:
+      'Als Hommage an den legendären BMW 507 von 1956 vereinte der Z8 einen handgefertigten Aluminium-Spaceframe mit dem 400 PS starken S62-V8 aus dem M5 E39. Sein zeitloses Retro-Design von Henrik Fisker machte ihn vom ersten Tag an zur gesuchten Sammler-Ikone.',
+  },
+  {
+    id: 'bmw-z4-m-coupe-e86',
+    brand: 'BMW',
+    model: 'Z4 M Coupé',
+    generation: 'E86',
+    fullName: 'BMW Z4 M Coupé (E86)',
+    subtitle: 'Hydraulische Lenkung, S54-Hochdrehzahl-R6 und kompromisslose Agilität',
+    years: '2006–2008',
+    startYear: 2006,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 5,
+    predecessorId: 'bmw-z8-e52',
+    successorId: 'bmw-z4-sdrive35is-e89',
+    wikiSummaryTitle: 'BMW_Z4_(E85)',
+    wikiFile: 'File:BMW Z4 M Coupe E86.jpg',
+    wikiFallbackFile: 'File:BMW Z4 M Coupe side.jpg',
+    specs: {
+      hp: 343,
+      kw: 252,
+      torqueNm: 365,
+      zeroToHundred: 5.0,
+      topSpeedKmh: 250,
+      weightKg: 1495,
+      engine: '3,2 l Hochdrehzahl-Reihensechszylinder (S54B32), 24V',
+      engineCode: 'S54B32',
+      aspiration: 'Saugmotor (6 Einzeldrosseln, Doppel-VANOS)',
+      redlineRpm: 8000,
+      displacement: '3.246 cm³',
+      transmission: '6-Gang Schaltgetriebe',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,35',
+      fuelConsumption: '12,1 L/100 km',
+      nuerburgringTime: '8:15 min (Sport Auto Supertest)',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: '4.275 Exemplare',
+      originalPrice: 'ab 55.900 €',
+      collectorValue: '42.000 – 72.000 €',
+      designer: 'Tomasz Sycha (unter Anders Warming)',
+      funFact:
+        'Während die regulären Z4 E85/E86 eine elektrische Servolenkung nutzten, baute die M GmbH für das Z4 M Coupé eigens wieder eine hydraulische Lenkung ein – für ungefiltertes Feedback.',
+      rivals: ['Porsche Cayman S (987)', 'Nissan 350Z', 'Audi TT 3.2 quattro'],
+    },
+    history:
+      'Als geistiger Erbe des Z3 M Coupé erhielt das Z4 M Coupé den gefeierten 343-PS-S54-Motor und die Hochleistungsbremsen des M3 CSL. Mit seiner extrem steifen Fastback-Karosserie und nur 4.275 gebauten Exemplaren gehört es zu den puristischsten Sportcoupés der 2000er.',
+  },
+  {
+    id: 'bmw-z4-sdrive35is-e89',
+    brand: 'BMW',
+    model: 'Z4 sDrive35is',
+    generation: 'E89',
+    fullName: 'BMW Z4 sDrive35is (E89)',
+    subtitle: 'Klappdach-Roadster mit 340 PS N54-Biturbo und 7-Gang-DKG',
+    years: '2010–2016',
+    startYear: 2010,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 6,
+    predecessorId: 'bmw-z4-m-coupe-e86',
+    successorId: 'bmw-z4-m40i-g29',
+    wikiSummaryTitle: 'BMW_Z4_(E89)',
+    wikiFile: 'File:BMW Z4 sDrive35is E89.jpg',
+    wikiFallbackFile: 'File:BMW Z4 (E89) side.jpg',
+    specs: {
+      hp: 340,
+      kw: 250,
+      torqueNm: 450,
+      zeroToHundred: 4.8,
+      topSpeedKmh: 250,
+      weightKg: 1600,
+      engine: '3,0 l Reihensechszylinder-Biturbo (N54B30TO), Overboost 500 Nm',
+      engineCode: 'N54B30TO',
+      aspiration: 'Biturbo (2x Turbolader + 50 Nm Overboost)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '7-Gang Doppelkupplungsgetriebe (DKG)',
+      weightDistribution: '49:51',
+      dragCoefficient: '0,35',
+      fuelConsumption: '9,0 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: 'ca. 11.000 Exemplare (35is geschätzt)',
+      originalPrice: 'ab 56.750 €',
+      collectorValue: '28.000 – 45.000 €',
+      designer: 'Juliane Blasi & Nadya Arnaout',
+      funFact:
+        'Der Z4 E89 war der erste BMW überhaupt, dessen Exterieur und Interieur vollständig von zwei Designerinnen entworfen wurden – und der einzige Z4 mit zweiteiligem Aluminium-Klappdach.',
+      rivals: ['Mercedes-Benz SLK 55 AMG (R172)', 'Porsche Boxster S (987/981)', 'Audi TTS Roadster'],
+    },
+    history:
+      'Da BMW beim E89 auf einen echten Z4 M verzichtete, übernahm ab 2010 der sDrive35is mit dem 340-PS-Biturbo des 1er M Coupé die Rolle des Topmodells. Er kombinierte klassische Langhauben-Roadster-Proportionen mit ganzjährigem Hardtop-Komfort.',
+  },
+  {
+    id: 'bmw-z4-m40i-g29',
+    brand: 'BMW',
+    model: 'Z4 M40i',
+    generation: 'G29',
+    fullName: 'BMW Z4 M40i (G29)',
+    subtitle: 'Rückkehr zum leichten Stoffverdeck und preisgekröntem B58-Turbo',
+    years: '2019–heute',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 7,
+    predecessorId: 'bmw-z4-sdrive35is-e89',
+    successorId: null,
+    wikiSummaryTitle: 'BMW_Z4_(G29)',
+    wikiFile: 'File:BMW Z4 M40i G29 side.jpg',
+    wikiFallbackFile: 'File:BMW G29 Z4 M40i.jpg',
+    specs: {
+      hp: 340,
+      kw: 250,
+      torqueNm: 500,
+      zeroToHundred: 4.5,
+      topSpeedKmh: 250,
+      weightKg: 1610,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30O1), TwinScroll',
+      engineCode: 'B58B30O1',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang Steptronic Sport (ab 2024 auch 6-Gang Handschaltung)',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,34',
+      fuelConsumption: '7,9 L/100 km',
+      nuerburgringTime: '7:55,41 min (Sport Auto Supertest)',
+      productionLocation: 'Graz, Österreich (Magna Steyr)',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 60.950 €',
+      collectorValue: '44.000 – 68.000 €',
+      designer: 'Calvin Luk',
+      funFact:
+        'Der G29 entstand in einer Kooperation mit Toyota, die auf derselben Plattform das GR Supra Coupé baut – ab 2024 spendierte BMW dem M40i mit dem „Pure Impulse“-Paket sogar wieder eine Handschaltung.',
+      rivals: ['Porsche 718 Boxster S', 'Jaguar F-Type P450 Convertible', 'Mercedes-AMG SLC 43'],
+    },
+    history:
+      'Mit dem G29 kehrte der Z4 zum schnellen, leichten Textilverdeck zurück und gewann deutlich an Agilität und Verwindungssteifigkeit. Der bärenstarke B58-Reihensechszylinder samt M-Sportdifferenzial macht den M40i zu einem der letzten klassischen Sechszylinder-Roadster.',
+  },
+  {
+    id: 'bmw-i3s-i01',
+    brand: 'BMW',
+    model: 'i3s',
+    generation: 'I01',
+    fullName: 'BMW i3s (I01)',
+    subtitle: 'Visionärer Carbon-Kleinwagen mit sportlichem Heckantriebs-Punch',
+    years: '2017–2022',
+    startYear: 2017,
+    epoch: '2010er',
+    drivetrain: 'Heckmotor / Heckantrieb (RR Elektro)',
+    drivetrainShort: 'Heckantrieb (EV)',
+    family: 'BMW i',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-i4-m50-g26',
+    wikiSummaryTitle: 'BMW_i3',
+    wikiFile: 'File:BMW i3s side.jpg',
+    wikiFallbackFile: 'File:BMW i3s (I01).jpg',
+    specs: {
+      hp: 184,
+      kw: 135,
+      torqueNm: 270,
+      zeroToHundred: 6.9,
+      topSpeedKmh: 160,
+      weightKg: 1365,
+      engine: 'Hybrid-Synchron-Elektromotor an der Hinterachse (42,2 kWh Akku)',
+      engineCode: 'IB1P25B',
+      aspiration: 'Elektroantrieb (1-Gang Direktantrieb)',
+      redlineRpm: 11400,
+      displacement: '0 cm³ (Elektro)',
+      transmission: '1-Gang Eingang-Untersetzungsgetriebe',
+      weightDistribution: '47:53',
+      dragCoefficient: '0,29',
+      fuelConsumption: '16,3 kWh/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: 'ca. 250.000 Exemplare (i3 gesamt)',
+      originalPrice: 'ab 41.150 €',
+      collectorValue: '16.000 – 26.000 €',
+      designer: 'Richard Kim & Benoit Jacob',
+      funFact:
+        'Der i3 war das erste Großserienauto mit einer Fahrgastzelle vollständig aus kohlenstofffaserverstärktem Kunststoff (CFK) – und wiegt trotz Batterie weniger als ein damaliger VW Golf.',
+      rivals: ['Mini Cooper SE', 'VW e-Golf', 'Honda e'],
+    },
+    history:
+      'Seiner Zeit um Jahre voraus, kombinierte der i3 ein federleichtes Carbon-Monocoque auf Aluminium-Fahrgestell mit nachhaltigen Naturmaterialien im Innenraum. Die geschärfte s-Version brachte 2017 mehr Leistung, eine um 40 mm breitere Spur und beeindruckende Ampel-Sprintwerte.',
+  },
+  {
+    id: 'bmw-i4-m50-g26',
+    brand: 'BMW',
+    model: 'i4 M50',
+    generation: 'G26',
+    fullName: 'BMW i4 M50 (G26)',
+    subtitle: 'Das erste vollelektrische BMW-M-Modell mit 544 PS Dual-Motor-Allrad',
+    years: '2021–heute',
+    startYear: 2021,
+    epoch: '2020er',
+    drivetrain: 'Dual-Elektromotor / Allradantrieb (e-AWD)',
+    drivetrainShort: 'Allradantrieb (EV)',
+    family: 'BMW i',
+    familyOrder: 2,
+    predecessorId: 'bmw-i3s-i01',
+    successorId: null,
+    wikiSummaryTitle: 'BMW_i4',
+    wikiFile: 'File:BMW i4 M50 side.jpg',
+    wikiFallbackFile: 'File:2022 BMW i4 M50.jpg',
+    specs: {
+      hp: 544,
+      kw: 400,
+      torqueNm: 795,
+      zeroToHundred: 3.9,
+      topSpeedKmh: 225,
+      weightKg: 2290,
+      engine: '2 fremderregte Synchron-Elektromotoren (83,9 kWh Akku)',
+      engineCode: 'eDrive50 (M50)',
+      aspiration: 'Elektroantrieb (Dual-Motor, Sport-Boost)',
+      redlineRpm: 17000,
+      displacement: '0 cm³ (Elektro)',
+      transmission: '1-Gang Eingang-Untersetzungsgetriebe',
+      weightDistribution: '48:52',
+      dragCoefficient: '0,25',
+      fuelConsumption: '18,0 kWh/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 69.900 €',
+      collectorValue: '48.000 – 75.000 €',
+      designer: 'Domagoj Dukec',
+      funFact:
+        'Der i4 M50 war zwei Jahre in Folge das weltweit meistverkaufte Modell der gesamten BMW M GmbH – und kommt komplett ohne Seltene Erden in seinen Elektromotoren aus.',
+      rivals: ['Tesla Model 3 Performance', 'Polestar 2 BST Edition', 'Porsche Taycan 4S'],
+    },
+    history:
+      'Als erstes rein elektrisches Performance-Modell aus Garching bewies der i4 M50, dass klassische Gran-Coupé-Proportionen und vollelektrischer Schub perfekt harmonieren. 795 Nm Sofort-Drehmoment und ein extrem tiefer Schwerpunkt liefern souveräne Beschleunigung auf M3-Niveau.',
+  },
+  {
+    id: 'bmw-328-roadster',
+    brand: 'BMW',
+    model: '328 Roadster',
+    generation: 'Typ 328',
+    fullName: 'BMW 328 Roadster',
+    subtitle: 'Die Vorkriegs-Rennlegende und der Urvater aller BMW-Sportwagen',
+    years: '1936–1940',
+    startYear: 1936,
+    epoch: '1930er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-z1-e30z',
+    wikiSummaryTitle: 'BMW_328',
+    wikiFile: 'File:BMW 328 Roadster side.jpg',
+    wikiFallbackFile: 'File:1938 BMW 328 Roadster.jpg',
+    specs: {
+      hp: 80,
+      kw: 59,
+      torqueNm: 126,
+      zeroToHundred: 9.5,
+      topSpeedKmh: 155,
+      weightKg: 830,
+      engine: '2,0 l Reihensechszylinder-Saugmotor (M328), 3 Solex-Vergaser',
+      engineCode: 'M328',
+      aspiration: 'Saugmotor (3 Fallstromvergaser, Halbkugel-Brennraum)',
+      redlineRpm: 5000,
+      displacement: '1.971 cm³',
+      transmission: '4-Gang Schaltgetriebe (Hurth / ZF)',
+      weightDistribution: '49:51',
+      dragCoefficient: '0,45',
+      fuelConsumption: '12,0 L/100 km',
+      nuerburgringTime: 'Eifelrennen-Sieger 1936 (Ernst Henne)',
+      productionLocation: 'Eisenach, Deutschland',
+      productionCount: '464 Exemplare',
+      originalPrice: '7.400 RM',
+      collectorValue: '650.000 – 1.100.000 €',
+      designer: 'Fritz Fiedler & Peter Szymanowski',
+      funFact:
+        'Direkt bei seinem allerersten öffentlichen Auftritt beim Eifelrennen 1936 auf dem Nürburgring gewann Ernst Henne im Prototyp des 328 gegen deutlich hubraumstärkere Kompressor-Rennwagen.',
+      rivals: ['Alfa Romeo 6C 2300', 'Bugatti Type 57', 'Jaguar SS 100'],
+    },
+    history:
+      'Mit nur 830 Kilogramm Leergewicht, Rohrrahmen, Aluminium-Zylinderkopf mit V-förmig hängenden Ventilen und aerodynamisch integrierten Scheinwerfern war der 328 seiner Zeit weit voraus. Siege bei der Mille Miglia und in Le Mans machten ihn zum ewigen Mythos der Marke BMW.',
+  },
 ];
 
-// Hilfsfunktion: Direkte Wikimedia Special:FilePath URL als sofortiger Fallback
-const buildSpecialFilePathUrl = (fileTitle, width = 1600) => {
+// Hilfsfunktion: Direkte Wikimedia Special:FilePath URL in Zielbreite (900px für Karten, 2000px für HD)
+const buildSpecialFilePathUrl = (fileTitle, width = CARD_THUMB_WIDTH) => {
   const cleanName = fileTitle.replace(/^File:/i, '').replace(/ /g, '_');
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(cleanName)}?width=${width}`;
 };
 
+// Hilfsfunktion: Skaliert eine Wikimedia-Thumbnail-URL sauber auf die gewünschte Kartenbreite (900px)
+const scaleWikimediaThumbUrl = (thumbUrl, targetWidth = CARD_THUMB_WIDTH) => {
+  if (!thumbUrl) return null;
+  if (thumbUrl.includes('/thumb/')) {
+    return thumbUrl.replace(/\/\d+px-([^/]+)$/, `/${targetWidth}px-$1`);
+  }
+  return thumbUrl;
+};
+
 // ============================================================================
-// CUSTOM HOOK: WIKIPEDIA REST SUMMARY API (originalimage.source) + COMMONS HD
+// CUSTOM HOOK: INTELLIGENTE BILDGRÖSSEN (900px KARTEN-THUMB VS. HD-ORIGINAL)
 // ============================================================================
 
 function useVehicleImages(vehicles) {
@@ -700,9 +1862,10 @@ function useVehicleImages(vehicles) {
     const initial = {};
     vehicles.forEach((v) => {
       initial[v.id] = {
-        url: buildSpecialFilePathUrl(v.wikiFile, 1600),
+        cardUrl: buildSpecialFilePathUrl(v.wikiFile, CARD_THUMB_WIDTH),
         hdUrl: buildSpecialFilePathUrl(v.wikiFile, 2000),
-        fallbackUrl: buildSpecialFilePathUrl(v.wikiFallbackFile, 1600),
+        fallbackCardUrl: buildSpecialFilePathUrl(v.wikiFallbackFile, CARD_THUMB_WIDTH),
+        fallbackHdUrl: buildSpecialFilePathUrl(v.wikiFallbackFile, 2000),
         loadedFromApi: false,
       };
     });
@@ -716,7 +1879,7 @@ function useVehicleImages(vehicles) {
       const summaryResults = {};
       const commonsTitleToUrl = {};
 
-      // 1) Bevorzugt: Offizielle Wikipedia REST Summary API -> originalimage.source (unkomprimiertes Hauptfoto)
+      // 1) Wikipedia REST Summary API: 900px-Thumbnail für schnelle Karten, originalimage.source für Detail/Lightbox
       const summaryPromise = Promise.all(
         vehicles
           .filter((v) => Boolean(v.wikiSummaryTitle))
@@ -731,11 +1894,12 @@ function useVehicleImages(vehicles) {
               if (!res.ok) return;
               const data = await res.json();
               const originalSrc = data?.originalimage?.source;
-              const thumbSrc = data?.thumbnail?.source;
-              if (originalSrc || thumbSrc) {
+              const rawThumbSrc = data?.thumbnail?.source;
+              const crispCardThumb = scaleWikimediaThumbUrl(rawThumbSrc, CARD_THUMB_WIDTH);
+              if (originalSrc || crispCardThumb) {
                 summaryResults[v.id] = {
-                  original: originalSrc || thumbSrc,
-                  thumb: thumbSrc || originalSrc,
+                  card: crispCardThumb || originalSrc,
+                  original: originalSrc || crispCardThumb,
                 };
               }
             } catch (err) {
@@ -744,7 +1908,7 @@ function useVehicleImages(vehicles) {
           })
       );
 
-      // 2) Parallel: Wikimedia Commons API für exakte Generationen-Originalbilder & robuste Fallbacks
+      // 2) Wikimedia Commons API: iiurlwidth=900 für schnelle Karten + info.url für volle HD-Auflösung
       const allTitles = Array.from(
         new Set(vehicles.flatMap((v) => [v.wikiFile, v.wikiFallbackFile]).filter(Boolean))
       );
@@ -758,7 +1922,7 @@ function useVehicleImages(vehicles) {
           try {
             const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(
               chunk.join('|')
-            )}&prop=imageinfo&iiprop=url|size&iiurlwidth=1600&format=json&origin=*`;
+            )}&prop=imageinfo&iiprop=url|size&iiurlwidth=${CARD_THUMB_WIDTH}&format=json&origin=*`;
 
             const response = await fetch(apiUrl);
             if (!response.ok) return;
@@ -771,9 +1935,8 @@ function useVehicleImages(vehicles) {
               if (page.imageinfo && page.imageinfo[0]) {
                 const info = page.imageinfo[0];
                 commonsTitleToUrl[page.title] = {
-                  // Unkomprimiertes Original bevorzugen für maximale Schärfe
+                  card: info.thumburl || info.url,
                   original: info.url || info.thumburl,
-                  thumb: info.thumburl || info.url,
                 };
               }
             });
@@ -795,33 +1958,41 @@ function useVehicleImages(vehicles) {
           const fallbackCommons = commonsTitleToUrl[v.wikiFallbackFile];
 
           if (summaryImg?.original) {
-            // Priorität 1: Offizielles unkomprimiertes Wikipedia-Hauptfoto (originalimage.source)
             next[v.id] = {
-              url: summaryImg.original,
+              cardUrl: summaryImg.card || summaryImg.original,
               hdUrl: summaryImg.original,
-              fallbackUrl:
+              fallbackCardUrl:
+                primaryCommons?.card ||
+                fallbackCommons?.card ||
+                summaryImg.original ||
+                prev[v.id].fallbackCardUrl,
+              fallbackHdUrl:
                 primaryCommons?.original ||
                 fallbackCommons?.original ||
-                summaryImg.thumb ||
-                prev[v.id].fallbackUrl,
+                summaryImg.card ||
+                prev[v.id].fallbackHdUrl,
               loadedFromApi: true,
             };
-          } else if (primaryCommons?.original) {
-            // Priorität 2: Unkomprimiertes Wikimedia-Commons-Original der exakten Baureihe
+          } else if (primaryCommons?.card || primaryCommons?.original) {
             next[v.id] = {
-              url: primaryCommons.original,
-              hdUrl: primaryCommons.original,
-              fallbackUrl:
+              cardUrl: primaryCommons.card || primaryCommons.original,
+              hdUrl: primaryCommons.original || primaryCommons.card,
+              fallbackCardUrl:
+                fallbackCommons?.card ||
+                primaryCommons.original ||
+                prev[v.id].fallbackCardUrl,
+              fallbackHdUrl:
                 fallbackCommons?.original ||
-                primaryCommons.thumb ||
-                prev[v.id].fallbackUrl,
+                primaryCommons.card ||
+                prev[v.id].fallbackHdUrl,
               loadedFromApi: true,
             };
-          } else if (fallbackCommons?.original) {
+          } else if (fallbackCommons?.card || fallbackCommons?.original) {
             next[v.id] = {
-              url: fallbackCommons.original,
-              hdUrl: fallbackCommons.original,
-              fallbackUrl: prev[v.id].fallbackUrl,
+              cardUrl: fallbackCommons.card || fallbackCommons.original,
+              hdUrl: fallbackCommons.original || fallbackCommons.card,
+              fallbackCardUrl: prev[v.id].fallbackCardUrl,
+              fallbackHdUrl: prev[v.id].fallbackHdUrl,
               loadedFromApi: true,
             };
           }
@@ -840,30 +2011,37 @@ function useVehicleImages(vehicles) {
 }
 
 // ============================================================================
-// KOMPONENTE: CARIMAGE (UNKOMPRIMIERTES HD-HAUPTFOTO, OHNE SCALING-FLACKERN)
+// KOMPONENTE: CARIMAGE (900px FÜR KARTEN, HD-ORIGINAL FÜR DETAIL/LIGHTBOX)
 // ============================================================================
 
 const CarImage = React.memo(function CarImage({
   vehicle,
   imageInfo,
+  quality = 'card', // 'card' (schnelles 900px-Thumbnail) | 'hd' (unkomprimiertes Original)
   className = '',
   alt,
 }) {
-  const [src, setSrc] = useState(imageInfo?.url || '');
+  const primarySrc = quality === 'hd' ? imageInfo?.hdUrl || imageInfo?.cardUrl : imageInfo?.cardUrl;
+  const fallbackSrc =
+    quality === 'hd'
+      ? imageInfo?.fallbackHdUrl || imageInfo?.fallbackCardUrl
+      : imageInfo?.fallbackCardUrl;
+
+  const [src, setSrc] = useState(primarySrc || '');
   const [triedFallback, setTriedFallback] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (imageInfo?.url) {
-      setSrc(imageInfo.url);
+    if (primarySrc) {
+      setSrc(primarySrc);
       setTriedFallback(false);
     }
-  }, [imageInfo?.url, vehicle.id]);
+  }, [primarySrc, vehicle.id]);
 
   const handleError = () => {
-    if (!triedFallback && imageInfo?.fallbackUrl) {
+    if (!triedFallback && fallbackSrc) {
       setTriedFallback(true);
-      setSrc(imageInfo.fallbackUrl);
+      setSrc(fallbackSrc);
     }
   };
 
@@ -877,11 +2055,11 @@ const CarImage = React.memo(function CarImage({
       <img
         src={src}
         alt={alt || vehicle.fullName}
-        loading="lazy"
+        loading={quality === 'hd' ? 'eager' : 'lazy'}
         decoding="async"
         onLoad={() => setIsLoaded(true)}
         onError={handleError}
-        className={`block w-full h-full object-cover object-center contrast-[1.04] transition-opacity duration-500 ${
+        className={`block w-full h-full object-cover object-center contrast-[1.04] transition-opacity duration-200 ease-out ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         } ${className}`}
       />
@@ -1043,7 +2221,7 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-between p-3 sm:p-6"
+      className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-6"
       onClick={onClose}
     >
       {/* Top Controls – große Touch-Ziele für Smartphones */}
@@ -1066,7 +2244,7 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
             onClick={() => stepZoom(-0.5)}
             disabled={scale <= 1}
             aria-label="Verkleinern"
-            className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-slate-200 border border-slate-800 transition-colors cursor-pointer flex items-center justify-center"
+            className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-900 hover:bg-slate-800 hover:border-sky-400/60 disabled:opacity-40 text-slate-200 border border-slate-800 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.97] cursor-pointer flex items-center justify-center"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
@@ -1074,7 +2252,7 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
           <button
             type="button"
             onClick={scale > 1.05 ? resetZoom : toggleQuickZoom}
-            className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-mono font-semibold transition-colors cursor-pointer"
+            className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 hover:border-sky-400/60 text-slate-200 border border-slate-800 text-xs font-mono font-semibold transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.97] cursor-pointer"
             title="Zoom zurücksetzen oder umschalten"
           >
             {Math.round(scale * 100)}%
@@ -1085,7 +2263,7 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
             onClick={() => stepZoom(0.5)}
             disabled={scale >= 3.5}
             aria-label="Vergrößern"
-            className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-slate-200 border border-slate-800 transition-colors cursor-pointer flex items-center justify-center"
+            className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-900 hover:bg-slate-800 hover:border-sky-400/60 disabled:opacity-40 text-slate-200 border border-slate-800 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.97] cursor-pointer flex items-center justify-center"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -1094,14 +2272,14 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Lightbox schließen"
-            className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 transition-colors cursor-pointer flex items-center justify-center"
+            className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-900 hover:bg-slate-800 hover:border-sky-400/60 text-slate-200 border border-slate-800 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.97] cursor-pointer flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      {/* Interaktive Touch- & Zoom-Bühne */}
+      {/* Interaktive Touch- & Zoom-Bühne (lädt erst hier das volle HD-Original) */}
       <div
         className="relative w-full max-w-6xl flex-1 min-h-0 overflow-hidden rounded-2xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-center touch-none select-none"
         onClick={(e) => e.stopPropagation()}
@@ -1115,12 +2293,13 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
         onDoubleClick={toggleQuickZoom}
       >
         <img
-          src={imageInfo?.hdUrl || imageInfo?.url}
+          src={imageInfo?.hdUrl || imageInfo?.cardUrl}
           alt={vehicle.fullName}
+          decoding="async"
           draggable={false}
           style={{
             transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
-            transition: isDragging || pinchStartDistRef.current ? 'none' : 'transform 180ms ease-out',
+            transition: isDragging || pinchStartDistRef.current ? 'none' : 'transform 160ms ease-out',
           }}
           className={`max-h-full max-w-full object-contain contrast-[1.04] select-none will-change-transform ${
             scale > 1.02
@@ -1277,21 +2456,22 @@ function VehicleDetailModal({
           ref={scrollContainerRef}
           className="overflow-y-auto overscroll-contain flex-1 min-h-0 bg-slate-900"
         >
-          {/* Hero-Bild ohne helle Trennlinie – überlappender Gradient direkt in bg-slate-900 */}
+          {/* Hero-Bild in voller HD-Originalauflösung, ohne backdrop-blur-Bremsen */}
           <div className="relative h-60 sm:h-80 md:h-96 w-full bg-slate-900 overflow-hidden">
             <CarImage
               vehicle={vehicle}
               imageInfo={imageMap[vehicle.id]}
+              quality="hd"
             />
             <div className="absolute inset-x-0 top-0 -bottom-0.5 bg-gradient-to-t from-slate-900 via-slate-900/40 to-slate-950/35 pointer-events-none" />
 
-            {/* Top Action Buttons */}
+            {/* Top Action Buttons – performant ohne backdrop-blur */}
             <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-400 border border-slate-800/80 shrink-0">
+                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/85 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-400 border border-slate-800/80 shrink-0">
                   {vehicle.brand}
                 </span>
-                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md text-[11px] sm:text-xs font-mono text-slate-200 border border-slate-800/80 truncate">
+                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/85 text-[11px] sm:text-xs font-mono text-slate-200 border border-slate-800/80 truncate">
                   {vehicle.years}
                 </span>
               </div>
@@ -1300,7 +2480,7 @@ function VehicleDetailModal({
                 <button
                   type="button"
                   onClick={() => onOpenLightbox(vehicle)}
-                  className="flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 backdrop-blur-md text-slate-100 text-xs font-medium border border-slate-800/80 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 hover:border-sky-400/60 text-slate-100 text-xs font-medium border border-slate-800/80 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
                 >
                   <Maximize2 className="w-4 h-4" />
                   <span className="hidden sm:inline">HD-Zoom</span>
@@ -1309,7 +2489,7 @@ function VehicleDetailModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Details schließen"
-                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 backdrop-blur-md text-slate-100 border border-slate-800/80 transition-colors cursor-pointer flex items-center justify-center"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 hover:border-sky-400/60 text-slate-100 border border-slate-800/80 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer flex items-center justify-center"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1332,7 +2512,7 @@ function VehicleDetailModal({
               <button
                 type="button"
                 onClick={() => onToggleCompare(vehicle.id)}
-                className={`shrink-0 self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                className={`shrink-0 self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                   isInCompare
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
                     : 'bg-sky-500 text-slate-950 hover:bg-sky-400'
@@ -1491,19 +2671,19 @@ function VehicleDetailModal({
                   <button
                     type="button"
                     onClick={() => onSelectVehicle(predecessor)}
-                    className="group flex items-center gap-3 p-3.5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/40 transition-all text-left cursor-pointer min-w-0"
+                    className="group flex items-center gap-3 p-3.5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.99] text-left cursor-pointer min-w-0"
                   >
-                    <div className="p-2 rounded-xl bg-slate-900 text-slate-400 group-hover:text-sky-400 transition-colors shrink-0">
+                    <div className="p-2 rounded-xl bg-slate-900 text-slate-400 group-hover:text-sky-400 transition-colors duration-150 shrink-0">
                       <ArrowLeft className="w-4 h-4" />
                     </div>
                     <div className="w-16 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-900">
-                      <CarImage vehicle={predecessor} imageInfo={imageMap[predecessor.id]} />
+                      <CarImage vehicle={predecessor} imageInfo={imageMap[predecessor.id]} quality="card" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] uppercase tracking-wider text-slate-400">
                         Vorgänger
                       </div>
-                      <div className="text-sm font-bold text-white truncate group-hover:text-sky-300 transition-colors">
+                      <div className="text-sm font-bold text-white truncate group-hover:text-sky-300 transition-colors duration-150">
                         {predecessor.fullName}
                       </div>
                       <div className="text-xs font-mono text-slate-400">{predecessor.years}</div>
@@ -1527,21 +2707,21 @@ function VehicleDetailModal({
                   <button
                     type="button"
                     onClick={() => onSelectVehicle(successor)}
-                    className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/40 transition-all text-right cursor-pointer min-w-0"
+                    className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.99] text-right cursor-pointer min-w-0"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] uppercase tracking-wider text-slate-400">
                         Nachfolger
                       </div>
-                      <div className="text-sm font-bold text-white truncate group-hover:text-sky-300 transition-colors">
+                      <div className="text-sm font-bold text-white truncate group-hover:text-sky-300 transition-colors duration-150">
                         {successor.fullName}
                       </div>
                       <div className="text-xs font-mono text-slate-400">{successor.years}</div>
                     </div>
                     <div className="w-16 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-900">
-                      <CarImage vehicle={successor} imageInfo={imageMap[successor.id]} />
+                      <CarImage vehicle={successor} imageInfo={imageMap[successor.id]} quality="card" />
                     </div>
-                    <div className="p-2 rounded-xl bg-slate-900 text-slate-400 group-hover:text-sky-400 transition-colors shrink-0">
+                    <div className="p-2 rounded-xl bg-slate-900 text-slate-400 group-hover:text-sky-400 transition-colors duration-150 shrink-0">
                       <ArrowRight className="w-4 h-4" />
                     </div>
                   </button>
@@ -1573,15 +2753,15 @@ function VehicleDetailModal({
                         key={member.id}
                         type="button"
                         onClick={() => onSelectVehicle(member)}
-                        className={`flex items-center gap-3 p-2.5 rounded-xl border transition-all text-left cursor-pointer min-w-0 ${
+                        className={`flex items-center gap-3 p-2.5 rounded-xl border transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.99] text-left cursor-pointer min-w-0 ${
                           isCurrent
-                            ? 'bg-sky-500/15 border-sky-500/50 text-white shadow-sm'
-                            : 'bg-slate-900/90 border-slate-800 hover:border-slate-600 text-slate-300 hover:text-white'
+                            ? 'bg-sky-500/15 border-sky-400/60 text-white'
+                            : 'bg-slate-900/90 border-slate-800 hover:border-sky-400/50 text-slate-300 hover:text-white'
                         }`}
                       >
                         <div className="relative w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-900">
-                          <CarImage vehicle={member} imageInfo={imageMap[member.id]} />
-                          <span className="absolute top-0.5 left-0.5 px-1 rounded bg-slate-950/80 text-[9px] font-mono font-bold text-sky-400">
+                          <CarImage vehicle={member} imageInfo={imageMap[member.id]} quality="card" />
+                          <span className="absolute top-0.5 left-0.5 px-1 rounded bg-slate-950/85 text-[9px] font-mono font-bold text-sky-400">
                             {idx + 1}
                           </span>
                         </div>
@@ -1607,7 +2787,7 @@ function VehicleDetailModal({
 }
 
 // ============================================================================
-// KOMPONENTE: FAHRZEUGKARTE (RUHIGER SKY-GLOW + UNDERLINE-HOVER BEI DETAILS)
+// KOMPONENTE: FAHRZEUGKARTE (SNAPPY BORDER-HOVER, OHNE BLUR-BREMSEN)
 // ============================================================================
 
 const VehicleCard = React.memo(function VehicleCard({
@@ -1621,28 +2801,29 @@ const VehicleCard = React.memo(function VehicleCard({
   return (
     <article
       onClick={() => onOpenDetail(vehicle)}
-      className="group relative bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-500/50 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 shadow-lg shadow-slate-950/50 cursor-pointer flex flex-col"
+      className="group relative bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-400/60 active:scale-[0.99] transition-[border-color,transform,opacity] duration-150 ease-out cursor-pointer flex flex-col"
     >
-      {/* Bildbereich – festes aspect-[16/10], bg-slate-900, KEIN Hover-Scaling */}
+      {/* Bildbereich – festes aspect-[16/10], 900px-Thumbnail, KEIN Hover-Scaling */}
       <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
         <CarImage
           vehicle={vehicle}
           imageInfo={imageInfo}
+          quality="card"
         />
         {/* Nahtloser Gradient-Übergang direkt in slate-900 (ohne Subpixel-Spalt) */}
         <div className="absolute inset-x-0 -bottom-0.5 h-24 bg-gradient-to-t from-slate-900 via-slate-900/55 to-transparent pointer-events-none" />
 
-        {/* Obere Badges */}
+        {/* Obere Badges – ohne backdrop-blur für butterweiches Scrollen */}
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-[11px] font-bold uppercase tracking-wider text-sky-400">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 text-[11px] font-bold uppercase tracking-wider text-sky-400">
             {vehicle.brand}
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-[11px] font-mono text-slate-200">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 text-[11px] font-mono text-slate-200">
             {vehicle.years}
           </span>
         </div>
 
-        {/* Schnell-Buttons (Zoom & Vergleich) mit guter Touch-Größe */}
+        {/* Schnell-Buttons (Zoom & Vergleich) – ohne backdrop-blur */}
         <div
           className="absolute top-2.5 right-2.5 flex items-center gap-1.5"
           onClick={(e) => e.stopPropagation()}
@@ -1652,7 +2833,7 @@ const VehicleCard = React.memo(function VehicleCard({
             onClick={() => onOpenLightbox(vehicle)}
             title="Bild in Lightbox vergrößern"
             aria-label={`${vehicle.fullName} vergrößern`}
-            className="p-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 backdrop-blur-md text-slate-200 hover:text-white transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 hover:text-white transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -1661,10 +2842,10 @@ const VehicleCard = React.memo(function VehicleCard({
             onClick={() => onToggleCompare(vehicle.id)}
             title={isInCompare ? 'Aus Vergleich entfernen' : 'Zum Vergleich hinzufügen'}
             aria-label={isInCompare ? 'Aus Vergleich entfernen' : 'Zum Vergleich hinzufügen'}
-            className={`p-2.5 rounded-xl backdrop-blur-md transition-colors cursor-pointer ${
+            className={`p-2.5 rounded-xl transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer ${
               isInCompare
                 ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-                : 'bg-slate-950/75 hover:bg-slate-900 text-slate-200 hover:text-white'
+                : 'bg-slate-950/85 hover:bg-slate-900 text-slate-200 hover:text-white'
             }`}
           >
             {isInCompare ? <Check className="w-4 h-4" /> : <ArrowLeftRight className="w-4 h-4" />}
@@ -1676,7 +2857,7 @@ const VehicleCard = React.memo(function VehicleCard({
       <div className="relative z-10 -mt-px px-5 pb-5 pt-1 flex-1 flex flex-col justify-between bg-slate-900">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg font-bold text-white group-hover:text-sky-300 transition-colors truncate">
+            <h3 className="text-lg font-bold text-white group-hover:text-sky-300 transition-colors duration-150 truncate">
               {vehicle.fullName}
             </h3>
             <span className="text-[11px] font-medium text-slate-400 shrink-0">
@@ -1714,7 +2895,7 @@ const VehicleCard = React.memo(function VehicleCard({
           </div>
         </div>
 
-        {/* Footer-Zeile mit hellblauer Left-to-Right Underline Hover-Animation */}
+        {/* Footer-Zeile mit schneller hellblauer Left-to-Right Underline Hover-Animation */}
         <div className="flex items-center justify-between mt-3.5 text-xs text-slate-400 gap-2">
           <span className="flex items-center gap-1.5 truncate">
             <GitBranch className="w-3.5 h-3.5 text-slate-500 shrink-0" />
@@ -1723,7 +2904,7 @@ const VehicleCard = React.memo(function VehicleCard({
           <span
             className={`${UNDERLINE_HOVER_CLASS} text-sky-400 font-semibold shrink-0 pb-0.5`}
           >
-            Details <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            Details <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150 ease-out" />
           </span>
         </div>
       </div>
@@ -1766,25 +2947,25 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
         </div>
       </div>
 
-      {/* 2x2 Hauptmenü-Kacheln */}
+      {/* 2x2 Hauptmenü-Kacheln – schnelle GPU-Übergänge ohne schwere Schatten */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Kachel 1: Fahrzeug-Lexikon */}
         <button
           type="button"
           onClick={() => onNavigate('encyclopedia')}
-          className="group relative text-left bg-slate-900 rounded-3xl p-7 sm:p-8 border border-slate-800 hover:border-sky-500/50 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 hover:-translate-y-1 shadow-xl shadow-slate-950/60 overflow-hidden cursor-pointer"
+          className="group relative text-left bg-slate-900 rounded-3xl p-7 sm:p-8 border border-slate-800 hover:border-sky-400/60 active:scale-[0.99] transition-[border-color,transform,opacity] duration-150 ease-out overflow-hidden cursor-pointer"
         >
-          <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-sky-500/10 blur-3xl group-hover:bg-sky-500/20 transition-colors" />
+          <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform">
+              <div className="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform duration-150 ease-out">
                 <Car className="w-7 h-7" />
               </div>
               <span className="px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 text-xs font-bold">
                 {vehicleCount} Fahrzeuge
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-white group-hover:text-sky-300 transition-colors">
+            <h2 className="text-2xl font-bold text-white group-hover:text-sky-300 transition-colors duration-150">
               Fahrzeug-Lexikon
             </h2>
             <p className="mt-2 text-sm text-slate-400 leading-relaxed">
@@ -1792,7 +2973,7 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
               HD-Lightbox, Detaildaten und klickbarem Generationen-Stammbaum.
             </p>
             <div className={`mt-6 pb-0.5 text-sm font-semibold text-sky-400 ${UNDERLINE_HOVER_CLASS}`}>
-              Lexikon öffnen <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              Lexikon öffnen <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-150 ease-out" />
             </div>
           </div>
         </button>
@@ -1801,19 +2982,19 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
         <button
           type="button"
           onClick={() => onNavigate('compare')}
-          className="group relative text-left bg-slate-900 rounded-3xl p-7 sm:p-8 border border-slate-800 hover:border-sky-500/50 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 hover:-translate-y-1 shadow-xl shadow-slate-950/60 overflow-hidden cursor-pointer"
+          className="group relative text-left bg-slate-900 rounded-3xl p-7 sm:p-8 border border-slate-800 hover:border-sky-400/60 active:scale-[0.99] transition-[border-color,transform,opacity] duration-150 ease-out overflow-hidden cursor-pointer"
         >
-          <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-cyan-500/10 blur-3xl group-hover:bg-cyan-500/20 transition-colors" />
+          <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:scale-105 transition-transform">
+              <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:scale-105 transition-transform duration-150 ease-out">
                 <ArrowLeftRight className="w-7 h-7" />
               </div>
               <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
                 Side-by-Side {compareCount > 0 ? `(${compareCount})` : ''}
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">
+            <h2 className="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors duration-150">
               Direkter Vergleich
             </h2>
             <p className="mt-2 text-sm text-slate-400 leading-relaxed">
@@ -1821,7 +3002,7 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
               Vmax, Leistungsgewicht und Sammlerwert im klaren Kopf-an-Kopf-Duell.
             </p>
             <div className={`mt-6 pb-0.5 text-sm font-semibold text-cyan-400 ${UNDERLINE_HOVER_CLASS}`}>
-              Vergleich starten <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              Vergleich starten <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-150 ease-out" />
             </div>
           </div>
         </button>
@@ -1926,14 +3107,14 @@ function EncyclopediaView({
     selectedDrivetrain !== 'Alle' ||
     sortBy !== 'year-asc';
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedBrand('Alle');
     setSelectedEpoch('Alle');
     setSelectedDrivetrain('Alle');
     setSortBy('year-asc');
     setVisibleCount(PAGE_SIZE);
-  };
+  }, []);
 
   const filteredVehicles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -2005,7 +3186,7 @@ function EncyclopediaView({
           <button
             type="button"
             onClick={onGoToCompare}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-sm font-semibold transition-colors cursor-pointer self-start md:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 hover:border-sky-400/70 text-sky-300 text-sm font-semibold transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer self-start md:self-auto"
           >
             <ArrowLeftRight className="w-4 h-4" />
             Direkter Vergleich ({compareIds.length}/2)
@@ -2024,7 +3205,7 @@ function EncyclopediaView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Suche nach Modell, Motor, Designer..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500/60 transition-colors"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60 transition-[border-color] duration-150 ease-out"
             />
             {searchQuery && (
               <button
@@ -2044,7 +3225,7 @@ function EncyclopediaView({
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
               aria-label="Nach Marke filtern"
-              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-500/60 cursor-pointer"
+              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-400/60 cursor-pointer"
             >
               {brands.map((b) => (
                 <option key={b} value={b}>
@@ -2061,7 +3242,7 @@ function EncyclopediaView({
               value={selectedEpoch}
               onChange={(e) => setSelectedEpoch(e.target.value)}
               aria-label="Nach Epoche filtern"
-              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-500/60 cursor-pointer"
+              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-400/60 cursor-pointer"
             >
               {epochs.map((ep) => (
                 <option key={ep} value={ep}>
@@ -2078,7 +3259,7 @@ function EncyclopediaView({
               value={selectedDrivetrain}
               onChange={(e) => setSelectedDrivetrain(e.target.value)}
               aria-label="Nach Antrieb filtern"
-              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-500/60 cursor-pointer"
+              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-400/60 cursor-pointer"
             >
               {drivetrains.map((d) => (
                 <option key={d} value={d}>
@@ -2095,7 +3276,7 @@ function EncyclopediaView({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               aria-label="Sortierung wählen"
-              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-500/60 cursor-pointer"
+              className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-400/60 cursor-pointer"
             >
               <option value="year-asc">Baujahr: Älteste</option>
               <option value="year-desc">Baujahr: Neueste</option>
@@ -2140,7 +3321,7 @@ function EncyclopediaView({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+            className="mt-4 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
           >
             Alle Fahrzeuge anzeigen
           </button>
@@ -2167,7 +3348,7 @@ function EncyclopediaView({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors shadow-lg shadow-sky-500/10 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Mehr laden (+{Math.min(PAGE_SIZE, remainingCount)} von {remainingCount} weiteren)
@@ -2177,7 +3358,7 @@ function EncyclopediaView({
             <button
               type="button"
               onClick={scrollToTop}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 font-semibold text-sm transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 text-slate-200 font-semibold text-sm transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
             >
               <ArrowUp className="w-4 h-4 text-sky-400" />
               Nach oben
@@ -2186,13 +3367,13 @@ function EncyclopediaView({
         </>
       )}
 
-      {/* Schwebender „Nach oben“-Button für langes Scrollen auf Smartphones */}
+      {/* Schwebender „Nach oben“-Button ohne backdrop-blur für ruckelfreies Scrollen */}
       {showScrollTop && (
         <button
           type="button"
           onClick={scrollToTop}
           aria-label="Nach oben scrollen"
-          className="fixed bottom-5 right-5 z-30 p-3.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800 text-sky-400 border border-slate-700/80 shadow-xl shadow-slate-950/70 backdrop-blur-md transition-all cursor-pointer"
+          className="fixed bottom-5 right-5 z-30 p-3.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800 hover:border-sky-400/60 text-sky-400 border border-slate-700/80 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
         >
           <ArrowUp className="w-5 h-5" />
         </button>
@@ -2324,14 +3505,14 @@ function CompareView({
         <button
           type="button"
           onClick={onSwap}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-sm font-medium transition-colors cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 text-slate-200 text-sm font-medium transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer self-start sm:self-auto"
         >
           <ArrowLeftRight className="w-4 h-4 text-sky-400" />
           Seiten tauschen
         </button>
       </div>
 
-      {/* Fahrzeug-Auswahlkarten (Side-by-Side, nahtlose Bildübergänge ohne weiße Linien) */}
+      {/* Fahrzeug-Auswahlkarten (Side-by-Side, schnelle 900px-Thumbnails & snappy Border-Hover) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {[
           { side: 'Links', car: leftCar, onChange: onChangeLeft, accent: 'cyan' },
@@ -2339,7 +3520,7 @@ function CompareView({
         ].map(({ side, car, onChange, accent }) => (
           <div
             key={side}
-            className="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-500/50 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 shadow-lg"
+            className="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out"
           >
             {/* Dropdown oben */}
             <div className="p-4 bg-slate-900 flex items-center gap-3">
@@ -2356,7 +3537,7 @@ function CompareView({
                 <select
                   value={car.id}
                   onChange={(e) => onChange(e.target.value)}
-                  className="w-full appearance-none px-3.5 py-2 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-sky-500/60 cursor-pointer truncate"
+                  className="w-full appearance-none px-3.5 py-2 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-sky-400/60 cursor-pointer truncate"
                 >
                   {vehicles.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -2370,14 +3551,14 @@ function CompareView({
 
             {/* Bild nahtlos in bg-slate-900 mit festem aspect-[16/10] */}
             <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
-              <CarImage vehicle={car} imageInfo={imageMap[car.id]} />
+              <CarImage vehicle={car} imageInfo={imageMap[car.id]} quality="card" />
               <div className="absolute inset-x-0 -bottom-0.5 h-20 bg-gradient-to-t from-slate-900 via-slate-900/45 to-transparent pointer-events-none" />
               <button
                 type="button"
                 onClick={() => onOpenLightbox(car)}
                 title="In Lightbox vergrößern"
                 aria-label={`${car.fullName} vergrößern`}
-                className="absolute top-3 right-3 p-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 text-slate-200 backdrop-blur-md transition-colors cursor-pointer"
+                className="absolute top-3 right-3 p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -2460,7 +3641,7 @@ function CompareView({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="h-2 rounded-full bg-slate-950 overflow-hidden flex justify-end">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
+                      className={`h-full rounded-full transition-[width] duration-200 ease-out ${
                         leftWins ? 'bg-emerald-400' : 'bg-cyan-500/70'
                       }`}
                       style={{ width: `${Math.max(12, leftPct)}%` }}
@@ -2468,7 +3649,7 @@ function CompareView({
                   </div>
                   <div className="h-2 rounded-full bg-slate-950 overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
+                      className={`h-full rounded-full transition-[width] duration-200 ease-out ${
                         rightWins ? 'bg-emerald-400' : 'bg-sky-500/70'
                       }`}
                       style={{ width: `${Math.max(12, rightPct)}%` }}
@@ -2529,7 +3710,7 @@ export default function App() {
   // Zustand für den Side-by-Side Vergleich (Standard: E30 M3 vs. 911 Carrera RS 2.7)
   const [compareIds, setCompareIds] = useState(['bmw-m3-e30', 'porsche-911-rs-27']);
 
-  // HD-Originalbilder über Wikipedia REST Summary API (originalimage.source) + Wikimedia Commons
+  // Intelligente Bild-Aufteilung: 900px-Thumbnails für Karten, HD-Original für Detail/Lightbox
   const imageMap = useVehicleImages(VEHICLES);
 
   const familyCount = useMemo(
@@ -2537,7 +3718,7 @@ export default function App() {
     []
   );
 
-  // Fahrzeug zum Vergleich hinzufügen / austauschen
+  // Stabile Callbacks für optimale React.memo-Performance im Grid
   const handleToggleCompare = useCallback((id) => {
     setCompareIds((prev) => {
       if (prev.includes(id)) {
@@ -2550,21 +3731,28 @@ export default function App() {
     });
   }, []);
 
+  const handleGoToCompare = useCallback(() => setView('compare'), []);
+  const handleCloseDetail = useCallback(() => setSelectedVehicle(null), []);
+  const handleCloseLightbox = useCallback(() => setLightboxVehicle(null), []);
+
   const leftCompareId = compareIds[0] || VEHICLES[0].id;
   const rightCompareId =
     compareIds[1] || (leftCompareId === VEHICLES[0].id ? VEHICLES[3].id : VEHICLES[0].id);
 
-  const handleSetLeftCompare = (id) => {
-    setCompareIds([id, rightCompareId]);
-  };
+  const handleSetLeftCompare = useCallback(
+    (id) => setCompareIds([id, rightCompareId]),
+    [rightCompareId]
+  );
 
-  const handleSetRightCompare = (id) => {
-    setCompareIds([leftCompareId, id]);
-  };
+  const handleSetRightCompare = useCallback(
+    (id) => setCompareIds([leftCompareId, id]),
+    [leftCompareId]
+  );
 
-  const handleSwapCompare = () => {
-    setCompareIds([rightCompareId, leftCompareId]);
-  };
+  const handleSwapCompare = useCallback(
+    () => setCompareIds([rightCompareId, leftCompareId]),
+    [leftCompareId, rightCompareId]
+  );
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
@@ -2614,15 +3802,15 @@ export default function App() {
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl" />
       </div>
 
-      {/* Top Navigation (in Unteransichten) */}
+      {/* Top Navigation (in Unteransichten) – leichtgewichtig ohne teuren Blur */}
       {view !== 'menu' && (
-        <header className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-900">
+        <header className="sticky top-0 z-30 bg-slate-950/95 border-b border-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setView('menu')}
-                className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-sm font-medium transition-colors cursor-pointer shrink-0"
+                className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 text-slate-200 text-sm font-medium transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4 text-sky-400" />
                 <span className={UNDERLINE_HOVER_CLASS}>Hauptmenü</span>
@@ -2642,7 +3830,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setView('encyclopedia')}
-                className={`group px-3 sm:px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                className={`group px-3 sm:px-3.5 py-2 rounded-xl text-sm font-semibold transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                   view === 'encyclopedia'
                     ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
                     : 'text-slate-400 hover:text-white hover:bg-slate-900'
@@ -2653,7 +3841,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setView('compare')}
-                className={`group inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                className={`group inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-sm font-semibold transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                   view === 'compare'
                     ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'
                     : 'text-slate-400 hover:text-white hover:bg-slate-900'
@@ -2686,7 +3874,7 @@ export default function App() {
             onOpenDetail={setSelectedVehicle}
             onOpenLightbox={setLightboxVehicle}
             onToggleCompare={handleToggleCompare}
-            onGoToCompare={() => setView('compare')}
+            onGoToCompare={handleGoToCompare}
           />
         )}
 
@@ -2712,9 +3900,9 @@ export default function App() {
           allVehicles={VEHICLES}
           imageMap={imageMap}
           compareIds={compareIds}
-          onClose={() => setSelectedVehicle(null)}
-          onSelectVehicle={(v) => setSelectedVehicle(v)}
-          onOpenLightbox={(v) => setLightboxVehicle(v)}
+          onClose={handleCloseDetail}
+          onSelectVehicle={setSelectedVehicle}
+          onOpenLightbox={setLightboxVehicle}
           onToggleCompare={handleToggleCompare}
         />
       )}
@@ -2724,7 +3912,7 @@ export default function App() {
         <LightboxModal
           vehicle={lightboxVehicle}
           imageInfo={imageMap[lightboxVehicle.id]}
-          onClose={() => setLightboxVehicle(null)}
+          onClose={handleCloseLightbox}
         />
       )}
     </div>
