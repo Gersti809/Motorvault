@@ -40,6 +40,8 @@ import {
   Lightbulb,
   Target,
   Cpu,
+  Info,
+  BookOpen,
 } from 'lucide-react';
 
 // ============================================================================
@@ -55,7 +57,156 @@ const UNDERLINE_HOVER_CLASS =
   "relative inline-flex items-center gap-1 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[2px] after:w-full after:bg-sky-400 after:scale-x-0 after:origin-left after:will-change-transform after:transition-transform after:duration-200 after:ease-out group-hover:after:scale-x-100 hover:after:scale-x-100";
 
 // ============================================================================
-// DATENBANK: IKONISCHE FAHRZEUGE MIT WIKIPEDIA SUMMARY API & STAMMBAUM
+// MARKEN-NAMENSGEBUNG & MODELL-SYSTEMATIK (DYNAMISCH ERWEITERBAR)
+// ============================================================================
+
+const BRAND_NAMING_GUIDES = {
+  BMW: {
+    title: 'BMW Modell- & Baureihen-Systematik',
+    summary:
+      'Die erste Ziffer bezeichnet traditionell die Fahrzeugklasse (ungerade für Limousinen/Touring, gerade für Coupés/Gran Coupés), während die beiden Ziffern dahinter historisch den Hubraum und heute die Leistungsstufe markieren. Buchstaben davor oder dahinter verraten Antriebsart, Elektrifizierung und Motorsport-Status – ergänzt durch interne Entwicklungscodes wie E, F, G und U.',
+    breakdown: [
+      {
+        code: '1er – 8er / X / Z / i',
+        meaning:
+          'Baureihe und Karosserie-Konzept: Ungerade Ziffern stehen klassisch für Limousinen und Kombis, gerade für Coupés, X für SUVs (SAV/SAC), Z für Roadster und i für vollelektrische Modelle.',
+        example: '3er Limousine, 4er Coupé, X5, Z4, i4',
+      },
+      {
+        code: '30i / 40i / M50',
+        meaning:
+          'Früher der direkte Hubraum in Dezilitern (z. B. 325i = 2,5 Liter), heute eine reine Leistungsstufe – je höher die Zahl, desto kräftiger der Antrieb. Bei neuen Benzinern ab 2024 entfällt das „i“ schrittweise.',
+        example: '340i, M340i, X3 M50',
+      },
+      {
+        code: 'E / F / G / U / I',
+        meaning:
+          'Interne Entwicklungscodes („E“ für Entwicklung, später alphabetisch fortgeführt zu F, G und U für kompakte Plattformen). Sie trennen jede Fahrzeuggeneration eindeutig voneinander.',
+        example: 'E30 → E36 → E46 → E92 → F80 → G80',
+      },
+      {
+        code: 'M / CS / CSL',
+        meaning:
+          'Die Performance-Pyramide der BMW M GmbH: M Performance (M340i), Vollblut-M (M3), geschärfter Competition, limitierter CS (Competition Sport) und radikaler CSL (Coupé Sport Leichtbau).',
+        example: 'M3 CSL (E46), M5 CS (F90), M4 CSL (G82)',
+      },
+      {
+        code: 'xDrive / sDrive / e',
+        meaning:
+          'Antriebs- und Elektrifizierungskürzel: xDrive bezeichnet den variablen Allradantrieb, sDrive den Zweiradantrieb (Heck oder Front) und ein angehängtes „e“ Plug-in-Hybride.',
+        example: 'M340i xDrive, Z4 sDrive35is, 230e xDrive',
+      },
+    ],
+    quirks: [
+      'Hubraum-Illusion: Ein heutiger „330i“ trägt keinen 3,0-Liter-Sechszylinder mehr unter der Haube, sondern einen 2,0-Liter-Vierzylinder-Turbo – die Zahl ordnet nur noch die Leistungsklasse ein.',
+      'Warum „1er M Coupé“ statt „M1“? Aus Respekt vor dem legendären Mittelmotor-Supersportwagen M1 (E26) von 1978 vermied BMW 2011 bewusst das Kürzel M1 und wählte den längeren Namen.',
+    ],
+  },
+  Porsche: {
+    title: 'Porsche Typnummern- & Kürzel-Systematik',
+    summary:
+      'Porsche benennt seine Baureihen nach historischen Konstruktions- und Projektnummern aus Zuffenhausen, während jede neue Generation des legendären 911 einen eigenen internen Dreiziffer-Code trägt. Traditionsreiche Zusätze wie Carrera, Turbo, GT3 oder RS definieren exakt die Ausrichtung zwischen Alltag, Langstrecke und Rennstrecke.',
+    breakdown: [
+      {
+        code: '911 (F / 964 / 996 / 992)',
+        meaning:
+          'Außen steht seit 1964 immer „911“ am Heck – intern trennt Porsche jede Generation über eigene Typcodes, etwa 996 als erster wassergekühlter Elfer oder 992 als aktuelle Generation.',
+        example: '911 Carrera RS 2.7 (F-Modell), 911 GT3 (996), 911 GT3 RS (992)',
+      },
+      {
+        code: 'Carrera / S / GTS / T',
+        meaning:
+          'Die Kernpalette des 911: „Carrera“ (nach der Carrera Panamericana) bildet die Basis, „S“ bringt mehr Leistung, „T“ (Touring) fokussiert puristischen Leichtbau und „GTS“ bündelt Sport-Optionen.',
+        example: '911 Carrera S, 911 Carrera GTS',
+      },
+      {
+        code: 'GT3 / GT2',
+        meaning:
+          'Die Motorsport-Speerspitzen aus Weissach: GT3 steht traditionell für frei saugende Hochdrehzahl-Boxermotoren, GT2 für die radikalsten Biturbo-Hecktriebler.',
+        example: '911 GT3 (996), 911 GT2 RS',
+      },
+      {
+        code: 'RS (RennSport)',
+        meaning:
+          'Das prestigeträchtigste Porsche-Kürzel seit dem Carrera RS 2.7 von 1972: kompromissloser Leichtbau, maximale Aerodynamik (bis hin zum Formel-1-DRS) und kompromissloser Track-Fokus.',
+        example: '911 Carrera RS 2.7, 911 GT3 RS (992)',
+      },
+      {
+        code: 'Turbo / 4 / Targa',
+        meaning:
+          '„Turbo“ markiert das leistungsstärkste Alltags-Topmodell, „4“ den Allradantrieb und „Targa“ das offene Konzept mit charakteristischem Überrollbügel.',
+        example: '911 Turbo S, 911 Targa 4 GTS',
+      },
+    ],
+    quirks: [
+      'Warum der 911 eigentlich „901“ hieß: Peugeot besaß in Frankreich die Rechte an allen dreistelligen Autonamen mit einer Null in der Mitte – nach nur 82 gebauten 901 machte Porsche daraus den 911.',
+      'Turbo ohne Turbolader: Heute nutzen fast alle Carrera-Modelle Turbolader, und selbst der vollelektrische Taycan trägt „Turbo“ und „Turbo S“ schlicht als Bezeichnung für die Spitzenmodelle.',
+    ],
+  },
+  Ferrari: {
+    title: 'Ferrari Hubraum-, Zylinder- & Jubiläums-Systematik',
+    summary:
+      'Statt einer starren Einheitsformel kombiniert Ferrari technische Zahlen-Symbolik aus Hubraum und Zylinderzahl mit klangvollen italienischen Bezeichnungen und Motorsport-Referenzen. Besonders die streng limitierten Flaggschiff-Hypercars tragen traditionsreiche Homologationskürzel, Jubiläumszahlen oder den Namen des Firmengründers.',
+    breakdown: [
+      {
+        code: '288 / 458 / 296',
+        meaning:
+          'Viele Modellzahlen codieren Gesamthubraum und Zylinderzahl: „288“ steht für 2,8 Liter und 8 Zylinder (analog 458 = 4,5 l V8 oder 296 = 2,9 l V6); historische V12-Modelle nutzten den Einzelzylinder-Hubraum (z. B. 250 = 250 cm³ × 12).',
+        example: '288 GTO (2,9 l V8), 458 Italia (4,5 l V8)',
+      },
+      {
+        code: 'F40 / F50 / SF90',
+        meaning:
+          'Meilenstein- und Jubiläumsnamen aus Maranello: F40 und F50 feierten 40 bzw. 50 Jahre Ferrari, während SF90 das 90-jährige Bestehen der Scuderia Ferrari würdigt.',
+        example: 'F40 (1987), F50 (1995), SF90 Stradale (2019)',
+      },
+      {
+        code: 'GTO / GTB / GTS / Stradale',
+        meaning:
+          'Klassische italienische Kürzel: GTO („Gran Turismo Omologato“), GTB („Berlinetta“ = geschlossenes Coupé), GTS („Spider“ = offen) und „Stradale“ für straßenzugelassene Rennwagen-Ableger.',
+        example: '288 GTO, SF90 Stradale, 296 GTB',
+      },
+      {
+        code: 'Enzo / LaFerrari',
+        meaning:
+          'Ausnahme-Flaggschiffe brechen bewusst mit Zahlen-Codes und tragen den Namen des Gründers oder den selbstbewussten Superlativ „LaFerrari“ („Der Ferrari“).',
+        example: 'Enzo Ferrari (2002), LaFerrari (2013)',
+      },
+      {
+        code: 'Tipo F114 – F173',
+        meaning:
+          'Intern dokumentiert Ferrari jede Modell- und Motorenarchitektur mit fortlaufenden „Tipo“-Projektcodes – von Tipo F114 (288 GTO) über F140 (Enzo/LaFerrari-V12) bis F173 (SF90).',
+        example: 'Tipo F120A (F40), Tipo F130B (F50), Tipo F173 (SF90)',
+      },
+    ],
+    quirks: [
+      'Die 349-Stück-Regel: Gemäß Enzo Ferraris Philosophie, immer exakt ein Fahrzeug weniger zu bauen als nachgefragt, limitierte Ferrari den F50 bewusst auf genau 349 Exemplare statt 350.',
+      'Offiziell ohne „Ferrari“ davor: Die strengen Modellnamen lauten schlicht „Enzo Ferrari“ und „LaFerrari“ – das Wort „Ferrari“ wird im Alltag dennoch fast immer vorangestellt.',
+    ],
+  },
+};
+
+// Dynamischer Fallback für zukünftig ergänzte Marken ohne eigenen Guide-Eintrag
+const getBrandNamingGuide = (brand) => {
+  if (BRAND_NAMING_GUIDES[brand]) return BRAND_NAMING_GUIDES[brand];
+  return {
+    title: `${brand} Modell- & Baureihen-Systematik`,
+    summary: `Für ${brand} werden die wichtigsten Modellreihen, Generationen und Leistungsstufen im MotorVault-Archiv laufend redaktionell ergänzt. Bis dahin findest du alle technischen Generationen-Codes und Stammbäume direkt in den Fahrzeug-Detailkarten.`,
+    breakdown: [
+      {
+        code: 'Baureihe & Generation',
+        meaning: `Jedes ${brand}-Fahrzeug im Archiv wird eindeutig über Modellname, internen Generationscode und Bauzeitraum kategorisiert.`,
+        example: `${brand} Modell-Stammbaum im Lexikon`,
+      },
+    ],
+    quirks: [
+      `Neue Marken-Guides lassen sich direkt in BRAND_NAMING_GUIDES hinterlegen und erscheinen automatisch in diesem Modal.`,
+    ],
+  };
+};
+
+// ============================================================================
+// DATENBANK: IKONISCHE FAHRZEUGE MIT KURATIERTEN FRONT-/SCHRÄG-VORNE-HAUPTBILDERN
 // ============================================================================
 
 const VEHICLES = [
@@ -75,9 +226,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: 'bmw-323i-e21',
     successorId: 'bmw-m3-e36',
-    wikiSummaryTitle: null, // Baureihen-spezifisches HD-Originalfoto direkt über Wikimedia Commons
-    wikiFile: 'File:BMW M3 E30 (5698107755).jpg',
-    wikiFallbackFile: 'File:BMW M3 Coupé Cecotto Edition (E30, 1989) (52858552981).jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_3_Series_(E30)',
+    wikiFile: 'File:BMW E30 M3 front 20080726.jpg',
+    wikiFallbackFile: 'File:BMW M3 E30 (5698107755).jpg',
     specs: {
       hp: 200,
       kw: 147,
@@ -127,9 +279,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-m3-e30',
     successorId: 'bmw-m3-e46',
-    wikiSummaryTitle: null,
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_3_Series_(E36)',
     wikiFile: 'File:BMW M3 Coupe E36.jpg',
-    wikiFallbackFile: 'File:BMW M3 E36 coupe.jpg',
+    wikiFallbackFile: 'File:BMW E36 M3 front 20080227.jpg',
     specs: {
       hp: 321,
       kw: 236,
@@ -179,9 +332,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'bmw-m3-e36',
     successorId: 'bmw-m3-csl-e46',
-    wikiSummaryTitle: null,
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_3_Series_(E46)',
     wikiFile: 'File:BMW M3 E46 Coupe.JPG',
-    wikiFallbackFile: 'File:BMW M3 E46 Cabrio side.JPG',
+    wikiFallbackFile: 'File:2002 BMW M3 (E46) coupe (2015-08-07) 01.jpg',
     specs: {
       hp: 343,
       kw: 252,
@@ -231,9 +385,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: null,
     successorId: 'porsche-911-gt3-996',
-    wikiSummaryTitle: null,
-    wikiFile: 'File:1973 Porsche 911 Carrera RS 2.7 Chassis 9113601383.jpg',
-    wikiFallbackFile: 'File:Porsche 911 Carrera RS 2.7 (1973) (53626901801).jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'Porsche_911_(classic)',
+    wikiFile: 'File:Porsche 911 Carrera RS, Bj. 1972-73 (2016-07-02 01 Sp).JPG',
+    wikiFallbackFile: 'File:Porsche Carrera RS white - blue.jpg',
     specs: {
       hp: 210,
       kw: 154,
@@ -283,9 +438,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'porsche-911-rs-27',
     successorId: 'porsche-911-gt3-rs-992',
-    wikiSummaryTitle: null,
-    wikiFile: 'File:Porsche 996 GT3 1999 side.jpg',
-    wikiFallbackFile: 'File:Porsche 911 GT3 serie 996.JPG',
+    preferWikiSummary: false,
+    wikiTitle: 'Porsche_911_(996)',
+    wikiFile: 'File:Porsche 911 GT3 serie 996.JPG',
+    wikiFallbackFile: 'File:Porsche 996 GT3 1999 side.jpg',
     specs: {
       hp: 360,
       kw: 265,
@@ -335,9 +491,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'porsche-911-gt3-996',
     successorId: null,
-    wikiSummaryTitle: null,
+    preferWikiSummary: true,
+    wikiTitle: 'Porsche_911_GT3',
     wikiFile: 'File:Porsche 911 GT3 RS 992.jpg',
-    wikiFallbackFile: 'File:Porsche 911 GT3 RS (992, 2023) (52874246178).jpg',
+    wikiFallbackFile: 'File:Porsche 911 GT3 (992) IMG 4288.jpg',
     specs: {
       hp: 525,
       kw: 386,
@@ -387,9 +544,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: null,
     successorId: 'ferrari-f40',
-    wikiSummaryTitle: 'Ferrari_288_GTO',
-    wikiFile: 'File:Ferrari 288 GTO (1985) (55678517833).jpg',
-    wikiFallbackFile: 'File:Ferrari 288 GTO.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'Ferrari_288_GTO',
+    wikiFile: 'File:Ferrari 288 GTO.jpg',
+    wikiFallbackFile: 'File:Ferrari 288 GTO (1985).jpg',
     specs: {
       hp: 400,
       kw: 294,
@@ -439,8 +597,9 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'ferrari-288-gto',
     successorId: 'ferrari-f50',
-    wikiSummaryTitle: 'Ferrari_F40',
-    wikiFile: 'File:Red Ferrari F40 Side View.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'Ferrari_F40',
+    wikiFile: 'File:Ferrari F40.jpg',
     wikiFallbackFile: 'File:Ferrari F40 side.JPG',
     specs: {
       hp: 478,
@@ -491,10 +650,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'ferrari-f40',
     successorId: 'ferrari-enzo',
-    // Offizielle Wikipedia REST Summary API liefert das echte Komplettfahrzeug (nicht den F130-Motor!)
-    wikiSummaryTitle: 'Ferrari_F50',
-    wikiFile: 'File:Ferrari F50 (1996) (55677947745).jpg',
-    wikiFallbackFile: 'File:1995 Ferrari F50.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'Ferrari_F50',
+    wikiFile: 'File:Red Ferrari F50 (12098083845).jpg',
+    wikiFallbackFile: 'File:Ferrari F50.jpg',
     specs: {
       hp: 520,
       kw: 382,
@@ -544,9 +703,10 @@ const VEHICLES = [
     familyOrder: 4,
     predecessorId: 'ferrari-f50',
     successorId: 'ferrari-laferrari',
-    wikiSummaryTitle: 'Ferrari_Enzo',
-    wikiFile: 'File:Enzo side.JPG',
-    wikiFallbackFile: 'File:Red Ferrari Enzo Ferrari.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'Enzo_Ferrari_(automobile)',
+    wikiFile: 'File:Red Ferrari Enzo Ferrari.jpg',
+    wikiFallbackFile: 'File:Enzo side.JPG',
     specs: {
       hp: 660,
       kw: 485,
@@ -596,9 +756,10 @@ const VEHICLES = [
     familyOrder: 5,
     predecessorId: 'ferrari-enzo',
     successorId: 'ferrari-sf90-stradale',
-    wikiSummaryTitle: 'LaFerrari',
+    preferWikiSummary: true,
+    wikiTitle: 'LaFerrari',
     wikiFile: 'File:LaFerrari in Beverly Hills (14563979888).jpg',
-    wikiFallbackFile: 'File:Ferrari LaFerrari Retro Classics 2020 IMG 0318.jpg',
+    wikiFallbackFile: 'File:LaFerrari.jpg',
     specs: {
       hp: 963,
       kw: 708,
@@ -648,9 +809,10 @@ const VEHICLES = [
     familyOrder: 6,
     predecessorId: 'ferrari-laferrari',
     successorId: null,
-    wikiSummaryTitle: 'Ferrari_SF90_Stradale',
+    preferWikiSummary: true,
+    wikiTitle: 'Ferrari_SF90_Stradale',
     wikiFile: 'File:Ferrari SF90 Stradale (2021) (52571198763).jpg',
-    wikiFallbackFile: 'File:Ferrari SF90 Stradale - 53080399147.jpg',
+    wikiFallbackFile: 'File:Ferrari SF90 Stradale.jpg',
     specs: {
       hp: 1000,
       kw: 735,
@@ -700,9 +862,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: null,
     successorId: 'bmw-2002-turbo-e20',
-    wikiSummaryTitle: 'BMW_New_Class',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_New_Class',
     wikiFile: 'File:BMW 1500 (1963) (52858551100).jpg',
-    wikiFallbackFile: 'File:BMW 1500 side.jpg',
+    wikiFallbackFile: 'File:BMW 1500.jpg',
     specs: {
       hp: 80,
       kw: 59,
@@ -748,9 +911,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-1500-neue-klasse',
     successorId: 'bmw-323i-e21',
-    wikiSummaryTitle: 'BMW_02_Series',
-    wikiFile: 'File:BMW 2002 turbo (1974).jpg',
-    wikiFallbackFile: 'File:1974 BMW 2002 Turbo.jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_02_Series',
+    wikiFile: 'File:BMW 2002 Turbo (2008-06-28) ret.jpg',
+    wikiFallbackFile: 'File:BMW 2002 turbo (1).jpg',
     specs: {
       hp: 170,
       kw: 125,
@@ -796,9 +960,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'bmw-2002-turbo-e20',
     successorId: 'bmw-m3-e30',
-    wikiSummaryTitle: 'BMW_3_Series_(E21)',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(E21)',
     wikiFile: 'File:BMW E21 323i.jpg',
-    wikiFallbackFile: 'File:BMW 323i E21.jpg',
+    wikiFallbackFile: 'File:BMW E21 front 20080726.jpg',
     specs: {
       hp: 143,
       kw: 105,
@@ -844,9 +1009,10 @@ const VEHICLES = [
     familyOrder: 4,
     predecessorId: 'bmw-m3-e46',
     successorId: 'bmw-m3-e92',
-    wikiSummaryTitle: null,
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_3_Series_(E46)',
     wikiFile: 'File:Black BMW M3 CSL E46 fr.jpg',
-    wikiFallbackFile: 'File:Black BMW M3 CSL E46 rr.jpg',
+    wikiFallbackFile: 'File:BMW M3 E46 Coupe.JPG',
     specs: {
       hp: 360,
       kw: 265,
@@ -892,9 +1058,10 @@ const VEHICLES = [
     familyOrder: 5,
     predecessorId: 'bmw-m3-csl-e46',
     successorId: 'bmw-m3-f80',
-    wikiSummaryTitle: 'BMW_3_Series_(E90)',
-    wikiFile: 'File:BMW M3 E92 side.jpg',
-    wikiFallbackFile: 'File:BMW M3 Coupe (E92).jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_3_Series_(E90)',
+    wikiFile: 'File:BMW M3 Coupe (E92).jpg',
+    wikiFallbackFile: 'File:BMW E92 M3 front 20080726.jpg',
     specs: {
       hp: 420,
       kw: 309,
@@ -940,9 +1107,10 @@ const VEHICLES = [
     familyOrder: 6,
     predecessorId: 'bmw-m3-e92',
     successorId: 'bmw-m3-competition-g80',
-    wikiSummaryTitle: 'BMW_3_Series_(F30)',
-    wikiFile: 'File:BMW M3 F80 side.jpg',
-    wikiFallbackFile: 'File:2015 BMW M3 (F80) sedan.jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_3_Series_(F30)',
+    wikiFile: 'File:2015 BMW M3 (F80) sedan.jpg',
+    wikiFallbackFile: 'File:BMW F80 M3 front.jpg',
     specs: {
       hp: 431,
       kw: 317,
@@ -988,9 +1156,10 @@ const VEHICLES = [
     familyOrder: 7,
     predecessorId: 'bmw-m3-f80',
     successorId: null,
-    wikiSummaryTitle: 'BMW_M3',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M3',
     wikiFile: 'File:BMW G80 M3 Competition.jpg',
-    wikiFallbackFile: 'File:BMW M3 Competition (G80) side.jpg',
+    wikiFallbackFile: 'File:BMW M3 Competition (G80) IMG 4046.jpg',
     specs: {
       hp: 510,
       kw: 375,
@@ -1036,9 +1205,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: null,
     successorId: 'bmw-m135i-f20',
-    wikiSummaryTitle: 'BMW_1_Series_(E87)',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_1_Series_(E87)',
     wikiFile: 'File:BMW 130i E87.jpg',
-    wikiFallbackFile: 'File:BMW 1 Series E87 side.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series E87.jpg',
     specs: {
       hp: 265,
       kw: 195,
@@ -1084,9 +1254,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: 'bmw-130i-e87',
     successorId: 'bmw-m2-competition-f87',
-    wikiSummaryTitle: 'BMW_1_Series_M_Coupe',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_1_Series_(E87)',
     wikiFile: 'File:BMW 1M Coupe Valencia Orange.jpg',
-    wikiFallbackFile: 'File:BMW 1 Series M Coupe side.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series M Coupe.jpg',
     specs: {
       hp: 340,
       kw: 250,
@@ -1132,9 +1303,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-130i-e87',
     successorId: 'bmw-m135i-xdrive-f40',
-    wikiSummaryTitle: 'BMW_1_Series_(F20)',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_1_Series_(F20)',
     wikiFile: 'File:BMW M135i F20.jpg',
-    wikiFallbackFile: 'File:BMW 1 Series F20 side.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series F20.jpg',
     specs: {
       hp: 320,
       kw: 235,
@@ -1180,9 +1352,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'bmw-m135i-f20',
     successorId: null,
-    wikiSummaryTitle: 'BMW_1_Series_(F40)',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_1_Series_(F40)',
     wikiFile: 'File:BMW M135i xDrive F40.jpg',
-    wikiFallbackFile: 'File:BMW 1 Series F40 side.jpg',
+    wikiFallbackFile: 'File:BMW 1 Series F40.jpg',
     specs: {
       hp: 306,
       kw: 225,
@@ -1228,9 +1401,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-1er-m-coupe-e82',
     successorId: 'bmw-m2-g87',
-    wikiSummaryTitle: 'BMW_2_Series_(F22)',
-    wikiFile: 'File:BMW M2 Competition F87.jpg',
-    wikiFallbackFile: 'File:BMW M2 F87 side.jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_2_Series_(F22)',
+    wikiFile: 'File:BMW M2 Competition (F87) IMG 3628.jpg',
+    wikiFallbackFile: 'File:BMW M2 Competition F87.jpg',
     specs: {
       hp: 410,
       kw: 302,
@@ -1276,9 +1450,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'bmw-m2-competition-f87',
     successorId: null,
-    wikiSummaryTitle: 'BMW_M2',
-    wikiFile: 'File:BMW M2 G87 side.jpg',
-    wikiFallbackFile: 'File:2023 BMW M2 (G87).jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M2',
+    wikiFile: 'File:2023 BMW M2 (G87).jpg',
+    wikiFallbackFile: 'File:BMW G87 M2.jpg',
     specs: {
       hp: 460,
       kw: 338,
@@ -1324,9 +1499,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: 'bmw-m3-e92',
     successorId: 'bmw-m4-csl-g82',
-    wikiSummaryTitle: 'BMW_4_Series_(F32)',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_4_Series_(F32)',
     wikiFile: 'File:BMW M4 GTS F82.jpg',
-    wikiFallbackFile: 'File:2016 BMW M4 GTS.jpg',
+    wikiFallbackFile: 'File:BMW M4 (F82).jpg',
     specs: {
       hp: 500,
       kw: 368,
@@ -1372,9 +1548,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-m4-gts-f82',
     successorId: null,
-    wikiSummaryTitle: 'BMW_M4',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M4',
     wikiFile: 'File:BMW M4 CSL G82.jpg',
-    wikiFallbackFile: 'File:2022 BMW M4 CSL.jpg',
+    wikiFallbackFile: 'File:BMW M4 (G82).jpg',
     specs: {
       hp: 550,
       kw: 405,
@@ -1420,9 +1597,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-328-roadster',
     successorId: 'bmw-z3-m-coupe-e36-8',
-    wikiSummaryTitle: 'BMW_Z1',
-    wikiFile: 'File:BMW Z1 side.jpg',
-    wikiFallbackFile: 'File:BMW Z1 (1990).jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_Z1',
+    wikiFile: 'File:BMW Z1 (1990).jpg',
+    wikiFallbackFile: 'File:BMW Z1.jpg',
     specs: {
       hp: 170,
       kw: 125,
@@ -1468,9 +1646,10 @@ const VEHICLES = [
     familyOrder: 3,
     predecessorId: 'bmw-z1-e30z',
     successorId: 'bmw-z8-e52',
-    wikiSummaryTitle: 'BMW_M_Coupé_and_Roadster',
-    wikiFile: 'File:BMW Z3 M Coupe side.jpg',
-    wikiFallbackFile: 'File:BMW M Coupe (E36-8).jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M_Coupé_and_Roadster',
+    wikiFile: 'File:BMW M Coupe (E36-8).jpg',
+    wikiFallbackFile: 'File:BMW Z3 M Coupe.jpg',
     specs: {
       hp: 321,
       kw: 236,
@@ -1516,9 +1695,10 @@ const VEHICLES = [
     familyOrder: 4,
     predecessorId: 'bmw-z3-m-coupe-e36-8',
     successorId: 'bmw-z4-m-coupe-e86',
-    wikiSummaryTitle: 'BMW_Z8',
-    wikiFile: 'File:BMW Z8 side.jpg',
-    wikiFallbackFile: 'File:BMW Z8 (E52).jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_Z8',
+    wikiFile: 'File:BMW Z8 (E52).jpg',
+    wikiFallbackFile: 'File:BMW Z8.jpg',
     specs: {
       hp: 400,
       kw: 294,
@@ -1564,9 +1744,10 @@ const VEHICLES = [
     familyOrder: 5,
     predecessorId: 'bmw-z8-e52',
     successorId: 'bmw-z4-sdrive35is-e89',
-    wikiSummaryTitle: 'BMW_Z4_(E85)',
-    wikiFile: 'File:BMW Z4 M Coupe E86.jpg',
-    wikiFallbackFile: 'File:BMW Z4 M Coupe side.jpg',
+    preferWikiSummary: false,
+    wikiTitle: 'BMW_Z4_(E85)',
+    wikiFile: 'File:2007 BMW Z4 M Coupe Black.jpg',
+    wikiFallbackFile: 'File:BMW Z4 Coupé front.JPG',
     specs: {
       hp: 343,
       kw: 252,
@@ -1612,9 +1793,10 @@ const VEHICLES = [
     familyOrder: 6,
     predecessorId: 'bmw-z4-m-coupe-e86',
     successorId: 'bmw-z4-m40i-g29',
-    wikiSummaryTitle: 'BMW_Z4_(E89)',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_Z4_(E89)',
     wikiFile: 'File:BMW Z4 sDrive35is E89.jpg',
-    wikiFallbackFile: 'File:BMW Z4 (E89) side.jpg',
+    wikiFallbackFile: 'File:BMW Z4 (E89).jpg',
     specs: {
       hp: 340,
       kw: 250,
@@ -1660,9 +1842,10 @@ const VEHICLES = [
     familyOrder: 7,
     predecessorId: 'bmw-z4-sdrive35is-e89',
     successorId: null,
-    wikiSummaryTitle: 'BMW_Z4_(G29)',
-    wikiFile: 'File:BMW Z4 M40i G29 side.jpg',
-    wikiFallbackFile: 'File:BMW G29 Z4 M40i.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_Z4_(G29)',
+    wikiFile: 'File:BMW G29 Z4 M40i.jpg',
+    wikiFallbackFile: 'File:BMW Z4 (G29).jpg',
     specs: {
       hp: 340,
       kw: 250,
@@ -1708,9 +1891,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: null,
     successorId: 'bmw-i4-m50-g26',
-    wikiSummaryTitle: 'BMW_i3',
-    wikiFile: 'File:BMW i3s side.jpg',
-    wikiFallbackFile: 'File:BMW i3s (I01).jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_i3',
+    wikiFile: 'File:BMW i3s (I01).jpg',
+    wikiFallbackFile: 'File:BMW i3.jpg',
     specs: {
       hp: 184,
       kw: 135,
@@ -1756,9 +1940,10 @@ const VEHICLES = [
     familyOrder: 2,
     predecessorId: 'bmw-i3s-i01',
     successorId: null,
-    wikiSummaryTitle: 'BMW_i4',
-    wikiFile: 'File:BMW i4 M50 side.jpg',
-    wikiFallbackFile: 'File:2022 BMW i4 M50.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_i4',
+    wikiFile: 'File:2022 BMW i4 M50.jpg',
+    wikiFallbackFile: 'File:BMW i4.jpg',
     specs: {
       hp: 544,
       kw: 400,
@@ -1804,9 +1989,10 @@ const VEHICLES = [
     familyOrder: 1,
     predecessorId: null,
     successorId: 'bmw-z1-e30z',
-    wikiSummaryTitle: 'BMW_328',
-    wikiFile: 'File:BMW 328 Roadster side.jpg',
-    wikiFallbackFile: 'File:1938 BMW 328 Roadster.jpg',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_328',
+    wikiFile: 'File:1938 BMW 328 Roadster.jpg',
+    wikiFallbackFile: 'File:BMW 328 Roadster.jpg',
     specs: {
       hp: 80,
       kw: 59,
@@ -1836,6 +2022,3635 @@ const VEHICLES = [
     history:
       'Mit nur 830 Kilogramm Leergewicht, Rohrrahmen, Aluminium-Zylinderkopf mit V-förmig hängenden Ventilen und aerodynamisch integrierten Scheinwerfern war der 328 seiner Zeit weit voraus. Siege bei der Mille Miglia und in Le Mans machten ihn zum ewigen Mythos der Marke BMW.',
   },
+  {
+    id: 'bmw-m1-e26',
+    brand: 'BMW',
+    model: 'M1',
+    generation: 'E26',
+    fullName: 'BMW M1 (E26)',
+    subtitle: 'Der einzige Mittelmotor-Supersportwagen der BMW-Geschichte',
+    years: '1978–1981',
+    startYear: 1978,
+    epoch: '1970er',
+    drivetrain: 'Mittelmotor / Heckantrieb (MR)',
+    drivetrainShort: 'Heckantrieb (MR)',
+    family: 'BMW M-Ikonen',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-m635csi-e24',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M1',
+    wikiFile: 'File:BMW M1 (E26).jpg',
+    wikiFallbackFile: 'File:1980 BMW M1.jpg',
+    specs: {
+      hp: 277,
+      kw: 204,
+      torqueNm: 330,
+      zeroToHundred: 5.6,
+      topSpeedKmh: 262,
+      weightKg: 1300,
+      engine: '3,5 l Reihensechszylinder-Saugmotor (M88), 24V, Trockensumpf',
+      engineCode: 'M88',
+      aspiration: 'Saugmotor (6 Einzeldrosseln, Kugelfischer-Einspritzung)',
+      redlineRpm: 7000,
+      displacement: '3.453 cm³',
+      transmission: '5-Gang Schaltgetriebe (ZF DS 25/2)',
+      weightDistribution: '44:56',
+      dragCoefficient: '0,38',
+      fuelConsumption: '15,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Modena (Italien) & Stuttgart (Baur)',
+      productionCount: '453 Exemplare',
+      originalPrice: '100.000 DM (~51.130 €)',
+      collectorValue: '550.000 – 850.000 €',
+      designer: 'Giorgetto Giugiaro (Italdesign)',
+      funFact:
+        'Ursprünglich sollte Lamborghini den Bau übernehmen; nach deren Insolvenz entstand eine legendäre Lieferkette zwischen Italien und Stuttgart – und die Procar-Rennserie im Formel-1-Vorprogramm.',
+      rivals: ['Ferrari 512 BB', 'Porsche 911 Turbo (930)', 'Lamborghini Countach LP400S'],
+    },
+    history:
+      'Als erstes eigenständiges Modell der BMW Motorsport GmbH verband der M1 italienisches Keilform-Design von Giugiaro mit deutscher Motorenbaukunst. Sein legendärer M88-Reihensechszylinder bildete später das Herzstück für M635CSi und M5 E28.',
+  },
+  {
+    id: 'bmw-507-roadster',
+    brand: 'BMW',
+    model: '507 Roadster',
+    generation: 'Typ 507',
+    fullName: 'BMW 507 Roadster',
+    subtitle: 'Albrecht von Goertz’ zeitlose Aluminium-Ikone mit V8-Herz',
+    years: '1956–1959',
+    startYear: 1956,
+    epoch: '1950er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Roadster & Z-Reihe',
+    familyOrder: 1.5,
+    predecessorId: 'bmw-328-roadster',
+    successorId: 'bmw-z8-e52',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_507',
+    wikiFile: 'File:BMW 507 Roadster.jpg',
+    wikiFallbackFile: 'File:BMW 507 (1958).jpg',
+    specs: {
+      hp: 150,
+      kw: 110,
+      torqueNm: 235,
+      zeroToHundred: 11.1,
+      topSpeedKmh: 200,
+      weightKg: 1330,
+      engine: '3,2 l Vollaluminium-V8-Saugmotor (OHV), 2 Doppelvergaser',
+      engineCode: 'M507/1',
+      aspiration: 'Saugmotor (2x Zenith-Doppelvergaser)',
+      redlineRpm: 5000,
+      displacement: '3.168 cm³',
+      transmission: '4-Gang Schaltgetriebe (ZF)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,44',
+      fuelConsumption: '17,0 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '252 Exemplare',
+      originalPrice: '26.500 DM (~13.550 €)',
+      collectorValue: '1.900.000 – 2.800.000 €',
+      designer: 'Albrecht Graf von Goertz',
+      funFact:
+        'Elvis Presley kaufte während seiner Militärzeit in Deutschland einen weißen 507 – und ließ ihn rot umlackieren, weil Fans ständig Lippenstift-Botschaften auf den Lack schrieben.',
+      rivals: ['Mercedes-Benz 300 SL Roadster', 'Jaguar XK150', 'Porsche 356 Speedster'],
+    },
+    history:
+      'Handgedengelt aus Aluminium und mit einem der schönsten Designs der Automobilgeschichte gesegnet, war der 507 als Konkurrent zum 300 SL gedacht. Durch enorme Produktionskosten wurde jedes Auto zum Verlustgeschäft, doch genau diese Rarität macht ihn heute millionenschwer.',
+  },
+  {
+    id: 'bmw-isetta-300',
+    brand: 'BMW',
+    model: 'Isetta 300',
+    generation: 'Typ 102',
+    fullName: 'BMW Isetta 300',
+    subtitle: 'Das legendäre „Motocoupé“ mit Fronttür aus dem Wirtschaftswunder',
+    years: '1955–1962',
+    startYear: 1955,
+    epoch: '1950er',
+    drivetrain: 'Heckmotor / Heckantrieb (RR)',
+    drivetrainShort: 'Heckantrieb (RR)',
+    family: 'BMW Nachkriegs-Klassiker',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-700-coupe',
+    preferWikiSummary: true,
+    wikiTitle: 'Isetta',
+    wikiFile: 'File:BMW Isetta 300.jpg',
+    wikiFallbackFile: 'File:BMW Isetta.jpg',
+    specs: {
+      hp: 13,
+      kw: 10,
+      torqueNm: 18,
+      zeroToHundred: 30.0,
+      topSpeedKmh: 85,
+      weightKg: 350,
+      engine: '0,3 l Einzylinder-Viertaktmotor (Motorrad-Basis R25)',
+      engineCode: 'M247 (298 cm³)',
+      aspiration: 'Saugmotor (Bing-Vergaser, Luftkühlung)',
+      redlineRpm: 5800,
+      displacement: '298 cm³',
+      transmission: '4-Gang Schaltgetriebe (mit Rückwärtsgang)',
+      weightDistribution: '40:60',
+      dragCoefficient: '0,49',
+      fuelConsumption: '3,7 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '161.728 Exemplare',
+      originalPrice: '2.580 DM (~1.320 €)',
+      collectorValue: '24.000 – 45.000 €',
+      designer: 'Ermenegildo Preti & Pierluigi Raggi (Iso)',
+      funFact:
+        'Da die gesamte Front inklusive Lenksäule nach vorne aufschwingt, durfte die Isetta quer zur Fahrbahn parken – und das serienmäßige Faltdach diente offiziell als Notausstieg.',
+      rivals: ['Messerschmitt Kabinenroller KR200', 'Goggomobil T250', 'Heinkel Kabine'],
+    },
+    history:
+      'In Lizenz vom italienischen Hersteller Iso gebaut und mit einem zuverlässigen BMW-Viertaktmotor veredelt, sicherte die Isetta dem angeschlagenen Werk in den 1950er Jahren das Überleben. Über 160.000 verkaufte „Knutschkugeln“ machten sie zum Symbol der Nachkriegsmobilität.',
+  },
+  {
+    id: 'bmw-700-coupe',
+    brand: 'BMW',
+    model: '700 Coupé',
+    generation: 'Typ 107',
+    fullName: 'BMW 700 Coupé',
+    subtitle: 'Der elegante Heckmotor-Retter vor der „Neuen Klasse“',
+    years: '1959–1965',
+    startYear: 1959,
+    epoch: '1950er',
+    drivetrain: 'Heckmotor / Heckantrieb (RR)',
+    drivetrainShort: 'Heckantrieb (RR)',
+    family: 'BMW Nachkriegs-Klassiker',
+    familyOrder: 2,
+    predecessorId: 'bmw-isetta-300',
+    successorId: 'bmw-1500-neue-klasse',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_700',
+    wikiFile: 'File:BMW 700 Coupe.jpg',
+    wikiFallbackFile: 'File:BMW 700.jpg',
+    specs: {
+      hp: 40,
+      kw: 29,
+      torqueNm: 51,
+      zeroToHundred: 19.5,
+      topSpeedKmh: 135,
+      weightKg: 650,
+      engine: '0,7 l luftgekühlter Zweizylinder-Boxermotor (R67-Basis)',
+      engineCode: 'M107 (Sport)',
+      aspiration: 'Saugmotor (2x Solex-Fallstromvergaser)',
+      redlineRpm: 5700,
+      displacement: '697 cm³',
+      transmission: '4-Gang Schaltgetriebe (voll synchronisiert)',
+      weightDistribution: '42:58',
+      dragCoefficient: '0,42',
+      fuelConsumption: '6,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '188.211 Exemplare (700 gesamt)',
+      originalPrice: '5.300 DM (~2.710 €)',
+      collectorValue: '26.000 – 55.000 €',
+      designer: 'Giovanni Michelotti',
+      funFact:
+        'Der 700 war der allererste BMW mit selbsttragender Ganzstahlkarosserie und rettete die Marke 1959 buchstäblich in letzter Minute vor der geplanten Übernahme durch Daimler-Benz.',
+      rivals: ['NSU Sport-Prinz', 'Fiat 600 Abarth', 'VW Karmann Ghia'],
+    },
+    history:
+      'Auf Initiative des Wiener BMW-Importeurs Wolfgang Denzel von Giovanni Michelotti gezeichnet, erwies sich das 700 Coupé als sportlicher Verkaufsschlager. Mit seinem geringen Gewicht feierte er zudem zahlreiche Klassensiege im Berg- und Tourenwagensport.',
+  },
+  {
+    id: 'bmw-3-0-csl-e9',
+    brand: 'BMW',
+    model: '3.0 CSL „Batmobil“',
+    generation: 'E9',
+    fullName: 'BMW 3.0 CSL „Batmobil“ (E9)',
+    subtitle: 'Das geflügelte Leichtbau-Coupé und Seriensieger der Tourenwagen-EM',
+    years: '1973–1975',
+    startYear: 1973,
+    epoch: '1970er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-m635csi-e24',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_E9',
+    wikiFile: 'File:BMW 3.0 CSL Batmobile.jpg',
+    wikiFallbackFile: 'File:BMW 3.0 CSL.jpg',
+    specs: {
+      hp: 206,
+      kw: 151,
+      torqueNm: 286,
+      zeroToHundred: 7.3,
+      topSpeedKmh: 220,
+      weightKg: 1270,
+      engine: '3,2 l Reihensechszylinder-Saugmotor (M30B32), 12V',
+      engineCode: 'M30B32',
+      aspiration: 'Saugmotor (Bosch D-Jetronic)',
+      redlineRpm: 6200,
+      displacement: '3.153 cm³',
+      transmission: '4-Gang Schaltgetriebe (Getrag)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,40',
+      fuelConsumption: '14,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München / Osnabrück (Karmann)',
+      productionCount: '167 Exemplare („Batmobil“-Serie)',
+      originalPrice: 'ca. 39.500 DM (~20.200 €)',
+      collectorValue: '280.000 – 480.000 €',
+      designer: 'Wilhelm Hofmeister & BMW Motorsport',
+      funFact:
+        'Da der gigantische Heckflügel keine deutsche Straßenzulassung erhielt, legte BMW das komplette Aerodynamik-Paket ab Werk lose in den Kofferraum – zur Selbstmontage nach der Auslieferung.',
+      rivals: ['Porsche 911 Carrera RS 2.7', 'Ford Capri RS 3100', 'Mercedes-Benz 350 SLC'],
+    },
+    history:
+      'Als erstes großes Motorsport-Projekt der jungen BMW Motorsport GmbH dominierte der 3.0 CSL die Tourenwagen-Europameisterschaft mit sechs Titeln. Aluminium-Hauben, Dünnblech und das spektakuläre Flügelwerk brachten der 3,2-Liter-Endausbaustufe den Spitznamen „Batmobil“ ein.',
+  },
+  {
+    id: 'bmw-m535i-e12',
+    brand: 'BMW',
+    model: 'M535i',
+    generation: 'E12',
+    fullName: 'BMW M535i (E12)',
+    subtitle: 'Der offizielle Urvater aller BMW-M-Sportlimousinen',
+    years: '1980–1981',
+    startYear: 1980,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-m5-e28',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E12)',
+    wikiFile: 'File:BMW E12 M535i.jpg',
+    wikiFallbackFile: 'File:BMW E12 front.jpg',
+    specs: {
+      hp: 218,
+      kw: 160,
+      torqueNm: 310,
+      zeroToHundred: 7.5,
+      topSpeedKmh: 222,
+      weightKg: 1430,
+      engine: '3,5 l Reihensechszylinder-Saugmotor (M90), 12V',
+      engineCode: 'M90 (M30B35)',
+      aspiration: 'Saugmotor (Bosch L-Jetronic)',
+      redlineRpm: 6200,
+      displacement: '3.453 cm³',
+      transmission: '5-Gang Dogleg-Sportgetriebe (Getrag 265)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,44',
+      fuelConsumption: '13,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing & München (BMW Motorsport)',
+      productionCount: '1.410 Exemplare',
+      originalPrice: '43.590 DM (~22.290 €)',
+      collectorValue: '58.000 – 95.000 €',
+      designer: 'Paul Bracq',
+      funFact:
+        'Der M535i E12 war das allererste Großserien-Straßenauto mit einem „M“ im Modellnamen und wurde in Handarbeit bei der BMW Motorsport GmbH in München fertiggestellt.',
+      rivals: ['Mercedes-Benz 280 E (W123)', 'Opel Monza 3.0 E', 'Alfa Romeo Alfetta GTV6'],
+    },
+    history:
+      'Mit dem kräftigen 3,5-Liter-Triebwerk aus dem 635CSi, Sperrdifferenzial, Recaro-Sitzen und Bilstein-Fahrwerk begründete der M535i 1980 die Klasse der hochpotenten Business-Limousinen. Er bereitete direkt den Boden für den ersten echten M5.',
+  },
+  {
+    id: 'bmw-m5-e28',
+    brand: 'BMW',
+    model: 'M5',
+    generation: 'E28',
+    fullName: 'BMW M5 (E28)',
+    subtitle: 'Handgebauter Wolf im Schafspelz mit M1-Triebwerk',
+    years: '1985–1988',
+    startYear: 1985,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 2,
+    predecessorId: 'bmw-m535i-e12',
+    successorId: 'bmw-m5-e34',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E28)',
+    wikiFile: 'File:BMW M5 E28.jpg',
+    wikiFallbackFile: 'File:BMW E28 M5.jpg',
+    specs: {
+      hp: 286,
+      kw: 210,
+      torqueNm: 340,
+      zeroToHundred: 6.5,
+      topSpeedKmh: 245,
+      weightKg: 1430,
+      engine: '3,5 l Reihensechszylinder-Saugmotor (M88/3), 24V',
+      engineCode: 'M88/3',
+      aspiration: 'Saugmotor (6 Einzeldrosselklappen)',
+      redlineRpm: 6900,
+      displacement: '3.453 cm³',
+      transmission: '5-Gang Schaltgetriebe (Getrag 280)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,37',
+      fuelConsumption: '13,2 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München / Garching (Handfertigung)',
+      productionCount: '2.241 Exemplare',
+      originalPrice: '81.000 DM (~41.410 €)',
+      collectorValue: '90.000 – 165.000 €',
+      designer: 'Claus Luthe',
+      funFact:
+        'Bei seiner Vorstellung 1985 war der E28 M5 die schnellste Serienlimousine der Welt – und ließ sich auf Wunsch komplett ohne Spoiler oder Typenschilder als unscheinbarer 518i-Lookalike bestellen.',
+      rivals: ['Mercedes-Benz 300 E AMG', 'Audi 200 quattro 20V', 'Ford Sierra RS Cosworth'],
+    },
+    history:
+      'Als die Ingenieure der BMW Motorsport GmbH den 286-PS-Sechszylinder aus dem Supersportwagen M1 in die dezente E28-Limousine verpflanzten, schufen sie eine neue Fahrzeuggattung. Mit nur 2.241 handgebauten Einheiten ist er heute der seltenste Serien-M5.',
+  },
+  {
+    id: 'bmw-m5-e34',
+    brand: 'BMW',
+    model: 'M5',
+    generation: 'E34',
+    fullName: 'BMW M5 (E34)',
+    subtitle: 'Der letzte handgefertigte M5 mit Reihensechszylinder',
+    years: '1988–1995',
+    startYear: 1988,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 3,
+    predecessorId: 'bmw-m5-e28',
+    successorId: 'bmw-m5-e39',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E34)',
+    wikiFile: 'File:BMW M5 E34.jpg',
+    wikiFallbackFile: 'File:BMW E34 M5.jpg',
+    specs: {
+      hp: 340,
+      kw: 250,
+      torqueNm: 400,
+      zeroToHundred: 5.9,
+      topSpeedKmh: 250,
+      weightKg: 1650,
+      engine: '3,8 l Reihensechszylinder-Saugmotor (S38B38), 24V',
+      engineCode: 'S38B38',
+      aspiration: 'Saugmotor (6 Einzeldrosseln, Schaltsaugrohr)',
+      redlineRpm: 7250,
+      displacement: '3.795 cm³',
+      transmission: '6-Gang Schaltgetriebe (Getrag 420G ab 1994)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,32',
+      fuelConsumption: '13,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Garching, Deutschland (Handfertigung)',
+      productionCount: '12.254 Exemplare (davon 891 Touring)',
+      originalPrice: 'ca. 122.000 DM (~62.380 €)',
+      collectorValue: '42.000 – 85.000 €',
+      designer: 'Claus Luthe & Ercole Spada',
+      funFact:
+        'Der E34 M5 war der erste M5, der ab Werk auch als Touring-Kombi gebaut wurde (nur 891 Stück) und trug legendäre „Turbinen“- bzw. „Schaufelrad“-Felgen zur aktiven Bremskühlung.',
+      rivals: ['Mercedes-Benz 500 E (W124)', 'Lotus Omega', 'Audi RS2 Avant'],
+    },
+    history:
+      'Als Krönung der klassischen Reihensechszylinder-M5 startete der E34 mit 315 PS (3,6 l) und erreichte ab 1992 mit dem 3,8-Liter-S38 gewaltige 340 PS. Jeder einzelne Wagen wurde noch weitgehend in Handarbeit bei der M GmbH in Garching montiert.',
+  },
+  {
+    id: 'bmw-m5-e39',
+    brand: 'BMW',
+    model: 'M5',
+    generation: 'E39',
+    fullName: 'BMW M5 (E39)',
+    subtitle: '400 PS V8-Handschalter – für viele die perfekte Sportlimousine',
+    years: '1998–2003',
+    startYear: 1998,
+    epoch: '1990er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 4,
+    predecessorId: 'bmw-m5-e34',
+    successorId: 'bmw-m5-e60',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E39)',
+    wikiFile: 'File:BMW M5 E39.jpg',
+    wikiFallbackFile: 'File:2001 BMW M5 (E39).jpg',
+    specs: {
+      hp: 400,
+      kw: 294,
+      torqueNm: 500,
+      zeroToHundred: 5.3,
+      topSpeedKmh: 250,
+      weightKg: 1795,
+      engine: '4,9 l V8-Saugmotor (S62B50), 32V, Doppel-VANOS',
+      engineCode: 'S62B50',
+      aspiration: 'Saugmotor (8 Einzeldrosselklappen)',
+      redlineRpm: 7000,
+      displacement: '4.941 cm³',
+      transmission: '6-Gang Schaltgetriebe (Getrag 420G)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '13,9 L/100 km',
+      nuerburgringTime: '8:28 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '20.482 Exemplare',
+      originalPrice: '140.000 DM (~71.580 €)',
+      collectorValue: '38.000 – 75.000 €',
+      designer: 'Joji Nagashima',
+      funFact:
+        'Der E39 M5 führte das ikonische Vierrohr-Auspuffdesign aller modernen BMW M-Modelle ein – und besaß LED-Warnfelder im Drehzahlmesser, die bei kaltem Motor schrittweise erloschen.',
+      rivals: ['Mercedes-Benz E 55 AMG (W210)', 'Audi RS 6 (C5)', 'Jaguar XJR (X308)'],
+    },
+    history:
+      'Erstmals mit einem V8-Triebwerk ausgerüstet und direkt auf der regulären Produktionslinie in Dingolfing gefertigt, setzte der E39 M5 1998 Maßstäbe in Balance, Souveränität und zeitloser Eleganz. Seine Kombination aus 400 PS Saug-V8 und Sechsgang-Handschaltung ist bis heute unerreicht kultig.',
+  },
+  {
+    id: 'bmw-m5-e60',
+    brand: 'BMW',
+    model: 'M5',
+    generation: 'E60',
+    fullName: 'BMW M5 (E60)',
+    subtitle: 'Formel-1-Klang in der Business-Limousine dank 5,0-Liter-V10',
+    years: '2005–2010',
+    startYear: 2005,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 5,
+    predecessorId: 'bmw-m5-e39',
+    successorId: 'bmw-m5-f10',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E60)',
+    wikiFile: 'File:BMW M5 (E60).jpg',
+    wikiFallbackFile: 'File:BMW E60 M5.jpg',
+    specs: {
+      hp: 507,
+      kw: 373,
+      torqueNm: 520,
+      zeroToHundred: 4.7,
+      topSpeedKmh: 250,
+      weightKg: 1830,
+      engine: '5,0 l Hochdrehzahl-V10-Saugmotor (S85B50), 40V',
+      engineCode: 'S85B50',
+      aspiration: 'Saugmotor (10 Einzeldrosseln, 8.250/min)',
+      redlineRpm: 8250,
+      displacement: '4.999 cm³',
+      transmission: '7-Gang SMG III (automatisiertes Schaltgetriebe)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '14,8 L/100 km',
+      nuerburgringTime: '8:13 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '20.548 Exemplare (inkl. 1.025 Touring)',
+      originalPrice: 'ab 86.200 €',
+      collectorValue: '35.000 – 65.000 €',
+      designer: 'Davide Arcangeli (unter Chris Bangle)',
+      funFact:
+        'Im Standardmodus startet der S85-V10 aus Komfortgründen mit „nur“ 400 PS – erst per Druck auf die M-Taste am Lenkrad werden alle 507 PS und das volle Formel-1-Ansprechverhalten entfesselt.',
+      rivals: ['Mercedes-Benz E 63 AMG (W211)', 'Audi RS 6 (C6)', 'Cadillac CTS-V'],
+    },
+    history:
+      'Inspiriert vom BMW-Williams-Formel-1-Engagement, schenkte die M GmbH dem E60 M5 einen der spektakulärsten Serienmotoren aller Zeiten: einen frei saugenden V10 mit 10 Einzeldrosseln. Ohne elektronische Abregelung rannte die Limousine weit über 300 km/h.',
+  },
+  {
+    id: 'bmw-m5-f10',
+    brand: 'BMW',
+    model: 'M5',
+    generation: 'F10',
+    fullName: 'BMW M5 (F10)',
+    subtitle: 'Wechsel auf 560 PS V8-Biturbo und blitzschnelles Doppelkupplungsgetriebe',
+    years: '2011–2016',
+    startYear: 2011,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 6,
+    predecessorId: 'bmw-m5-e60',
+    successorId: 'bmw-m5-cs-f90',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(F10)',
+    wikiFile: 'File:BMW M5 F10.jpg',
+    wikiFallbackFile: 'File:2012 BMW M5 (F10).jpg',
+    specs: {
+      hp: 560,
+      kw: 412,
+      torqueNm: 680,
+      zeroToHundred: 4.3,
+      topSpeedKmh: 305,
+      weightKg: 1945,
+      engine: '4,4 l V8-Biturbo (S63B44Tü), Hot-V-Lader',
+      engineCode: 'S63B44Tü',
+      aspiration: 'Biturbo (Twin-Scroll im Zylinder-V)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '7-Gang M Doppelkupplungsgetriebe (DKG)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,33',
+      fuelConsumption: '9,9 L/100 km',
+      nuerburgringTime: '7:55 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 19.533 Exemplare',
+      originalPrice: 'ab 102.700 €',
+      collectorValue: '38.000 – 58.000 €',
+      designer: 'Jacek Fröhlich',
+      funFact:
+        'Mit dem Sondermodell „30 Jahre M5“ erreichte der F10 2014 als erster Serien-BMW exakt 600 PS – und blieb zugleich der letzte M5 mit reinem Heckantrieb.',
+      rivals: ['Mercedes-Benz E 63 AMG (W212)', 'Audi RS 6 Avant (C7)', 'Jaguar XFR-S'],
+    },
+    history:
+      'Der F10 M5 läutete 2011 die Turbo-Ära der Baureihe ein und steigerte das Drehmoment gegenüber dem V10 um gewaltige 160 Nm bei deutlich geringerem Verbrauch. Mit 7:55 min auf der Nordschleife war er fast 20 Sekunden schneller als sein Vorgänger.',
+  },
+  {
+    id: 'bmw-m5-cs-f90',
+    brand: 'BMW',
+    model: 'M5 CS',
+    generation: 'F90',
+    fullName: 'BMW M5 CS (F90)',
+    subtitle: '635 PS, 70 kg Leichtbau und gelbes Motorsport-Laserlicht',
+    years: '2021–2022',
+    startYear: 2021,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive / 2WD)',
+    drivetrainShort: 'Allrad / Heck (AWD)',
+    family: 'BMW M5',
+    familyOrder: 7,
+    predecessorId: 'bmw-m5-f10',
+    successorId: 'bmw-m5-g90',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(G30)',
+    wikiFile: 'File:BMW M5 CS (F90).jpg',
+    wikiFallbackFile: 'File:BMW M5 (F90).jpg',
+    specs: {
+      hp: 635,
+      kw: 467,
+      torqueNm: 750,
+      zeroToHundred: 3.0,
+      topSpeedKmh: 305,
+      weightKg: 1900,
+      engine: '4,4 l V8-Biturbo (S63B44T4), 32V',
+      engineCode: 'S63B44T4',
+      aspiration: 'Biturbo (Twin-Scroll, 1,7 bar)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang M Steptronic mit M xDrive',
+      weightDistribution: '54:46',
+      dragCoefficient: '0,34',
+      fuelConsumption: '11,3 L/100 km',
+      nuerburgringTime: '7:29,57 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 1.100 Exemplare (1 Modelljahr)',
+      originalPrice: '180.400 €',
+      collectorValue: '165.000 – 220.000 €',
+      designer: 'BMW M GmbH',
+      funFact:
+        'Der M5 CS besitzt selbst im Fond zwei vollwertige Einzelschalensitze und trägt auf den vorderen Carbon-Kopfstützen eine eingeprägte Silhouette der Nürburgring-Nordschleife.',
+      rivals: ['Mercedes-AMG GT 63 S 4-Türer', 'Porsche Panamera Turbo S', 'Audi RS 7 Performance'],
+    },
+    history:
+      'Als kompromisslose Krönung der F90-Baureihe kombinierte der auf ein Jahr limitierte M5 CS Carbon-Motorhaube, Goldbronze-Akzente und 635 PS mit einem messerscharf abgestimmten Fahrwerk. Von vielen Testern wird er als der fahrdynamisch beste M5 aller Zeiten gefeiert.',
+  },
+  {
+    id: 'bmw-m5-g90',
+    brand: 'BMW',
+    model: 'M5',
+    generation: 'G90',
+    fullName: 'BMW M5 (G90)',
+    subtitle: '727 PS M-Hybrid-V8 – der stärkste M5 der Markengeschichte',
+    years: '2024–heute',
+    startYear: 2024,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M Hybrid AWD)',
+    drivetrainShort: 'Allrad (Hybrid)',
+    family: 'BMW M5',
+    familyOrder: 8,
+    predecessorId: 'bmw-m5-cs-f90',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M5',
+    wikiFile: 'File:BMW M5 G90.jpg',
+    wikiFallbackFile: 'File:BMW M5 (G90).jpg',
+    specs: {
+      hp: 727,
+      kw: 535,
+      torqueNm: 1000,
+      zeroToHundred: 3.5,
+      topSpeedKmh: 305,
+      weightKg: 2435,
+      engine: '4,4 l V8-Biturbo (S68, 585 PS) + E-Motor (197 PS, Plug-in-Hybrid)',
+      engineCode: 'S68B44T0 (M Hybrid)',
+      aspiration: 'Biturbo + Plug-in-Hybrid (18,6 kWh Akku)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang M Steptronic mit integriertem E-Motor',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,31',
+      fuelConsumption: '1,7 L/100 km (WLTP gewichtet)',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 144.000 €',
+      collectorValue: '135.000 – 160.000 €',
+      designer: 'Domagoj Dukec',
+      funFact:
+        'Mit 1.000 Nm Systemdrehmoment übertrifft der G90 selbst den legendären M5 CS um 250 Nm und fährt rein elektrisch bis zu 69 Kilometer weit – erstmals seit dem E61 auch wieder als M5 Touring (G99).',
+      rivals: ['Mercedes-AMG E 53 / GT 63 S E Performance', 'Porsche Panamera Turbo E-Hybrid', 'Audi RS 6 GT'],
+    },
+    history:
+      'In der siebten Generation übernimmt der M5 den elektrifizierten M-Hybrid-Antriebstrang aus dem Langstrecken-Prototypen M Hybrid V8. Trotz spürbarem Gewichtszuwachs durch die Batterie sorgen Hinterachslenkung und 727 PS für gewaltige Durchzugskraft.',
+  },
+  {
+    id: 'bmw-m635csi-e24',
+    brand: 'BMW',
+    model: 'M635CSi',
+    generation: 'E24',
+    fullName: 'BMW M635CSi (E24)',
+    subtitle: 'Die elegante „Sharknose“ mit dem 286-PS-Triebwerk aus dem M1',
+    years: '1984–1989',
+    startYear: 1984,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 2,
+    predecessorId: 'bmw-3-0-csl-e9',
+    successorId: 'bmw-m6-e63',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_6_Series_(E24)',
+    wikiFile: 'File:BMW M635CSi E24.jpg',
+    wikiFallbackFile: 'File:BMW E24 M635CSi.jpg',
+    specs: {
+      hp: 286,
+      kw: 210,
+      torqueNm: 340,
+      zeroToHundred: 6.4,
+      topSpeedKmh: 255,
+      weightKg: 1500,
+      engine: '3,5 l Reihensechszylinder-Saugmotor (M88/3), 24V',
+      engineCode: 'M88/3',
+      aspiration: 'Saugmotor (6 Einzeldrosselklappen)',
+      redlineRpm: 6900,
+      displacement: '3.453 cm³',
+      transmission: '5-Gang Schaltgetriebe (Getrag 280)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,39',
+      fuelConsumption: '13,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '5.855 Exemplare',
+      originalPrice: '89.500 DM (~45.760 €)',
+      collectorValue: '65.000 – 120.000 €',
+      designer: 'Paul Bracq',
+      funFact:
+        'In Nordamerika und Japan wurde der M635CSi offiziell als „M6“ verkauft – und trug dort wegen der strengeren Abgasvorschriften eine auf 260 PS gedrosselte Katalysator-Version (S38B35).',
+      rivals: ['Porsche 928 S', 'Mercedes-Benz 500 SEC (C126)', 'Ferrari 400i'],
+    },
+    history:
+      'Mit Paul Bracqs unverwechselbarer Haifisch-Front und dem hochdrehenden 24-Ventil-Motor des M1 war der M635CSi der schnellste BMW-Gran-Turismo der 1980er Jahre. Er vereinte luxuriöse Langstreckentauglichkeit mit reinrassiger Motorsport-Technik.',
+  },
+  {
+    id: 'bmw-m6-e63',
+    brand: 'BMW',
+    model: 'M6',
+    generation: 'E63',
+    fullName: 'BMW M6 (E63)',
+    subtitle: '507-PS-V10-Saugmotor und Sichtcarbon-Dach im Grand-Tourer-Kleid',
+    years: '2005–2010',
+    startYear: 2005,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 3,
+    predecessorId: 'bmw-m635csi-e24',
+    successorId: 'bmw-m6-gran-coupe-f06',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_6_Series_(E63)',
+    wikiFile: 'File:BMW M6 E63.jpg',
+    wikiFallbackFile: 'File:BMW E63 M6.jpg',
+    specs: {
+      hp: 507,
+      kw: 373,
+      torqueNm: 520,
+      zeroToHundred: 4.6,
+      topSpeedKmh: 250,
+      weightKg: 1710,
+      engine: '5,0 l Hochdrehzahl-V10-Saugmotor (S85B50), 40V',
+      engineCode: 'S85B50',
+      aspiration: 'Saugmotor (10 Einzeldrosseln, 8.250/min)',
+      redlineRpm: 8250,
+      displacement: '4.999 cm³',
+      transmission: '7-Gang SMG III',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '14,8 L/100 km',
+      nuerburgringTime: '8:09 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '9.087 Exemplare (E63 Coupé)',
+      originalPrice: 'ab 106.500 €',
+      collectorValue: '32.000 – 58.000 €',
+      designer: 'Adrian van Hooydonk (unter Chris Bangle)',
+      funFact:
+        'Durch sein serienmäßiges CFK-Dach, Aluminium-Türen und Kunststoff-Kotflügel war das M6 Coupé rund 120 kg leichter als der technisch eng verwandte M5 E60.',
+      rivals: ['Aston Martin DB9', 'Mercedes-Benz CL 55 AMG', 'Porsche 911 Carrera S (997)'],
+    },
+    history:
+      'Als zweitüriges Schwestermodell des M5 E60 brachte der M6 den kreischenden S85-V10 in ein noch sportlicheres, leichteres Coupé-Format. Mit optionalem M Driver’s Package erreichte er ab Werk 305 km/h und galt als echter Autobahn-Express.',
+  },
+  {
+    id: 'bmw-m6-gran-coupe-f06',
+    brand: 'BMW',
+    model: 'M6 Gran Coupé',
+    generation: 'F06',
+    fullName: 'BMW M6 Gran Coupé (F06)',
+    subtitle: 'Viertürige Design-Skulptur mit 560 PS Biturbo-V8',
+    years: '2013–2018',
+    startYear: 2013,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 4,
+    predecessorId: 'bmw-m6-e63',
+    successorId: 'bmw-m8-competition-f92',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_6_Series_(F12)',
+    wikiFile: 'File:BMW M6 Gran Coupe F06.jpg',
+    wikiFallbackFile: 'File:BMW F06 M6 Gran Coupe.jpg',
+    specs: {
+      hp: 560,
+      kw: 412,
+      torqueNm: 680,
+      zeroToHundred: 4.2,
+      topSpeedKmh: 305,
+      weightKg: 1950,
+      engine: '4,4 l V8-Biturbo (S63B44Tü), 32V',
+      engineCode: 'S63B44Tü',
+      aspiration: 'Biturbo (Twin-Scroll im Zylinder-V)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '7-Gang M Doppelkupplungsgetriebe (DKG)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,32',
+      fuelConsumption: '9,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 7.900 Exemplare (F06 M6)',
+      originalPrice: 'ab 128.800 €',
+      collectorValue: '42.000 – 68.000 €',
+      designer: 'Nader Faghihzadeh',
+      funFact:
+        'Das konturierte Sichtcarbon-Dach des M6 Gran Coupé besitzt eine aerodynamische Mittelrinne, die optisch innen im Alcantara-Dachhimmel exakt nachgebildet wurde.',
+      rivals: ['Audi RS 7 (4G)', 'Mercedes-Benz CLS 63 AMG (C218)', 'Porsche Panamera Turbo'],
+    },
+    history:
+      'Als Antwort auf CLS 63 AMG und Audi RS 7 stellte BMW dem zweitürigen M6 das gestreckte, rahmenlose M6 Gran Coupé zur Seite. Mit Competition-Paket leistete der V8-Biturbo bis zu 600 PS und verband zeitloses Design mit extremer Langstrecken-Performance.',
+  },
+  {
+    id: 'bmw-850csi-e31',
+    brand: 'BMW',
+    model: '850CSi',
+    generation: 'E31',
+    fullName: 'BMW 850CSi (E31)',
+    subtitle: 'Der handgeschaltete M-V12-Keil mit Klappscheinwerfern',
+    years: '1992–1996',
+    startYear: 1992,
+    epoch: '1990er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 8er',
+    familyOrder: 1,
+    predecessorId: 'bmw-m635csi-e24',
+    successorId: 'bmw-m8-competition-f92',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_8_Series_(E31)',
+    wikiFile: 'File:BMW 850CSi E31.jpg',
+    wikiFallbackFile: 'File:BMW E31 850CSi.jpg',
+    specs: {
+      hp: 380,
+      kw: 280,
+      torqueNm: 550,
+      zeroToHundred: 6.0,
+      topSpeedKmh: 250,
+      weightKg: 1865,
+      engine: '5,6 l V12-Saugmotor (S70B56), 24V',
+      engineCode: 'S70B56',
+      aspiration: 'Saugmotor (Elektronische Drosselklappen)',
+      redlineRpm: 6000,
+      displacement: '5.576 cm³',
+      transmission: '6-Gang Schaltgetriebe (Getrag 560G)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,29',
+      fuelConsumption: '14,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '1.510 Exemplare',
+      originalPrice: '185.000 DM (~94.590 €)',
+      collectorValue: '110.000 – 195.000 €',
+      designer: 'Klaus Kapitza (unter Claus Luthe)',
+      funFact:
+        'Obwohl der geplante M8-Prototyp nie in Serie ging, trägt jeder 850CSi eine echte WBS-Fahrgestellnummer der BMW M GmbH – und sein S70-V12 diente als Basis für den legendären McLaren-F1-Motor.',
+      rivals: ['Ferrari 456 GT', 'Porsche 928 GTS', 'Mercedes-Benz S 600 Coupé (C140)'],
+    },
+    history:
+      'Als sportliches Topmodell der futuristischen 8er-Reihe E31 kombinierte der 850CSi aktive Hinterachskinematik (AHK), straffes M-Fahrwerk und einen exklusiv von der M GmbH entwickelten 5,6-Liter-V12. Mit nur 1.510 gebauten Exemplaren ist er ein gesuchter Traum-Klassiker.',
+  },
+  {
+    id: 'bmw-m8-competition-f92',
+    brand: 'BMW',
+    model: 'M8 Competition Coupé',
+    generation: 'F92',
+    fullName: 'BMW M8 Competition Coupé (F92)',
+    subtitle: 'Das 625-PS-Flaggschiff-Coupé mit M xDrive und Langstrecken-DNA',
+    years: '2019–heute',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive / 2WD)',
+    drivetrainShort: 'Allrad / Heck (AWD)',
+    family: 'BMW 8er',
+    familyOrder: 2,
+    predecessorId: 'bmw-850csi-e31',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M8',
+    wikiFile: 'File:BMW M8 Competition Coupe F92.jpg',
+    wikiFallbackFile: 'File:BMW M8 Coupe.jpg',
+    specs: {
+      hp: 625,
+      kw: 460,
+      torqueNm: 750,
+      zeroToHundred: 3.2,
+      topSpeedKmh: 305,
+      weightKg: 1960,
+      engine: '4,4 l V8-Biturbo (S63B44T4), 32V',
+      engineCode: 'S63B44T4',
+      aspiration: 'Biturbo (Twin-Scroll im Zylinder-V)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang M Steptronic mit M xDrive',
+      weightDistribution: '54:46',
+      dragCoefficient: '0,33',
+      fuelConsumption: '10,6 L/100 km',
+      nuerburgringTime: '7:32,79 min (Sport Auto Supertest)',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 176.000 €',
+      collectorValue: '92.000 – 145.000 €',
+      designer: 'John Buckingham',
+      funFact:
+        'Parallel zur Straßenversion entstand der M8 GTE für die 24 Stunden von Le Mans und Daytona – und das Serien-Coupé lässt sich per M xDrive ebenfalls vollständig auf reinen Heckantrieb umschalten.',
+      rivals: ['Mercedes-AMG GT 63 Coupé', 'Porsche 911 Turbo (992)', 'Aston Martin DB11 V8'],
+    },
+    history:
+      'Fast drei Jahrzehnte nach dem geheimen E31-Prototyp brachte BMW 2019 endlich einen offiziellen M8 auf die Straße. Mit 625 PS, brachialer Allrad-Traktion und Carbon-Dach vereint er GT-Luxus mit Supersportwagen-Beschleunigung.',
+  },
+  {
+    id: 'bmw-745i-turbo-e23',
+    brand: 'BMW',
+    model: '745i Turbo',
+    generation: 'E23',
+    fullName: 'BMW 745i Turbo (E23)',
+    subtitle: 'Der erste 7er – mit digitaler Motorelektronik und Turbo-Sechszylinder',
+    years: '1980–1986',
+    startYear: 1980,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 7er',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-750il-e32',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_7_Series_(E23)',
+    wikiFile: 'File:BMW E23 745i.jpg',
+    wikiFallbackFile: 'File:BMW 7 Series E23.jpg',
+    specs: {
+      hp: 252,
+      kw: 185,
+      torqueNm: 380,
+      zeroToHundred: 7.9,
+      topSpeedKmh: 227,
+      weightKg: 1590,
+      engine: '3,4 l Reihensechszylinder-Turbo (M106), Ladeluftkühler',
+      engineCode: 'M106 (ab 1983)',
+      aspiration: 'Turbolader (KKK K27, Ladeluftkühlung)',
+      redlineRpm: 6000,
+      displacement: '3.430 cm³',
+      transmission: '4-Gang Automatik (ZF 4HP22)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,42',
+      fuelConsumption: '13,2 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '16.031 Exemplare (745i)',
+      originalPrice: 'ca. 63.000 DM (~32.210 €)',
+      collectorValue: '24.000 – 48.000 €',
+      designer: 'Paul Bracq',
+      funFact:
+        'Die Bezeichnung „745i“ spiegelte den rechnerischen 1,4-fachen Turbo-Faktor auf den 3,2-Liter-Hubraum wider – nur für Südafrika baute BMW stattdessen den M88-Saugmotor aus dem M1 ein.',
+      rivals: ['Mercedes-Benz 500 SE (W126)', 'Jaguar XJ12', 'Maserati Quattroporte III'],
+    },
+    history:
+      'Als erste Generation der 7er-Reihe führte der E23 Check-Control, Bordcomputer und digitale Motorelektronik in die Luxusklasse ein. Da ein geplanter V12 wegen der Ölkrise gestoppt wurde, übernahm der 252 PS starke 745i Turbo souverän die Rolle des Spitzenmodells.',
+  },
+  {
+    id: 'bmw-750il-e32',
+    brand: 'BMW',
+    model: '750iL',
+    generation: 'E32',
+    fullName: 'BMW 750iL (E32)',
+    subtitle: 'Deutschlands erster Nachkriegs-V12 – laufruhig bis zum Münztest',
+    years: '1987–1994',
+    startYear: 1987,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 7er',
+    familyOrder: 2,
+    predecessorId: 'bmw-745i-turbo-e23',
+    successorId: 'bmw-750i-e38',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_7_Series_(E32)',
+    wikiFile: 'File:BMW E32 750iL.jpg',
+    wikiFallbackFile: 'File:BMW 7 Series E32.jpg',
+    specs: {
+      hp: 300,
+      kw: 220,
+      torqueNm: 450,
+      zeroToHundred: 7.4,
+      topSpeedKmh: 250,
+      weightKg: 1860,
+      engine: '5,0 l Vollaluminium-V12-Saugmotor (M70B50), 24V',
+      engineCode: 'M70B50',
+      aspiration: 'Saugmotor (2 getrennte 6-Zyl.-Steuerungen)',
+      redlineRpm: 6000,
+      displacement: '4.988 cm³',
+      transmission: '4-Gang Automatik (ZF 4HP24)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,32',
+      fuelConsumption: '14,1 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '33.368 Exemplare (750iL)',
+      originalPrice: '126.000 DM (~64.420 €)',
+      collectorValue: '18.000 – 38.000 €',
+      designer: 'Ercole Spada & Hans Kerschbaum',
+      funFact:
+        'Mit dem 750i führte BMW 1987 die freiwillige elektronische Abregelung bei 250 km/h ein – und bot im E32 ab 1991 weltweit als erstes Serienauto Xenon-Scheinwerfer an.',
+      rivals: ['Mercedes-Benz 560 SEL (W126)', 'Audi V8', 'Jaguar Sovereign V12'],
+    },
+    history:
+      'Auf dem Genfer Salon 1987 sorgte der 750iL für ein Erdbeben in der Oberklasse: Als erster deutscher Pkw-Zwölfzylinder seit dem Zweiten Weltkrieg zwang er sogar Mercedes-Benz zur kurzfristigen Neuentwicklung eines eigenen V12. Seine seidige Laufkultur ist legendär.',
+  },
+  {
+    id: 'bmw-750i-e38',
+    brand: 'BMW',
+    model: '750i',
+    generation: 'E38',
+    fullName: 'BMW 750i (E38)',
+    subtitle: 'Zeitlose Oberklasse-Eleganz mit 5,4-Liter-V12 und Kultstatus',
+    years: '1994–2001',
+    startYear: 1994,
+    epoch: '1990er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 7er',
+    familyOrder: 3,
+    predecessorId: 'bmw-750il-e32',
+    successorId: 'bmw-760li-e65',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_7_Series_(E38)',
+    wikiFile: 'File:BMW E38 750i.jpg',
+    wikiFallbackFile: 'File:BMW 7 Series E38.jpg',
+    specs: {
+      hp: 326,
+      kw: 240,
+      torqueNm: 490,
+      zeroToHundred: 6.6,
+      topSpeedKmh: 250,
+      weightKg: 1995,
+      engine: '5,4 l V12-Saugmotor (M73B54), 24V',
+      engineCode: 'M73B54',
+      aspiration: 'Saugmotor (Vollaluminium-V12)',
+      redlineRpm: 6000,
+      displacement: '5.379 cm³',
+      transmission: '5-Gang Steptronic Automatik (ZF 5HP30)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,30',
+      fuelConsumption: '13,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '15.759 Exemplare (750i/iL gesamt ca. 48.000)',
+      originalPrice: 'ca. 160.000 DM (~81.810 €)',
+      collectorValue: '22.000 – 45.000 €',
+      designer: 'Boyke Boyer',
+      funFact:
+        'Der E38 war das erste europäische Serienfahrzeug mit integriertem Satelliten-Navigationssystem sowie Vorhang-Airbags – und wurde als ferngesteuerter 750iL in „James Bond – Der Morgen stirbt nie“ unsterblich.',
+      rivals: ['Mercedes-Benz S 600 (W140)', 'Audi A8 4.2 quattro (D2)', 'Lexus LS 400'],
+    },
+    history:
+      'Für viele Kenner gilt der E38 als der formvollendetste 7er BMW aller Zeiten: flach, gestreckt und sportlich-dezent statt wuchtig. Mit dem weiterentwickelten 5,4-Liter-M73-Zwölfzylinder verband er majestätische Ruhe mit erstaunlicher Handlichkeit.',
+  },
+  {
+    id: 'bmw-760li-e65',
+    brand: 'BMW',
+    model: '760Li',
+    generation: 'E65/E66',
+    fullName: 'BMW 760Li (E65/E66)',
+    subtitle: 'Technologischer Meilenstein mit iDrive und erstem Direkteinspritzer-V12',
+    years: '2003–2008',
+    startYear: 2003,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 7er',
+    familyOrder: 4,
+    predecessorId: 'bmw-750i-e38',
+    successorId: 'bmw-760li-f01',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_7_Series_(E65)',
+    wikiFile: 'File:BMW E65 760Li.jpg',
+    wikiFallbackFile: 'File:BMW 7 Series E65.jpg',
+    specs: {
+      hp: 445,
+      kw: 327,
+      torqueNm: 600,
+      zeroToHundred: 5.6,
+      topSpeedKmh: 250,
+      weightKg: 2255,
+      engine: '6,0 l V12-Saugmotor (N73B60), 48V, Valvetronic & DI',
+      engineCode: 'N73B60',
+      aspiration: 'Saugmotor (Benzin-Direkteinspritzung, Valvetronic)',
+      redlineRpm: 6500,
+      displacement: '5.972 cm³',
+      transmission: '6-Gang Automatik (ZF 6HP26)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '13,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 16.000 Exemplare (760i/Li)',
+      originalPrice: 'ab 122.000 €',
+      collectorValue: '16.000 – 32.000 €',
+      designer: 'Adrian van Hooydonk (unter Chris Bangle)',
+      funFact:
+        'Der N73-Motor war der weltweit erste Serien-V12 mit Benzin-Direkteinspritzung und bildete in vergrößerter 6,75-Liter-Form auch das Herzstück des neuen Rolls-Royce Phantom VII.',
+      rivals: ['Mercedes-Benz S 600 (W220)', 'Audi A8 W12 (D3)', 'VW Phaeton W12'],
+    },
+    history:
+      'Obwohl Chris Bangles markantes Design anfangs stark polarisierte, wurde der E65/E66 zum meistverkauften 7er seiner Zeit. Mit dem revolutionären Bediensystem iDrive, aktiver Wankstabilisierung und dem 445 PS starken 6,0-Liter-V12 setzte der 760Li technische Maßstäbe.',
+  },
+  {
+    id: 'bmw-760li-f01',
+    brand: 'BMW',
+    model: '760Li',
+    generation: 'F01/F02',
+    fullName: 'BMW 760Li (F01/F02)',
+    subtitle: 'Erster Biturbo-V12 im 7er mit 544 PS und 8-Gang-Automatik',
+    years: '2009–2015',
+    startYear: 2009,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 7er',
+    familyOrder: 5,
+    predecessorId: 'bmw-760li-e65',
+    successorId: 'bmw-m760li-g12',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_7_Series_(F01)',
+    wikiFile: 'File:BMW F02 760Li.jpg',
+    wikiFallbackFile: 'File:BMW 7 Series F01.jpg',
+    specs: {
+      hp: 544,
+      kw: 400,
+      torqueNm: 750,
+      zeroToHundred: 4.6,
+      topSpeedKmh: 250,
+      weightKg: 2250,
+      engine: '6,0 l V12-Biturbo (N74B60), 48V, Doppel-VANOS',
+      engineCode: 'N74B60',
+      aspiration: 'Biturbo (2x Turbolader, Direkteinspritzung)',
+      redlineRpm: 6250,
+      displacement: '5.972 cm³',
+      transmission: '8-Gang Automatik (ZF 8HP90)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,31',
+      fuelConsumption: '12,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 8.500 Exemplare (760i/Li geschätzt)',
+      originalPrice: 'ab 143.700 €',
+      collectorValue: '24.000 – 45.000 €',
+      designer: 'Karim Habib',
+      funFact:
+        'Im 760Li feierte die weltberühmte ZF-8-Gang-Automatik ihre Serienpremiere bei BMW – und die vollen 750 Nm Drehmoment liegen bereits ab flüsterleisen 1.500 Umdrehungen an.',
+      rivals: ['Mercedes-Benz S 600 (W221)', 'Audi A8 L W12 (D4)', 'Bentley Flying Spur'],
+    },
+    history:
+      'Mit eleganteren Proportionen und der völlig neu konstruierten Biturbo-V12-Maschine N74 hob der F01/F02 760Li die Souveränität der 7er-Reihe auf Sportwagen-Niveau. In nur 4,6 Sekunden beschleunigte die über fünf Meter lange Staatslimousine auf Tempo 100.',
+  },
+  {
+    id: 'bmw-m760li-g12',
+    brand: 'BMW',
+    model: 'M760Li xDrive',
+    generation: 'G11/G12',
+    fullName: 'BMW M760Li xDrive (G11/G12)',
+    subtitle: 'Das große 610-PS-Finale der legendären BMW-V12-Ära',
+    years: '2016–2022',
+    startYear: 2016,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 7er',
+    familyOrder: 6,
+    predecessorId: 'bmw-760li-f01',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_7_Series_(G11)',
+    wikiFile: 'File:BMW M760Li xDrive G12.jpg',
+    wikiFallbackFile: 'File:BMW 7 Series G11.jpg',
+    specs: {
+      hp: 610,
+      kw: 448,
+      torqueNm: 800,
+      zeroToHundred: 3.7,
+      topSpeedKmh: 305,
+      weightKg: 2255,
+      engine: '6,6 l V12-Biturbo (N74B66TU), 48V',
+      engineCode: 'N74B66TU',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader, 6,6 l)',
+      redlineRpm: 6500,
+      displacement: '6.592 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP95)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,28',
+      fuelConsumption: '12,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Kleinserie (inkl. „The Final V12“-Edition)',
+      originalPrice: 'ab 168.090 €',
+      collectorValue: '58.000 – 98.000 €',
+      designer: 'Nader Faghihzadeh',
+      funFact:
+        'Mit dem M760Li verabschiedete sich BMW nach 35 Jahren endgültig vom Zwölfzylindermotor in eigenen Serienmodellen – die letzten zwölf Exemplare entstanden 2022 als streng limitierte „The Final V12“-Edition.',
+      rivals: ['Mercedes-AMG S 65 (W222)', 'Audi S8 (D5)', 'Bentley Flying Spur W12'],
+    },
+    history:
+      'Erstmals erhielt ein 7er das „M“ im Modellnamen und den auf 6,6 Liter vergrößerten Rolls-Royce-Biturbo-V12 samt Allradantrieb und Carbon-Core-Karosserie. Mit 3,7 Sekunden auf 100 km/h war der M760Li bei seinem Erscheinen der bis dato am schnellsten beschleunigende Serien-BMW.',
+  },
+  // ==========================================================================
+  // 50 WEITERE EIGENSTÄNDIGE BMW-GENERATIONEN (HISTORIE, 2ER–8ER & X-REIHE)
+  // ==========================================================================
+  {
+    id: 'bmw-3-15-dixi-da2',
+    brand: 'BMW',
+    model: '3/15 PS „Dixi“',
+    generation: 'DA2',
+    fullName: 'BMW 3/15 PS „Dixi“ (DA2)',
+    subtitle: 'Das allererste Serienautomobil mit BMW-Emblem',
+    years: '1929–1932',
+    startYear: 1929,
+    epoch: '1920er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Vorkriegs- & Klassik-Limousinen',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-326',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3/15',
+    wikiFile: 'File:BMW 3-15 PS DA2.jpg',
+    wikiFallbackFile: 'File:BMW Dixi DA2.jpg',
+    specs: {
+      hp: 15,
+      kw: 11,
+      torqueNm: 38,
+      zeroToHundred: 30.0,
+      topSpeedKmh: 76,
+      weightKg: 495,
+      engine: '0,75 l Reihenvierzylinder-Saugmotor (Austin-Lizenz), 8V',
+      engineCode: 'DA2 (749 cm³)',
+      aspiration: 'Saugmotor (Solex-Vergaser, Thermosiphon-Kühlung)',
+      redlineRpm: 3000,
+      displacement: '749 cm³',
+      transmission: '3-Gang Schaltgetriebe (unsynchronisiert)',
+      weightDistribution: '48:52',
+      dragCoefficient: '0,55',
+      fuelConsumption: '5,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Eisenach, Deutschland',
+      productionCount: '12.318 Exemplare (DA2)',
+      originalPrice: '2.200 RM',
+      collectorValue: '22.000 – 42.000 €',
+      designer: 'Austin Seven Lizenz / Werk Eisenach',
+      funFact:
+        'Mit dem Kauf der Fahrzeugfabrik Eisenach 1928 sicherte sich BMW die Lizenz zum Bau des Austin Seven – der verbesserte DA2 mit Ganzstahlkarosserie und Vierradbremsen begründete BMWs Automobilgeschichte.',
+      rivals: ['Opel 4/20 PS „Laubfrosch“', 'Hanomag 3/16 PS', 'DKW F1'],
+    },
+    history:
+      'Als Weiterentwicklung des Dixi 3/15 DA1 trug der 1929 vorgestellte DA2 erstmals das weiß-blaue BMW-Emblem. Dank robuster Technik, Ganzstahlaufbau und erschwinglichem Preis machte er BMW schlagartig zum erfolgreichen Automobilhersteller.',
+  },
+  {
+    id: 'bmw-326',
+    brand: 'BMW',
+    model: '326',
+    generation: 'Typ 326',
+    fullName: 'BMW 326',
+    subtitle: 'Stromlinienförmige Sechszylinder-Limousine der Vorkriegszeit',
+    years: '1936–1941',
+    startYear: 1936,
+    epoch: '1930er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Vorkriegs- & Klassik-Limousinen',
+    familyOrder: 2,
+    predecessorId: 'bmw-3-15-dixi-da2',
+    successorId: 'bmw-501-502',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_326',
+    wikiFile: 'File:BMW 326.jpg',
+    wikiFallbackFile: 'File:1938 BMW 326.jpg',
+    specs: {
+      hp: 50,
+      kw: 37,
+      torqueNm: 108,
+      zeroToHundred: 23.0,
+      topSpeedKmh: 115,
+      weightKg: 1100,
+      engine: '2,0 l Reihensechszylinder-Saugmotor (M326), 12V',
+      engineCode: 'M326',
+      aspiration: 'Saugmotor (2x Solex-Vergaser)',
+      redlineRpm: 4200,
+      displacement: '1.971 cm³',
+      transmission: '4-Gang Schaltgetriebe (Freilauf 1./2. Gang)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,48',
+      fuelConsumption: '12,0 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Eisenach, Deutschland',
+      productionCount: '15.936 Exemplare',
+      originalPrice: '5.500 RM',
+      collectorValue: '48.000 – 95.000 €',
+      designer: 'Fritz Fiedler & Peter Szymanowski',
+      funFact:
+        'Der 326 war BMWs erste viertürige Limousine mit hydraulischen Bremsen, Kastenrahmen und Drehstab-Hinterachse – und trug erstmals das hochformatige Nieren-Design in eleganter Stromlinienform.',
+      rivals: ['Mercedes-Benz 230 (W143)', 'Wanderer W24', 'Opel Super 6'],
+    },
+    history:
+      'Auf der Berliner Automobilausstellung 1936 enthüllt, avancierte der 326 mit fast 16.000 gebauten Einheiten zum meistverkauften BMW-Sechszylinder vor dem Zweiten Weltkrieg. Seine moderne Konstruktion beeinflusste die Marke bis in die 1950er Jahre.',
+  },
+  {
+    id: 'bmw-501-502',
+    brand: 'BMW',
+    model: '501 / 502 „Barockengel“',
+    generation: 'Typ 501/502',
+    fullName: 'BMW 501 / 502 „Barockengel“',
+    subtitle: 'Repräsentative Nachkriegs-Oberklasse mit Deutschlands erstem Leichtmetall-V8',
+    years: '1952–1964',
+    startYear: 1952,
+    epoch: '1950er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Vorkriegs- & Klassik-Limousinen',
+    familyOrder: 3,
+    predecessorId: 'bmw-326',
+    successorId: 'bmw-3-0-si-e3',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_501',
+    wikiFile: 'File:BMW 502.jpg',
+    wikiFallbackFile: 'File:BMW 501.jpg',
+    specs: {
+      hp: 100,
+      kw: 74,
+      torqueNm: 180,
+      zeroToHundred: 16.5,
+      topSpeedKmh: 160,
+      weightKg: 1410,
+      engine: '2,6 l Vollaluminium-V8-Saugmotor (502), OHV',
+      engineCode: 'M502 (OHV V8)',
+      aspiration: 'Saugmotor (Solex-Doppelvergaser)',
+      redlineRpm: 4800,
+      displacement: '2.580 cm³',
+      transmission: '4-Gang Lenkradschaltung (voll synchronisiert)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,47',
+      fuelConsumption: '13,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'ca. 21.800 Exemplare (501/502/V8 gesamt)',
+      originalPrice: '17.450 DM (502 V8, ~8.920 €)',
+      collectorValue: '42.000 – 88.000 €',
+      designer: 'Peter Szymanowski',
+      funFact:
+        'Der ab 1954 im 502 eingesetzte Leichtmetall-V8 war der erste Serien-Achtzylinder Deutschlands nach dem Zweiten Weltkrieg – als Einsatzwagen der TV-Serie „Funkstreife Isar 12“ wurde der Barockengel legendär.',
+      rivals: ['Mercedes-Benz 300 „Adenauer“', 'Opel Kapitän', 'Borgward Hansa 2400'],
+    },
+    history:
+      'Als erster Pkw aus dem wiederaufgebauten Münchner Stammwerk begründete der 501/502 BMWs Ruf für souveräne Reisekultur. Seine schwungvoll geschwungenen Kotflügel brachten ihm im Volksmund den unvergesslichen Spitznamen „Barockengel“ ein.',
+  },
+  {
+    id: 'bmw-3200-cs',
+    brand: 'BMW',
+    model: '3200 CS',
+    generation: 'Typ 532',
+    fullName: 'BMW 3200 CS',
+    subtitle: 'Von Bertone gezeichnetes V8-Luxuscoupé mit erstem Hofmeister-Knick',
+    years: '1962–1965',
+    startYear: 1962,
+    epoch: '1960er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 0.2,
+    predecessorId: 'bmw-501-502',
+    successorId: 'bmw-2800-cs-e9',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3200_CS',
+    wikiFile: 'File:BMW 3200 CS.jpg',
+    wikiFallbackFile: 'File:1964 BMW 3200 CS.jpg',
+    specs: {
+      hp: 160,
+      kw: 118,
+      torqueNm: 240,
+      zeroToHundred: 11.5,
+      topSpeedKmh: 200,
+      weightKg: 1450,
+      engine: '3,2 l Vollaluminium-V8-Saugmotor (OHV), 2 Doppelvergaser',
+      engineCode: 'M507/2',
+      aspiration: 'Saugmotor (2x Zenith-Doppelvergaser)',
+      redlineRpm: 5600,
+      displacement: '3.168 cm³',
+      transmission: '4-Gang Schaltgetriebe',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,43',
+      fuelConsumption: '16,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Turin (Bertone) & München',
+      productionCount: '603 Exemplare',
+      originalPrice: '29.850 DM (~15.260 €)',
+      collectorValue: '95.000 – 175.000 €',
+      designer: 'Giorgetto Giugiaro (bei Bertone)',
+      funFact:
+        'Da der 3200 CS noch wenige Monate vor dem 1500 ausgeliefert wurde, war er das allererste käufliche BMW-Serienmodell mit dem weltberühmten Hofmeister-Knick in der C-Säule.',
+      rivals: ['Mercedes-Benz 220 SEb Coupé', 'Ferrari 250 GTE', 'Maserati 3500 GT'],
+    },
+    history:
+      'Als krönender Abschluss der Barockengel-Plattform erhielt der 3200 CS eine elegante, lichtdurchflutete Coupé-Karosserie aus Italien und den starken 3,2-Liter-V8. Nur 603 handgefertigte Einheiten entstanden, darunter ein einziges Cabrio für Herbert Quandt.',
+  },
+  {
+    id: 'bmw-1600-gt',
+    brand: 'BMW',
+    model: '1600 GT',
+    generation: 'Typ 118 GT',
+    fullName: 'BMW 1600 GT',
+    subtitle: 'Italienische Frua-Linien treffen auf den drehfreudigen BMW-1600-TI-Motor',
+    years: '1967–1968',
+    startYear: 1967,
+    epoch: '1960er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Neue Klasse & 3er',
+    familyOrder: 1.5,
+    predecessorId: 'bmw-1500-neue-klasse',
+    successorId: 'bmw-2002-turbo-e20',
+    preferWikiSummary: true,
+    wikiTitle: 'Glas_GT',
+    wikiFile: 'File:BMW 1600 GT.jpg',
+    wikiFallbackFile: 'File:Glas GT.jpg',
+    specs: {
+      hp: 105,
+      kw: 77,
+      torqueNm: 131,
+      zeroToHundred: 10.6,
+      topSpeedKmh: 190,
+      weightKg: 960,
+      engine: '1,6 l Reihenvierzylinder-Saugmotor (M10 / 1600 TI), 8V',
+      engineCode: 'M10B16 TI',
+      aspiration: 'Saugmotor (2x Solex-Doppelvergaser)',
+      redlineRpm: 6200,
+      displacement: '1.573 cm³',
+      transmission: '4-Gang Schaltgetriebe (Porsche-Synchronisierung)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,40',
+      fuelConsumption: '10,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '1.259 Exemplare',
+      originalPrice: '15.850 DM (~8.100 €)',
+      collectorValue: '55.000 – 98.000 €',
+      designer: 'Pietro Frua',
+      funFact:
+        'Nach der Übernahme der Hans Glas GmbH übernahm BMW das traumschöne Glas-GT-Coupé, verpasste ihm BMW-Niere, 1600-TI-Motor sowie Schräglenker-Hinterachse – und sicherte sich damit das Werk Dingolfing.',
+      rivals: ['Alfa Romeo Giulia Sprint GT', 'Porsche 912', 'Lancia Fulvia Coupé'],
+    },
+    history:
+      'Nur gut ein Jahr lang produziert, vereinte der 1600 GT italienisches Frua-Design mit bewährter Münchner Antriebstechnik und einem Kampfgewicht unter einer Tonne. Heute zählt das seltene Coupé zu den begehrtesten Geheimtipps der BMW-Klassikszene.',
+  },
+  {
+    id: 'bmw-2800-cs-e9',
+    brand: 'BMW',
+    model: '2800 CS',
+    generation: 'E9',
+    fullName: 'BMW 2800 CS (E9)',
+    subtitle: 'Der stilprägende Startschuss der legendären E9-Sechszylinder-Coupés',
+    years: '1968–1971',
+    startYear: 1968,
+    epoch: '1960er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 0.6,
+    predecessorId: 'bmw-3200-cs',
+    successorId: 'bmw-3-0-csl-e9',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_E9',
+    wikiFile: 'File:BMW 2800 CS.jpg',
+    wikiFallbackFile: 'File:BMW E9 2800 CS.jpg',
+    specs: {
+      hp: 170,
+      kw: 125,
+      torqueNm: 235,
+      zeroToHundred: 8.6,
+      topSpeedKmh: 206,
+      weightKg: 1290,
+      engine: '2,8 l Reihensechszylinder-Saugmotor (M30B28), 12V',
+      engineCode: 'M30B28',
+      aspiration: 'Saugmotor (2x Zenith-Registervergaser)',
+      redlineRpm: 6200,
+      displacement: '2.788 cm³',
+      transmission: '4-Gang Schaltgetriebe (optional 3-Gang Automatik)',
+      weightDistribution: '54:46',
+      dragCoefficient: '0,41',
+      fuelConsumption: '13,2 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Osnabrück (Karmann) & München',
+      productionCount: '9.399 Exemplare',
+      originalPrice: '22.900 DM (~11.710 €)',
+      collectorValue: '58.000 – 105.000 €',
+      designer: 'Wilhelm Hofmeister',
+      funFact:
+        'Um den langen neuen M30-Reihensechszylinder unterzubringen, verlängerte BMW einfach den Vorderbau des 2000 CS – so entstanden die ikonischen, zeitlos gestreckten Proportionen der E9-Baureihe.',
+      rivals: ['Mercedes-Benz 280 SE Coupé', 'Porsche 911 T', 'Jaguar E-Type 2+2'],
+    },
+    history:
+      'Mit rahmenlosen Seitenscheiben, Doppelscheinwerfern und dem seidenweichen M30-Sechszylinder setzte der 2800 CS 1968 neue Maßstäbe im deutschen Gran-Turismo-Bau. Er bildete direkt die technische und optische Grundlage für den späteren 3.0 CSL.',
+  },
+  {
+    id: 'bmw-3-0-si-e3',
+    brand: 'BMW',
+    model: '3.0 Si',
+    generation: 'E3',
+    fullName: 'BMW 3.0 Si (E3)',
+    subtitle: 'Die rasante 200-PS-Oberklasse-Limousine vor der ersten 7er-Reihe',
+    years: '1971–1977',
+    startYear: 1971,
+    epoch: '1970er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 7er',
+    familyOrder: 0.5,
+    predecessorId: 'bmw-501-502',
+    successorId: 'bmw-745i-turbo-e23',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_New_Six',
+    wikiFile: 'File:BMW E3 3.0 Si.jpg',
+    wikiFallbackFile: 'File:BMW E3.jpg',
+    specs: {
+      hp: 200,
+      kw: 147,
+      torqueNm: 272,
+      zeroToHundred: 7.8,
+      topSpeedKmh: 211,
+      weightKg: 1440,
+      engine: '3,0 l Reihensechszylinder-Saugmotor (M30B30), 12V',
+      engineCode: 'M30B30',
+      aspiration: 'Saugmotor (Bosch D-Jetronic / L-Jetronic)',
+      redlineRpm: 6200,
+      displacement: '2.985 cm³',
+      transmission: '4-Gang Schaltgetriebe (optional 3-Gang Automatik)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,44',
+      fuelConsumption: '14,2 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: '19.523 Exemplare (3.0 Si)',
+      originalPrice: '24.600 DM (~12.580 €)',
+      collectorValue: '24.000 – 48.000 €',
+      designer: 'Wilhelm Hofmeister & Giovanni Michelotti',
+      funFact:
+        'Mit 200 PS aus dem eingespritzten Dreiliter-Sechszylinder lief der 3.0 Si über 210 km/h und zog auf der Autobahn problemlos an zeitgenössischen Sportwagen vorbei.',
+      rivals: ['Mercedes-Benz 280 SE (W116)', 'Jaguar XJ6 4.2', 'Opel Diplomat B V8'],
+    },
+    history:
+      'Die E3-Baureihe („New Six“) brachte BMW 1968 erfolgreich in die internationale Oberklasse zurück. Als sportlicher Höhepunkt kombinierte der 3.0 Si ab 1971 das elegante Langstrecken-Format mit Bosch-Einspritzung und echtem Sportwagen-Temprament.',
+  },
+  {
+    id: 'bmw-325i-e30',
+    brand: 'BMW',
+    model: '325i',
+    generation: 'E30',
+    fullName: 'BMW 325i (E30)',
+    subtitle: 'Die drehfreudige Sechszylinder-Ikone der kompakten 80er-Limousine',
+    years: '1985–1991',
+    startYear: 1985,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 3er-Reihe',
+    familyOrder: 1,
+    predecessorId: 'bmw-323i-e21',
+    successorId: 'bmw-335i-e90',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(E30)',
+    wikiFile: 'File:BMW E30 325i.jpg',
+    wikiFallbackFile: 'File:BMW E30 front.jpg',
+    specs: {
+      hp: 170,
+      kw: 125,
+      torqueNm: 222,
+      zeroToHundred: 8.3,
+      topSpeedKmh: 218,
+      weightKg: 1180,
+      engine: '2,5 l Reihensechszylinder-Saugmotor (M20B25), 12V',
+      engineCode: 'M20B25',
+      aspiration: 'Saugmotor (Bosch Motronic)',
+      redlineRpm: 6500,
+      displacement: '2.494 cm³',
+      transmission: '5-Gang Schaltgetriebe (Getrag 260)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,37',
+      fuelConsumption: '10,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München & Regensburg, Deutschland',
+      productionCount: 'Großserie (Teil von 2,34 Mio. E30)',
+      originalPrice: 'ca. 35.500 DM (~18.150 €)',
+      collectorValue: '24.000 – 48.000 €',
+      designer: 'Claus Luthe',
+      funFact:
+        'Neben Limousine, Cabrio und Touring bot BMW den 325i ab 1985 als 325iX erstmals in der Markengeschichte mit permanentem Allradantrieb an.',
+      rivals: ['Mercedes-Benz 190E 2.6 (W201)', 'Audi 90 2.3E quattro', 'Alfa Romeo 75 3.0 V6'],
+    },
+    history:
+      'Für viele Fahrer verkörpert der 325i E30 das reinste BMW-Fahrgefühl: geringes Gewicht, knackige Handschaltung, unverwechselbarer M20-Sechszylinder-Sound und klares fahrerorientiertes Cockpit. Als Cabrio und Touring wurde er zur zeitlosen Stilikone.',
+  },
+  {
+    id: 'bmw-318ti-compact-e36',
+    brand: 'BMW',
+    model: '318ti Compact',
+    generation: 'E36/5',
+    fullName: 'BMW 318ti Compact (E36/5)',
+    subtitle: 'Kurzheck-Einstiegs-BMW mit drehfreudigem 16V-Vierzylinder und Heckantrieb',
+    years: '1994–2000',
+    startYear: 1994,
+    epoch: '1990er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 3er Compact',
+    familyOrder: 1,
+    predecessorId: 'bmw-325i-e30',
+    successorId: 'bmw-325ti-compact-e46',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_Compact',
+    wikiFile: 'File:BMW E36 Compact.jpg',
+    wikiFallbackFile: 'File:BMW 318ti Compact.jpg',
+    specs: {
+      hp: 140,
+      kw: 103,
+      torqueNm: 180,
+      zeroToHundred: 9.9,
+      topSpeedKmh: 209,
+      weightKg: 1250,
+      engine: '1,9 l Reihenvierzylinder-Saugmotor (M44B19), 16V',
+      engineCode: 'M44B19',
+      aspiration: 'Saugmotor (DOHC 16V, Bosch Motronic)',
+      redlineRpm: 6500,
+      displacement: '1.895 cm³',
+      transmission: '5-Gang Schaltgetriebe',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,34',
+      fuelConsumption: '8,1 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'ca. 371.498 Exemplare (E36 Compact gesamt)',
+      originalPrice: 'ca. 39.500 DM (~20.200 €)',
+      collectorValue: '6.500 – 14.000 €',
+      designer: 'Boyke Boyer',
+      funFact:
+        'Um Platz für den kurzen Kofferraum zu sparen, übernahm der E36 Compact die bewährte Schräglenker-Hinterachse des älteren E30 – was ihn besonders agil und bei Trackday-Einsteigern extrem beliebt macht.',
+      rivals: ['VW Golf III GTI 16V', 'Audi A3 1.8T (8L)', 'Alfa Romeo 145 Quadrifoglio'],
+    },
+    history:
+      'Mit 23 Zentimetern weniger Länge als die Limousine eröffnete der 3er Compact 1994 das Premium-Kompaktsegment mit Hinterradantrieb. Der 140 PS starke 318ti („Turismo Internazionale“) überzeugte mit hoher Drehfreude und spielerischem Handling.',
+  },
+  {
+    id: 'bmw-325ti-compact-e46',
+    brand: 'BMW',
+    model: '325ti Compact',
+    generation: 'E46/5',
+    fullName: 'BMW 325ti Compact (E46/5)',
+    subtitle: '192-PS-Reihensechszylinder im eigenwilligen Kurzheck-Format',
+    years: '2001–2004',
+    startYear: 2001,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 3er Compact',
+    familyOrder: 2,
+    predecessorId: 'bmw-318ti-compact-e36',
+    successorId: 'bmw-130i-e87',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(E46)',
+    wikiFile: 'File:BMW E46 Compact.jpg',
+    wikiFallbackFile: 'File:BMW 325ti Compact.jpg',
+    specs: {
+      hp: 192,
+      kw: 141,
+      torqueNm: 245,
+      zeroToHundred: 7.1,
+      topSpeedKmh: 235,
+      weightKg: 1480,
+      engine: '2,5 l Reihensechszylinder-Saugmotor (M54B25), Doppel-VANOS',
+      engineCode: 'M54B25',
+      aspiration: 'Saugmotor (Doppel-VANOS, 24V)',
+      redlineRpm: 6500,
+      displacement: '2.494 cm³',
+      transmission: '5-Gang Schaltgetriebe (ab 2003 6-Gang / SMG)',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,34',
+      fuelConsumption: '8,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'ca. 220.000 Exemplare (E46 Compact gesamt)',
+      originalPrice: 'ab 30.800 €',
+      collectorValue: '9.000 – 18.000 €',
+      designer: 'Erik Goplen (DesignworksUSA)',
+      funFact:
+        'Der E46 Compact besaß eine direktere Lenkübersetzung als die reguläre E46-Limousine und ein völlig eigenständiges Doppelscheinwerfer-Gesicht – ab 2004 löste ihn die neue 1er-Reihe ab.',
+      rivals: ['Mercedes-Benz C 230 Kompressor Sportcoupé', 'VW Golf IV V6 4Motion', 'Audi A3 3.2 quattro'],
+    },
+    history:
+      'Als letzte Generation des 3er Compact erhielt der E46/5 erstmals die aufwendige Mehrlenker-Hinterachse der regulären Baureihe. Mit dem laufruhigen 2,5-Liter-M54-Sechszylinder bot der 325ti sportliche Fahrleistungen in kompakter Verpackung.',
+  },
+  {
+    id: 'bmw-335i-e90',
+    brand: 'BMW',
+    model: '335i',
+    generation: 'E90',
+    fullName: 'BMW 335i (E90)',
+    subtitle: 'Rückkehr des Turbo-Benziners bei BMW mit legendärem N54-Biturbo',
+    years: '2006–2011',
+    startYear: 2006,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 3er-Reihe',
+    familyOrder: 2,
+    predecessorId: 'bmw-325i-e30',
+    successorId: 'bmw-340i-f30',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(E90)',
+    wikiFile: 'File:BMW E90 335i.jpg',
+    wikiFallbackFile: 'File:BMW 3 Series E90.jpg',
+    specs: {
+      hp: 306,
+      kw: 225,
+      torqueNm: 400,
+      zeroToHundred: 5.6,
+      topSpeedKmh: 250,
+      weightKg: 1610,
+      engine: '3,0 l Reihensechszylinder-Biturbo (N54B30), Direkteinspritzung',
+      engineCode: 'N54B30',
+      aspiration: 'Biturbo (2x kleine Mitsubishi-Lader, kaum Turboloch)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 6-Gang Automatik)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,30',
+      fuelConsumption: '9,5 L/100 km',
+      nuerburgringTime: '8:26 min (Sport Auto, E92)',
+      productionLocation: 'München, Regensburg & Leipzig',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 43.200 €',
+      collectorValue: '16.000 – 28.000 €',
+      designer: 'Joji Nagashima',
+      funFact:
+        'Mit dem N54 kehrte BMW nach über 20 Jahren Pause zum Benzin-Turbolader zurück – dank geschmiedeter Kurbelwelle gilt der Motor heute als der „deutsche 2JZ“ mit enormem Tuning-Potenzial.',
+      rivals: ['Audi S4 (B8)', 'Mercedes-Benz C 350 (W204)', 'Infiniti G37'],
+    },
+    history:
+      'Als der 335i 2006 mit 306 PS und 400 Nm ab 1.300/min erschien, überraschte er mit Fahrleistungen auf Augenhöhe zum vorherigen M3 E46. Sein zweifach aufgeladener N54-Motor (ab 2010 N55) gewann dreimal den „Engine of the Year“-Titel.',
+  },
+  {
+    id: 'bmw-340i-f30',
+    brand: 'BMW',
+    model: '340i',
+    generation: 'F30',
+    fullName: 'BMW 340i (F30)',
+    subtitle: 'Das erfolgreiche Debüt des hochgelobten B58-Reihensechszylinders',
+    years: '2015–2018',
+    startYear: 2015,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 3er-Reihe',
+    familyOrder: 3,
+    predecessorId: 'bmw-335i-e90',
+    successorId: 'bmw-m340i-g20',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(F30)',
+    wikiFile: 'File:BMW F30 340i.jpg',
+    wikiFallbackFile: 'File:BMW 3 Series F30.jpg',
+    specs: {
+      hp: 326,
+      kw: 240,
+      torqueNm: 450,
+      zeroToHundred: 5.1,
+      topSpeedKmh: 250,
+      weightKg: 1615,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30M0), Closed-Deck',
+      engineCode: 'B58B30M0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Wasser-Ladeluftkühler)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang ZF Steptronic (optional 6-Gang Handschaltung)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,29',
+      fuelConsumption: '7,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München & Regensburg, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 47.450 €',
+      collectorValue: '26.000 – 40.000 €',
+      designer: 'Christopher Weil',
+      funFact:
+        'Der F30 340i war 2015 das allererste BMW-Modell mit dem modularen B58-Motor – und zugleich der letzte nicht-M-3er, der sich als Sechszylinder noch mit Sechsgang-Handschaltung bestellen ließ.',
+      rivals: ['Mercedes-AMG C 43 (W205)', 'Audi S4 (B9)', 'Jaguar XE S'],
+    },
+    history:
+      'Mit dem Facelift 2015 löste der 340i den bisherigen 335i ab und führte das völlig neu entwickelte Closed-Deck-Triebwerk B58 ein. Dank M Performance Power & Sound Kit (360 PS) und extremer Standfestigkeit ist er heute ein gefragter Alltagssportler.',
+  },
+  {
+    id: 'bmw-m340i-g20',
+    brand: 'BMW',
+    model: 'M340i xDrive',
+    generation: 'G20',
+    fullName: 'BMW M340i xDrive (G20)',
+    subtitle: '374 PS B58-Allrounder mit M-Sportdifferenzial und 48V-Mildhybrid',
+    years: '2019–heute',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 3er-Reihe',
+    familyOrder: 4,
+    predecessorId: 'bmw-340i-f30',
+    successorId: 'bmw-m3-competition-g80',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(G20)',
+    wikiFile: 'File:BMW G20 M340i.jpg',
+    wikiFallbackFile: 'File:BMW 3 Series G20.jpg',
+    specs: {
+      hp: 374,
+      kw: 275,
+      torqueNm: 500,
+      zeroToHundred: 4.4,
+      topSpeedKmh: 250,
+      weightKg: 1745,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30O1) + 48V-Mildhybrid',
+      engineCode: 'B58B30O1',
+      aspiration: 'Single-Turbo (Twin-Scroll + 48V-Riemenstarter)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,26',
+      fuelConsumption: '7,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 61.950 €',
+      collectorValue: '44.000 – 68.000 €',
+      designer: 'Alexey Kezha',
+      funFact:
+        'Mit 4,4 Sekunden auf Tempo 100 sprintet der „zivile“ M340i xDrive schneller als ein BMW M3 E92 – und erreicht gleichzeitig eine reale Autobahn-Reichweite von über 700 Kilometern.',
+      rivals: ['Audi S4 (B9)', 'Mercedes-AMG C 43 (W206)', 'Alfa Romeo Giulia Veloce'],
+    },
+    history:
+      'Als erste M-Performance-Variante in der 3er-Reihe rückte der G20 M340i fahrdynamisch extrem nahe an den vollwertigen M3 heran. Heckbetontes xDrive, elektronische Hinterachssperre und der butterweiche B58-Sechszylinder machen ihn zum Klassenprimus.',
+  },
+  {
+    id: 'bmw-m3-touring-g81',
+    brand: 'BMW',
+    model: 'M3 Touring',
+    generation: 'G81',
+    fullName: 'BMW M3 Touring (G81)',
+    subtitle: 'Der allererste Serien-M3-Kombi – mit Nordschleifen-Rekord',
+    years: '2022–heute',
+    startYear: 2022,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive / 2WD)',
+    drivetrainShort: 'Allrad / Heck (AWD)',
+    family: 'BMW M3',
+    familyOrder: 8,
+    predecessorId: 'bmw-m3-competition-g80',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_M3',
+    wikiFile: 'File:BMW G81 M3 Touring.jpg',
+    wikiFallbackFile: 'File:BMW M3 Touring.jpg',
+    specs: {
+      hp: 510,
+      kw: 375,
+      torqueNm: 650,
+      zeroToHundred: 3.6,
+      topSpeedKmh: 280,
+      weightKg: 1940,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S58B30T0), 24V',
+      engineCode: 'S58B30T0',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader)',
+      redlineRpm: 7200,
+      displacement: '2.993 cm³',
+      transmission: '8-Gang M Steptronic mit M xDrive',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,36',
+      fuelConsumption: '10,4 L/100 km',
+      nuerburgringTime: '7:35,060 min (Kombi-Rekord 2022, 20,8 km)',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 97.800 €',
+      collectorValue: '88.000 – 118.000 €',
+      designer: 'BMW M GmbH',
+      funFact:
+        'Nach dem legendären, nie gebauten M3 E46 Touring Einzelstück von 2000 brauchte es 36 Jahre M3-Geschichte, bis der G81 endlich in Serie ging – und sofort den Nordschleifen-Rekord für Kombis holte.',
+      rivals: ['Audi RS 4 Avant Competition', 'Mercedes-AMG C 63 S T-Modell', 'Alpina B3 Touring'],
+    },
+    history:
+      'Zum 50-jährigen M-Jubiläum 2022 erfüllte BMW endlich den größten Traum der Fangemeinde: den ersten Serien-M3 Touring. Ausschließlich als Competition mit M xDrive (ab 2024 sogar 530 PS) verbindet er 1.510 Liter Ladevolumen mit Supersportwagen-Traktion.',
+  },
+  {
+    id: 'bmw-m235i-f22',
+    brand: 'BMW',
+    model: 'M235i Coupé',
+    generation: 'F22',
+    fullName: 'BMW M235i Coupé (F22)',
+    subtitle: 'Kompaktes 326-PS-Heckantriebs-Coupé in der Tradition des 2002',
+    years: '2014–2016',
+    startYear: 2014,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 2er Coupé',
+    familyOrder: 1,
+    predecessorId: 'bmw-1er-m-coupe-e82',
+    successorId: 'bmw-m240i-g42',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_2_Series_(F22)',
+    wikiFile: 'File:BMW F22 M235i.jpg',
+    wikiFallbackFile: 'File:BMW 2 Series F22.jpg',
+    specs: {
+      hp: 326,
+      kw: 240,
+      torqueNm: 450,
+      zeroToHundred: 4.8,
+      topSpeedKmh: 250,
+      weightKg: 1530,
+      engine: '3,0 l Reihensechszylinder-Turbo (N55B30O0), TwinScroll',
+      engineCode: 'N55B30O0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 8-Gang ZF Automatik)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,33',
+      fuelConsumption: '8,1 L/100 km',
+      nuerburgringTime: '8:18 min (Sport Auto Supertest)',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: 'Großserie (M Performance)',
+      originalPrice: 'ab 43.750 €',
+      collectorValue: '24.000 – 36.000 €',
+      designer: 'Christopher Weil',
+      funFact:
+        'Auf Basis des F22 entstand der werksseitig aufgebaute Kundensport-Rennwagen M235i Racing, der eine eigene extrem beliebte Markenpokal-Klasse bei den 24 Stunden auf dem Nürburgring stellte.',
+      rivals: ['Audi TTS Coupé (8S)', 'Porsche Cayman (981)', 'Nissan 370Z'],
+    },
+    history:
+      'Als Nachfolger des 1er Coupé E82 begründete der F22 die eigenständige 2er-Baureihe mit klassischem Hinterradantrieb. Der M235i überzeugte mit kurzem Radstand, optionaler mechanischer M-Performance-Sperre und harmonischem N55-Sechszylinder.',
+  },
+  {
+    id: 'bmw-m240i-g42',
+    brand: 'BMW',
+    model: 'M240i xDrive',
+    generation: 'G42',
+    fullName: 'BMW M240i xDrive (G42)',
+    subtitle: 'Kompaktes CLAR-Coupé mit 374 PS B58-Turbo und Allrad-Traktion',
+    years: '2021–heute',
+    startYear: 2021,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 2er Coupé',
+    familyOrder: 2,
+    predecessorId: 'bmw-m235i-f22',
+    successorId: 'bmw-m2-g87',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_2_Series_(G42)',
+    wikiFile: 'File:BMW G42 M240i.jpg',
+    wikiFallbackFile: 'File:BMW 2 Series G42.jpg',
+    specs: {
+      hp: 374,
+      kw: 275,
+      torqueNm: 500,
+      zeroToHundred: 4.3,
+      topSpeedKmh: 250,
+      weightKg: 1765,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30O1), TwinScroll',
+      engineCode: 'B58B30O1',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,30',
+      fuelConsumption: '8,1 L/100 km',
+      nuerburgringTime: '7:57 min (Sport Auto)',
+      productionLocation: 'San Luis Potosí, Mexiko',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 56.000 €',
+      collectorValue: '44.000 – 62.000 €',
+      designer: 'Jose Alberto Casas Peña',
+      funFact:
+        'Während 1er und 2er Gran Coupé auf Frontantrieb wechselten, behielt das 2er Coupé G42 als einziges Kompakt-Coupé seiner Klasse die Längsmotor-CLAR-Plattform samt Powerdome und Einzellampen-Hommage an den 02.',
+      rivals: ['Audi RS 3 Limousine', 'Mercedes-AMG CLA 45 S', 'Toyota GR Supra 3.0'],
+    },
+    history:
+      'Auf dem Fahrwerk des 4er G22 aufbauend, legte der M240i xDrive 2021 deutlich bei Spurweite, Steifigkeit und Traktion zu. Mit 4,3 Sekunden von 0 auf 100 km/h sprintet er auf Augenhöhe zum vorherigen M2 F87.',
+  },
+  {
+    id: 'bmw-225xe-f45',
+    brand: 'BMW',
+    model: '225xe Active Tourer',
+    generation: 'F45',
+    fullName: 'BMW 225xe Active Tourer (F45)',
+    subtitle: 'BMWs erster Front-/Allrad-Van mit i8-verwandtem Plug-in-Hybrid',
+    years: '2014–2021',
+    startYear: 2014,
+    epoch: '2010er',
+    drivetrain: 'Front-Verbrenner + Heck-E-Motor (e-AWD)',
+    drivetrainShort: 'Allrad (Hybrid)',
+    family: 'BMW 2er Active Tourer',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-230e-u06',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_2_Series_Active_Tourer',
+    wikiFile: 'File:BMW F45 Active Tourer.jpg',
+    wikiFallbackFile: 'File:BMW 225xe Active Tourer.jpg',
+    specs: {
+      hp: 224,
+      kw: 165,
+      torqueNm: 385,
+      zeroToHundred: 6.7,
+      topSpeedKmh: 202,
+      weightKg: 1735,
+      engine: '1,5 l Dreizylinder-Turbo (136 PS) + Heck-E-Motor (88 PS, PHEV)',
+      engineCode: 'B38A15M0 + eDrive',
+      aspiration: 'Single-Turbo + Plug-in-Hybrid',
+      redlineRpm: 6500,
+      displacement: '1.499 cm³',
+      transmission: '6-Gang Steptronic Automatik (Aisin)',
+      weightDistribution: '55:45',
+      dragCoefficient: '0,28',
+      fuelConsumption: '2,0 L/100 km (NEFZ gewichtet)',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: 'Großserie (Teil von >430.000 F45)',
+      originalPrice: 'ab 37.800 €',
+      collectorValue: '13.000 – 22.000 €',
+      designer: 'Michael de Bono',
+      funFact:
+        'Der F45 war 2014 der allererste BMW der Firmengeschichte mit Frontantriebs-Plattform – als 225xe drehte er das Antriebslayout des BMW i8 exakt um: Verbrenner vorn, Elektromotor hinten.',
+      rivals: ['Mercedes-Benz B 250 e (W246)', 'VW Golf Sportsvan', 'Audi A3 Sportback e-tron'],
+    },
+    history:
+      'Obwohl Puristen den ersten Kompaktvan mit Quermotor kritisch beäugten, eroberte der 2er Active Tourer über 70 Prozent Neukunden für BMW. Der ab 2016 erhältliche Plug-in-Hybrid 225xe bot dank elektrischem Allradantrieb überraschend flotte Fahrleistungen.',
+  },
+  {
+    id: 'bmw-230e-u06',
+    brand: 'BMW',
+    model: '230e xDrive Active Tourer',
+    generation: 'U06',
+    fullName: 'BMW 230e xDrive Active Tourer (U06)',
+    subtitle: '326 PS Systemleistung und bis zu 93 km E-Reichweite im Kompaktvan',
+    years: '2022–heute',
+    startYear: 2022,
+    epoch: '2020er',
+    drivetrain: 'Front-Verbrenner + Heck-E-Motor (e-AWD)',
+    drivetrainShort: 'Allrad (Hybrid)',
+    family: 'BMW 2er Active Tourer',
+    familyOrder: 2,
+    predecessorId: 'bmw-225xe-f45',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_2_Series_Active_Tourer',
+    wikiFile: 'File:BMW U06 Active Tourer.jpg',
+    wikiFallbackFile: 'File:BMW 2 Series Active Tourer U06.jpg',
+    specs: {
+      hp: 326,
+      kw: 240,
+      torqueNm: 477,
+      zeroToHundred: 5.5,
+      topSpeedKmh: 205,
+      weightKg: 1995,
+      engine: '1,5 l Dreizylinder-Turbo (150 PS) + Heck-E-Motor (177 PS, PHEV)',
+      engineCode: 'B38A15P + eDrive Gen5',
+      aspiration: 'Single-Turbo + Plug-in-Hybrid (16,3 kWh Akku)',
+      redlineRpm: 6500,
+      displacement: '1.499 cm³',
+      transmission: '7-Gang Steptronic Doppelkupplungsgetriebe',
+      weightDistribution: '54:46',
+      dragCoefficient: '0,26',
+      fuelConsumption: '0,8 L/100 km (WLTP gewichtet)',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 49.000 €',
+      collectorValue: '34.000 – 48.000 €',
+      designer: 'BMW Group Design',
+      funFact:
+        'Mit 326 PS Systemleistung und 5,5 Sekunden von 0 auf 100 km/h übertrifft der unscheinbare Familien-Van 230e xDrive sogar die Beschleunigung eines BMW M3 E36.',
+      rivals: ['Mercedes-Benz B 250 e (W247)', 'VW Golf GTE', 'Volvo XC40 Recharge PHEV'],
+    },
+    history:
+      'Die zweite Generation U06 brachte BMW Curved Display, iDrive 8/9 und die fünfte eDrive-Generation in den Kompaktvan. Als Topmodell kombiniert der 230e xDrive souveräne Allrad-Traktion mit alltagstauglicher Elektro-Reichweite von rund 90 Kilometern.',
+  },
+  {
+    id: 'bmw-435i-f32',
+    brand: 'BMW',
+    model: '435i Coupé',
+    generation: 'F32',
+    fullName: 'BMW 435i Coupé (F32)',
+    subtitle: 'Die Geburt der eigenständigen 4er-Reihe mit tiefem Schwerpunkt',
+    years: '2013–2016',
+    startYear: 2013,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 4er Coupé',
+    familyOrder: 1,
+    predecessorId: 'bmw-335i-e90',
+    successorId: 'bmw-m440i-g22',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_4_Series_(F32)',
+    wikiFile: 'File:BMW F32 435i.jpg',
+    wikiFallbackFile: 'File:BMW 4 Series F32.jpg',
+    specs: {
+      hp: 306,
+      kw: 225,
+      torqueNm: 400,
+      zeroToHundred: 5.1,
+      topSpeedKmh: 250,
+      weightKg: 1600,
+      engine: '3,0 l Reihensechszylinder-Turbo (N55B30M0), TwinScroll',
+      engineCode: 'N55B30M0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '8-Gang ZF Steptronic (optional 6-Gang Schaltgetriebe)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,28',
+      fuelConsumption: '7,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'München, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 47.800 €',
+      collectorValue: '23.000 – 35.000 €',
+      designer: 'Nicolas Huet',
+      funFact:
+        'Bei seinem Debüt 2013 besaß der F32 den tiefsten Schwerpunkt aller aktuellen BMW-Serienmodelle unter 500 mm – sogar noch tiefer als die 3er-Limousine F30.',
+      rivals: ['Audi S5 Coupé (8T)', 'Mercedes-Benz E 350 Coupé (C207)', 'Lexus RC 350'],
+    },
+    history:
+      'Mit der Ausgliederung von Coupé, Cabrio und Gran Coupé aus der 3er-Reihe schuf BMW 2013 die sportlich-elegante 4er-Baureihe. Der 435i verband fließende Proportionen mit dem klangstarken N55-Sechszylinder und wurde 2016 vom 440i abgelöst.',
+  },
+  {
+    id: 'bmw-m440i-g22',
+    brand: 'BMW',
+    model: 'M440i xDrive Coupé',
+    generation: 'G22',
+    fullName: 'BMW M440i xDrive Coupé (G22)',
+    subtitle: 'Polarisierende Vertikal-Niere und souveräne 374-PS-GT-Performance',
+    years: '2020–heute',
+    startYear: 2020,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 4er Coupé',
+    familyOrder: 2,
+    predecessorId: 'bmw-435i-f32',
+    successorId: 'bmw-m4-csl-g82',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_4_Series_(G22)',
+    wikiFile: 'File:BMW G22 M440i.jpg',
+    wikiFallbackFile: 'File:BMW 4 Series G22.jpg',
+    specs: {
+      hp: 374,
+      kw: 275,
+      torqueNm: 500,
+      zeroToHundred: 4.5,
+      topSpeedKmh: 250,
+      weightKg: 1815,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30O1) + 48V-Mildhybrid',
+      engineCode: 'B58B30O1',
+      aspiration: 'Single-Turbo (Twin-Scroll + 48V-Mildhybrid)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,26',
+      fuelConsumption: '7,7 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 66.000 €',
+      collectorValue: '46.000 – 68.000 €',
+      designer: 'Lim Seung-mo',
+      funFact:
+        'Trotz der heftig diskutierten großen Vertikal-Niere als Hommage an BMW 328 und 3.0 CSi erreichte der G22 dank präziser Luftführung einen bemerkenswert niedrigen cW-Wert von 0,25–0,26.',
+      rivals: ['Audi S5 Coupé (F5)', 'Mercedes-AMG CLE 53', 'Ford Mustang GT'],
+    },
+    history:
+      'In der zweiten Generation differenzierte sich das 4er Coupé optisch und fahrwerksseitig noch deutlicher vom 3er G20. Mit 23 mm breiterer Hinterachsspur, 50:50-Balance und M-Sportdifferenzial liefert der M440i xDrive beeindruckende Kurvendynamik.',
+  },
+  {
+    id: 'bmw-335i-gt-f34',
+    brand: 'BMW',
+    model: '335i Gran Turismo',
+    generation: 'F34',
+    fullName: 'BMW 335i Gran Turismo (F34)',
+    subtitle: 'Langradstand-Fließheck mit ausfahrbarem Spoiler und 5er-Beinfreiheit',
+    years: '2013–2020',
+    startYear: 2013,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW Gran Turismo',
+    familyOrder: 1,
+    predecessorId: 'bmw-340i-f30',
+    successorId: 'bmw-550i-gt-f07',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_3_Series_(F30)',
+    wikiFile: 'File:BMW F34 335i GT.jpg',
+    wikiFallbackFile: 'File:BMW 3 Series GT F34.jpg',
+    specs: {
+      hp: 306,
+      kw: 225,
+      torqueNm: 400,
+      zeroToHundred: 5.4,
+      topSpeedKmh: 250,
+      weightKg: 1715,
+      engine: '3,0 l Reihensechszylinder-Turbo (N55B30M0), TwinScroll',
+      engineCode: 'N55B30M0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '8-Gang ZF Steptronic (optional 6-Gang Schaltgetriebe)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,29',
+      fuelConsumption: '8,1 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Großserie (einzige 3er-GT-Generation)',
+      originalPrice: 'ab 47.400 €',
+      collectorValue: '19.000 – 30.000 €',
+      designer: 'Page Beermann',
+      funFact:
+        'Der F34 war der allererste BMW mit aktivem, ab 110 km/h elektrisch ausfahrendem Heckspoiler – und nutzte den um 110 mm verlängerten Radstand der chinesischen 3er-Langversion F35.',
+      rivals: ['Audi A5 Sportback 3.0 TFSI', 'Skoda Superb 2.0 TSI', 'VW Arteon'],
+    },
+    history:
+      'Als eigenständiges Raumkonzept zwischen 3er Touring und 5er Limousine bot der 3er Gran Turismo riesige Kniefreiheit im Fond, rahmenlose Türen und eine große Heckklappe. Als 335i (später 340i) kombinierte er diesen Reisekomfort mit 306 PS.',
+  },
+  {
+    id: 'bmw-535i-e34',
+    brand: 'BMW',
+    model: '535i',
+    generation: 'E34',
+    fullName: 'BMW 535i (E34)',
+    subtitle: 'Unverwüstlicher Big-Six-Reiseklassiker mit 3,4-Liter-M30-Sechszylinder',
+    years: '1988–1993',
+    startYear: 1988,
+    epoch: '1980er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 5er-Reihe',
+    familyOrder: 1,
+    predecessorId: 'bmw-m535i-e12',
+    successorId: 'bmw-540i-e39',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E34)',
+    wikiFile: 'File:BMW E34 535i.jpg',
+    wikiFallbackFile: 'File:BMW 5 Series E34.jpg',
+    specs: {
+      hp: 211,
+      kw: 155,
+      torqueNm: 305,
+      zeroToHundred: 7.7,
+      topSpeedKmh: 235,
+      weightKg: 1525,
+      engine: '3,4 l Reihensechszylinder-Saugmotor (M30B35), 12V',
+      engineCode: 'M30B35',
+      aspiration: 'Saugmotor (Bosch Motronic 1.3)',
+      redlineRpm: 6200,
+      displacement: '3.430 cm³',
+      transmission: '5-Gang Schaltgetriebe (Getrag 260/6)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '11,5 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '97.679 Exemplare (535i)',
+      originalPrice: 'ca. 63.000 DM (~32.210 €)',
+      collectorValue: '16.000 – 32.000 €',
+      designer: 'Ercole Spada (unter Claus Luthe)',
+      funFact:
+        'Der E34 535i markierte den letzten Einsatz des legendären, seit 1968 gebauten „Big Six“ M30-Triebwerks im 5er, bevor 1992 die neuen V8-Modelle 530i und 540i übernahmen.',
+      rivals: ['Mercedes-Benz 300 E-24 (W124)', 'Opel Omega 3000 24V', 'Audi 100 S4'],
+    },
+    history:
+      'Bis zur Einführung der V8-Motoren war der 535i die komfortable, bärenstarke Speerspitze unterhalb des M5 E34. Seine extrem verwindungssteife Karosserie und der nahezu unzerstörbare M30-Sechszylinder machen ihn zu einem der beliebtesten Youngtimer.',
+  },
+  {
+    id: 'bmw-540i-e39',
+    brand: 'BMW',
+    model: '540i',
+    generation: 'E39',
+    fullName: 'BMW 540i (E39)',
+    subtitle: '286-PS-V8-Understatement mit optionaler 6-Gang-Handschaltung',
+    years: '1996–2003',
+    startYear: 1996,
+    epoch: '1990er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 5er-Reihe',
+    familyOrder: 2,
+    predecessorId: 'bmw-535i-e34',
+    successorId: 'bmw-550i-f10',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E39)',
+    wikiFile: 'File:BMW E39 540i.jpg',
+    wikiFallbackFile: 'File:BMW 5 Series E39.jpg',
+    specs: {
+      hp: 286,
+      kw: 210,
+      torqueNm: 440,
+      zeroToHundred: 6.2,
+      topSpeedKmh: 250,
+      weightKg: 1660,
+      engine: '4,4 l V8-Saugmotor (M62B44 / ab 1998 TU mit VANOS), 32V',
+      engineCode: 'M62TUB44',
+      aspiration: 'Saugmotor (Vollaluminium-V8, Single-VANOS)',
+      redlineRpm: 6200,
+      displacement: '4.398 cm³',
+      transmission: '6-Gang Schaltgetriebe (Getrag 420G) / 5-Gang Automatik',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,28',
+      fuelConsumption: '12,3 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 88.000 Exemplare (540i Limousine & Touring)',
+      originalPrice: 'ca. 98.000 DM (~50.110 €)',
+      collectorValue: '16.000 – 34.000 €',
+      designer: 'Joji Nagashima',
+      funFact:
+        'Da der E39 M5 nie als Kombi gebaut wurde, war der 540i Touring mit Sechsgang-Schaltgetriebe und 440 Nm Drehmoment der inoffizielle M5-Touring-Ersatz seiner Ära.',
+      rivals: ['Mercedes-Benz E 430 (W210)', 'Audi A6 4.2 quattro (C5)', 'Lexus GS 430'],
+    },
+    history:
+      'Als perfekter Kompromiss aus gediegener Langstrecken-Ruhe und sattem Achtzylinder-Druck gilt der E39 540i bis heute als Maßstab seiner Klasse. Sein Aluminium-Fahrwerk und die zeitlose Linienführung lassen ihn auch Jahrzehnte später modern wirken.',
+  },
+  {
+    id: 'bmw-m5-touring-e61',
+    brand: 'BMW',
+    model: 'M5 Touring',
+    generation: 'E61',
+    fullName: 'BMW M5 Touring (E61)',
+    subtitle: 'Der einzige Serien-Kombi der Geschichte mit 507-PS-V10-Saugmotor',
+    years: '2007–2010',
+    startYear: 2007,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW M5',
+    familyOrder: 5.5,
+    predecessorId: 'bmw-m5-e60',
+    successorId: 'bmw-m5-f10',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(E60)',
+    wikiFile: 'File:BMW E61 M5 Touring.jpg',
+    wikiFallbackFile: 'File:BMW M5 Touring E61.jpg',
+    specs: {
+      hp: 507,
+      kw: 373,
+      torqueNm: 520,
+      zeroToHundred: 4.8,
+      topSpeedKmh: 250,
+      weightKg: 1955,
+      engine: '5,0 l Hochdrehzahl-V10-Saugmotor (S85B50), 40V',
+      engineCode: 'S85B50',
+      aspiration: 'Saugmotor (10 Einzeldrosseln, 8.250/min)',
+      redlineRpm: 8250,
+      displacement: '4.999 cm³',
+      transmission: '7-Gang SMG III',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,32',
+      fuelConsumption: '15,0 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: '1.025 Exemplare',
+      originalPrice: 'ab 94.300 €',
+      collectorValue: '62.000 – 110.000 €',
+      designer: 'Davide Arcangeli / BMW M GmbH',
+      funFact:
+        'Mit nur 1.025 gebauten Exemplaren und exklusivem Vertrieb außerhalb Nordamerikas ist der E61 M5 Touring der wohl spektakulärste und seltenste Saugmotor-Familienkombi aller Zeiten.',
+      rivals: ['Audi RS 6 Avant (C6)', 'Mercedes-Benz E 63 AMG T-Modell (S211)', 'Dodge Magnum SRT-8'],
+    },
+    history:
+      'Zwölf Jahre nach dem E34 legte die M GmbH 2007 wieder einen M5 Touring auf – und pflanzte den hochdrehenden Formel-1-inspirierten S85-V10 in den geräumigen E61-Kombi. Mit Luftfederung hinten und 1.650 Litern Stauraum entstand eine wahre Sammler-Legende.',
+  },
+  {
+    id: 'bmw-550i-f10',
+    brand: 'BMW',
+    model: '550i',
+    generation: 'F10',
+    fullName: 'BMW 550i (F10)',
+    subtitle: 'Souveräner Hot-V-Biturbo-V8-Cruiser mit bis zu 450 PS',
+    years: '2010–2016',
+    startYear: 2010,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (optional xDrive)',
+    drivetrainShort: 'Heck / Allrad (FR)',
+    family: 'BMW 5er-Reihe',
+    familyOrder: 3,
+    predecessorId: 'bmw-540i-e39',
+    successorId: 'bmw-m550i-g30',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(F10)',
+    wikiFile: 'File:BMW F10 550i.jpg',
+    wikiFallbackFile: 'File:BMW 5 Series F10.jpg',
+    specs: {
+      hp: 450,
+      kw: 330,
+      torqueNm: 650,
+      zeroToHundred: 4.6,
+      topSpeedKmh: 250,
+      weightKg: 1905,
+      engine: '4,4 l V8-Biturbo (N63B44TU ab 2013), 32V',
+      engineCode: 'N63B44TU',
+      aspiration: 'Biturbo (2x Lader im Zylinder-V, Valvetronic)',
+      redlineRpm: 6500,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang ZF Steptronic (ZF 8HP70)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,29',
+      fuelConsumption: '8,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 72.100 €',
+      collectorValue: '20.000 – 34.000 €',
+      designer: 'Jacek Fröhlich',
+      funFact:
+        'Der F10 550i brachte erstmals die „Hot-V“-Biturbo-Architektur in die 5er-Reihe und startete 2010 mit 407 PS, bevor das Facelift 2013 die Leistung per Valvetronic auf mächtige 450 PS anhob.',
+      rivals: ['Mercedes-Benz E 500 (W212)', 'Audi S6 (C7)', 'Jaguar XF Supercharged'],
+    },
+    history:
+      'Auf der Plattform des 7er F01 gebaut, setzte der F10 auf souveräne Langstrecken-Eleganz und Doppelquerlenker-Vorderachse. Als 550i bot er mühelosen Achtzylinder-Druck und diente als diskrete Alternative zum radikaleren M5.',
+  },
+  {
+    id: 'bmw-m550i-g30',
+    brand: 'BMW',
+    model: 'M550i xDrive',
+    generation: 'G30',
+    fullName: 'BMW M550i xDrive (G30)',
+    subtitle: '530 PS V8-Biturbo – schneller im Sprint als ein M5 F10',
+    years: '2017–2023',
+    startYear: 2017,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 5er-Reihe',
+    familyOrder: 4,
+    predecessorId: 'bmw-550i-f10',
+    successorId: 'bmw-i5-m60-g60',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(G30)',
+    wikiFile: 'File:BMW G30 M550i.jpg',
+    wikiFallbackFile: 'File:BMW 5 Series G30.jpg',
+    specs: {
+      hp: 530,
+      kw: 390,
+      torqueNm: 750,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 250,
+      weightKg: 1990,
+      engine: '4,4 l V8-Biturbo (N63B44T3 ab 2019), 32V',
+      engineCode: 'N63B44T3',
+      aspiration: 'Biturbo (2x Twin-Scroll im Zylinder-V)',
+      redlineRpm: 6500,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,25',
+      fuelConsumption: '10,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Großserie (M Performance)',
+      originalPrice: 'ab 91.200 €',
+      collectorValue: '42.000 – 66.000 €',
+      designer: 'John Buckingham',
+      funFact:
+        'Mit dem 530-PS-Update aus dem M850i knackte der M550i xDrive 2019 die 3,8-Sekunden-Marke auf Tempo 100 – und war damit fast eine halbe Sekunde schneller als der M5 der Vorgängergeneration F10.',
+      rivals: ['Mercedes-AMG E 53 (W213)', 'Audi S6 (C8)', 'Porsche Panamera 4S'],
+    },
+    history:
+      'Leichter und aerodynamischer als sein Vorgänger, wurde der G30 M550i xDrive zum Inbegriff des schnellen Autobahn-Understatements. Nach 462 PS zum Start erhob die 530-PS-Ausbaustufe ihn zum letzten rein verbrennergetriebenen V8-5er unterhalb des M5.',
+  },
+  {
+    id: 'bmw-i5-m60-g60',
+    brand: 'BMW',
+    model: 'i5 M60 xDrive',
+    generation: 'G60',
+    fullName: 'BMW i5 M60 xDrive (G60)',
+    subtitle: '601 PS vollelektrische Business-Power mit 820 Nm Sport-Boost',
+    years: '2023–heute',
+    startYear: 2023,
+    epoch: '2020er',
+    drivetrain: 'Dual-Elektromotor / Allradantrieb (e-AWD)',
+    drivetrainShort: 'Allradantrieb (EV)',
+    family: 'BMW 5er-Reihe',
+    familyOrder: 5,
+    predecessorId: 'bmw-m550i-g30',
+    successorId: 'bmw-m5-g90',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(G60)',
+    wikiFile: 'File:BMW G60 i5 M60.jpg',
+    wikiFallbackFile: 'File:BMW 5 Series G60.jpg',
+    specs: {
+      hp: 601,
+      kw: 442,
+      torqueNm: 820,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 230,
+      weightKg: 2380,
+      engine: '2 fremderregte Synchron-Elektromotoren (81,2 kWh netto)',
+      engineCode: 'eDrive60 (Gen5)',
+      aspiration: 'Elektroantrieb (Dual-Motor, M Sport Boost)',
+      redlineRpm: 17000,
+      displacement: '0 cm³ (Elektro)',
+      transmission: '1-Gang Eingang-Untersetzungsgetriebe',
+      weightDistribution: '49:51',
+      dragCoefficient: '0,25',
+      fuelConsumption: '18,2 kWh/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 99.500 €',
+      collectorValue: '68.000 – 98.000 €',
+      designer: 'Nicolas Huet (unter Domagoj Dukec)',
+      funFact:
+        'Über das „Boost“-Schaltpaddel links am Lenkrad ruft der Fahrer für zehn Sekunden die vollen 820 Nm ab – begleitet von einem eigens von Filmkomponist Hans Zimmer entwickelten M-Soundscape.',
+      rivals: ['Mercedes-AMG EQE 53 4MATIC+', 'Audi S6 e-tron', 'Porsche Taycan 4S'],
+    },
+    history:
+      'Mit der achten 5er-Generation G60 startete 2023 erstmals ein vollelektrischer i5 – direkt auch als M Performance Topmodell M60 xDrive sowie als Touring (G61). Mit Hinterachslenkung und aktiver Wankstabilisierung überträgt er das 5er-Konzept ins Elektrozeitalter.',
+  },
+  {
+    id: 'bmw-550i-gt-f07',
+    brand: 'BMW',
+    model: '550i Gran Turismo',
+    generation: 'F07',
+    fullName: 'BMW 550i Gran Turismo (F07)',
+    subtitle: 'Luxuriöser Oberklasse-Reisekreuzer auf 7er-Radstand mit V8-Biturbo',
+    years: '2009–2017',
+    startYear: 2009,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (optional xDrive)',
+    drivetrainShort: 'Heck / Allrad (FR)',
+    family: 'BMW Gran Turismo',
+    familyOrder: 2,
+    predecessorId: 'bmw-335i-gt-f34',
+    successorId: 'bmw-640i-gt-g32',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_5_Series_(F10)',
+    wikiFile: 'File:BMW F07 550i GT.jpg',
+    wikiFallbackFile: 'File:BMW 5 Series GT F07.jpg',
+    specs: {
+      hp: 407,
+      kw: 300,
+      torqueNm: 600,
+      zeroToHundred: 5.5,
+      topSpeedKmh: 250,
+      weightKg: 2135,
+      engine: '4,4 l V8-Biturbo (N63B44O0 / ab 2012 TU 450 PS), 32V',
+      engineCode: 'N63B44O0',
+      aspiration: 'Biturbo (2x Lader im Zylinder-V)',
+      redlineRpm: 6500,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang ZF Steptronic (ZF 8HP)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '11,2 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 75.300 €',
+      collectorValue: '15.000 – 26.000 €',
+      designer: 'Christopher Weil',
+      funFact:
+        'Der F07 besaß eine raffinierte zweiteilige Heckklappe, die sich wahlweise klein wie bei einer Limousine oder komplett samt Heckscheibe wie bei einem Kombi öffnen ließ.',
+      rivals: ['Audi A7 Sportback 3.0 TFSI', 'Mercedes-Benz CLS Shooting Brake', 'Porsche Panamera S'],
+    },
+    history:
+      'Auf dem 3,07 Meter langen Radstand des 7er F01 konstruiert, verband der 5er Gran Turismo das Raumgefühl einer Luxuslimousine mit erhöhter Sitzposition und variablem Gepäckraum. Der 550i sorgte mit seinem V8-Biturbo für mühelose Langstrecken-Souveränität.',
+  },
+  {
+    id: 'bmw-640i-gt-g32',
+    brand: 'BMW',
+    model: '640i Gran Turismo',
+    generation: 'G32',
+    fullName: 'BMW 640i Gran Turismo (G32)',
+    subtitle: 'Eleganter Langstrecken-GT mit Luftfederung und 150 kg Diät',
+    years: '2017–2023',
+    startYear: 2017,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (optional xDrive)',
+    drivetrainShort: 'Heck / Allrad (FR)',
+    family: 'BMW Gran Turismo',
+    familyOrder: 3,
+    predecessorId: 'bmw-550i-gt-f07',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_6_Series_(G32)',
+    wikiFile: 'File:BMW G32 640i GT.jpg',
+    wikiFallbackFile: 'File:BMW 6 Series GT G32.jpg',
+    specs: {
+      hp: 340,
+      kw: 250,
+      torqueNm: 450,
+      zeroToHundred: 5.4,
+      topSpeedKmh: 250,
+      weightKg: 1845,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30M0), TwinScroll',
+      engineCode: 'B58B30M0',
+      aspiration: 'Single-Turbo (Twin-Scroll, ab 2020 48V-Mildhybrid)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang Steptronic Automatik (ZF 8HP)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,25',
+      fuelConsumption: '7,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Großserie (letzter 6er)',
+      originalPrice: 'ab 68.100 €',
+      collectorValue: '30.000 – 48.000 €',
+      designer: 'Hussein Al-Attar',
+      funFact:
+        'Durch die CLAR-Mischbauweise speckte der G32 rund 150 kg gegenüber dem F07 ab, wuchs auf 610 Liter Kofferraumvolumen und senkt sich dank serienmäßiger Luftfederung ab 120 km/h automatisch um 10 mm ab.',
+      rivals: ['Audi A7 Sportback 55 TFSI', 'Mercedes-Benz CLS 450', 'Porsche Panamera'],
+    },
+    history:
+      'Zur Neuordnung der Modellpalette beerbte der G32 als 6er Gran Turismo 2017 den bisherigen 5er GT mit deutlich flacherer, harmonischerer Dachlinie. Als Top-Benziner überzeugte der 640i mit seidenweichem B58-Sechszylinder und herausragendem Reisekomfort.',
+  },
+  {
+    id: 'bmw-650i-e64',
+    brand: 'BMW',
+    model: '650i Cabrio',
+    generation: 'E64',
+    fullName: 'BMW 650i Cabrio (E64)',
+    subtitle: 'Offener V8-Saugmotor-Cruiser mit charakteristischem Finnen-Verdeck',
+    years: '2004–2010',
+    startYear: 2004,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Heckantrieb (FR)',
+    drivetrainShort: 'Heckantrieb (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 2.5,
+    predecessorId: 'bmw-m635csi-e24',
+    successorId: 'bmw-650i-f13',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_6_Series_(E63)',
+    wikiFile: 'File:BMW E64 650i.jpg',
+    wikiFallbackFile: 'File:BMW 6 Series E64.jpg',
+    specs: {
+      hp: 367,
+      kw: 270,
+      torqueNm: 490,
+      zeroToHundred: 5.7,
+      topSpeedKmh: 250,
+      weightKg: 1910,
+      engine: '4,8 l V8-Saugmotor (N62B48TU), 32V, Valvetronic',
+      engineCode: 'N62B48TU',
+      aspiration: 'Saugmotor (Valvetronic, Doppel-VANOS)',
+      redlineRpm: 6500,
+      displacement: '4.799 cm³',
+      transmission: '6-Gang Automatik (optional 6-Gang Schaltgetriebe / SMG)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,31',
+      fuelConsumption: '12,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'ca. 54.000 Exemplare (E64 gesamt)',
+      originalPrice: 'ab 85.400 €',
+      collectorValue: '19.000 – 34.000 €',
+      designer: 'Adrian van Hooydonk (unter Chris Bangle)',
+      funFact:
+        'Die vertikale Glas-Heckscheibe des Finnen-Stoffverdecks lässt sich unabhängig vom Dach elektrisch versenken und dient im offenen Betrieb gleichzeitig als integriertes Windschott.',
+      rivals: ['Mercedes-Benz SL 500 (R230)', 'Jaguar XK8 / XK Convertible', 'Maserati Spyder'],
+    },
+    history:
+      'Nach 14 Jahren Pause feierte die 6er-Reihe 2003/2004 mit E63 Coupé und E64 Cabrio ihr Comeback. Der ab 2005 angebotene 650i ersetzte den 645Ci und verwöhnte offene Langstreckenfahrer mit sonorem 4,8-Liter-V8-Saugmotor.',
+  },
+  {
+    id: 'bmw-650i-f13',
+    brand: 'BMW',
+    model: '650i Coupé',
+    generation: 'F13',
+    fullName: 'BMW 650i Coupé (F13)',
+    subtitle: 'Zeitloser Luxus-Grand-Tourer mit 450 PS V8-Biturbo',
+    years: '2011–2018',
+    startYear: 2011,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Heckantrieb (optional xDrive)',
+    drivetrainShort: 'Heck / Allrad (FR)',
+    family: 'BMW 6er & Große Coupés',
+    familyOrder: 3.5,
+    predecessorId: 'bmw-650i-e64',
+    successorId: 'bmw-m850i-g16',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_6_Series_(F12)',
+    wikiFile: 'File:BMW F13 650i.jpg',
+    wikiFallbackFile: 'File:BMW 6 Series F13.jpg',
+    specs: {
+      hp: 450,
+      kw: 330,
+      torqueNm: 650,
+      zeroToHundred: 4.6,
+      topSpeedKmh: 250,
+      weightKg: 1845,
+      engine: '4,4 l V8-Biturbo (N63B44TU ab 2012), 32V',
+      engineCode: 'N63B44TU',
+      aspiration: 'Biturbo (2x Lader im Zylinder-V, Valvetronic)',
+      redlineRpm: 6500,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang ZF Steptronic Automatik',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,29',
+      fuelConsumption: '8,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 85.700 €',
+      collectorValue: '28.000 – 46.000 €',
+      designer: 'Nader Faghihzadeh',
+      funFact:
+        'Das F13 Coupé war das erste BMW-Modell mit optionalen Voll-LED-Scheinwerfern und führte das Bang-&-Olufsen-High-End-Soundsystem mit ausfahrbarem Center-Speaker im Armaturenbrett ein.',
+      rivals: ['Mercedes-Benz S 500 Coupé (C217)', 'Porsche 911 Carrera S (991)', 'Aston Martin DB9'],
+    },
+    history:
+      'Mit gestreckter Haifisch-Front und deutlich eleganteren Linien als beim E63 avancierte die F12/F13-Generation zu einem der schönsten modernen BMW-Coupés. Der 650i bot mit 450 PS und optionalem xDrive souveräne Reiseleistung knapp unterhalb des M6.',
+  },
+  {
+    id: 'bmw-m850i-g16',
+    brand: 'BMW',
+    model: 'M850i xDrive Gran Coupé',
+    generation: 'G16',
+    fullName: 'BMW M850i xDrive Gran Coupé (G16)',
+    subtitle: 'Viertüriger 530-PS-Luxus-GT mit breiten Schultern und Hinterachslenkung',
+    years: '2019–heute',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW 8er',
+    familyOrder: 1.5,
+    predecessorId: 'bmw-m6-gran-coupe-f06',
+    successorId: 'bmw-m8-competition-f92',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_8_Series_(G15)',
+    wikiFile: 'File:BMW G16 M850i Gran Coupe.jpg',
+    wikiFallbackFile: 'File:BMW 8 Series G16.jpg',
+    specs: {
+      hp: 530,
+      kw: 390,
+      torqueNm: 750,
+      zeroToHundred: 3.9,
+      topSpeedKmh: 250,
+      weightKg: 2070,
+      engine: '4,4 l V8-Biturbo (N63B44T3), 32V',
+      engineCode: 'N63B44T3',
+      aspiration: 'Biturbo (2x Twin-Scroll im Zylinder-V)',
+      redlineRpm: 6500,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '53:47',
+      dragCoefficient: '0,29',
+      fuelConsumption: '10,7 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Dingolfing, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 122.700 €',
+      collectorValue: '62.000 – 98.000 €',
+      designer: 'John Buckingham',
+      funFact:
+        'Für das Gran Coupé G16 verlängerte BMW den Radstand gegenüber dem zweitürigen 8er Coupé um stolze 201 Millimeter und gestaltete ab der A-Säule fast jedes Karosserieteil neu.',
+      rivals: ['Mercedes-AMG GT 53 4-Türer', 'Porsche Panamera GTS', 'Audi S7 / RS 7'],
+    },
+    history:
+      'Als eleganter Nachfolger des 6er Gran Coupé verbindet das 8er Gran Coupé vier rahmenlose Türen mit der dramatischen Silhouette eines Luxussportwagens. Der M850i xDrive katapultiert vier Insassen in unter vier Sekunden auf Landstraßentempo.',
+  },
+  {
+    id: 'bmw-x1-e84',
+    brand: 'BMW',
+    model: 'X1 xDrive28i',
+    generation: 'E84',
+    fullName: 'BMW X1 xDrive28i (E84)',
+    subtitle: 'Der erste kompakte BMW-SUV – noch auf echter 3er-Heckantriebs-Basis',
+    years: '2009–2015',
+    startYear: 2009,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive, 40:60 heckbetont)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X1 & X2',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-x1-f48',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X1_(E84)',
+    wikiFile: 'File:BMW E84 X1.jpg',
+    wikiFallbackFile: 'File:BMW X1 E84 front.jpg',
+    specs: {
+      hp: 258,
+      kw: 190,
+      torqueNm: 310,
+      zeroToHundred: 6.8,
+      topSpeedKmh: 230,
+      weightKg: 1685,
+      engine: '3,0 l Reihensechszylinder-Saugmotor (N52B30, bis 2011)',
+      engineCode: 'N52B30',
+      aspiration: 'Saugmotor (Valvetronic, Doppel-VANOS)',
+      redlineRpm: 7000,
+      displacement: '2.996 cm³',
+      transmission: '6-Gang Steptronic Automatik',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,34',
+      fuelConsumption: '9,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Leipzig, Deutschland',
+      productionCount: '820.529 Exemplare (E84 gesamt)',
+      originalPrice: 'ab 41.500 €',
+      collectorValue: '11.000 – 19.000 €',
+      designer: 'Richard Kim',
+      funFact:
+        'Der E84 war der einzige X1 auf Basis der längsmotorisierten 3er-Plattform (E91 Touring) – und damit der einzige X1, der ab Werk mit frei saugendem Reihensechszylinder erhältlich war.',
+      rivals: ['Audi Q3 (8U)', 'Mercedes-Benz GLA (X156)', 'VW Tiguan 2.0 TSI'],
+    },
+    history:
+      'Mit dem E84 erfand BMW 2009 das Segment der kompakten Premium-SUVs und verkaufte über 820.000 Stück. Als frühes Topmodell bot der xDrive28i den hochgelobten 3,0-Liter-Saug-Sechszylinder, bevor 2011 ein 245-PS-Vierzylinder-Turbo übernahm.',
+  },
+  {
+    id: 'bmw-x1-f48',
+    brand: 'BMW',
+    model: 'X1 xDrive25i',
+    generation: 'F48',
+    fullName: 'BMW X1 xDrive25i (F48)',
+    subtitle: 'Wechsel auf die geräumige UKL2-Plattform mit 231 PS Turbo-Vierzylinder',
+    years: '2015–2022',
+    startYear: 2015,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X1 & X2',
+    familyOrder: 2,
+    predecessorId: 'bmw-x1-e84',
+    successorId: 'bmw-x1-m35i-u11',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X1_(F48)',
+    wikiFile: 'File:BMW F48 X1.jpg',
+    wikiFallbackFile: 'File:BMW X1 F48.jpg',
+    specs: {
+      hp: 231,
+      kw: 170,
+      torqueNm: 350,
+      zeroToHundred: 6.5,
+      topSpeedKmh: 235,
+      weightKg: 1615,
+      engine: '2,0 l Reihenvierzylinder-Turbo (B48A20O0), 16V',
+      engineCode: 'B48A20O0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 6500,
+      displacement: '1.998 cm³',
+      transmission: '8-Gang Steptronic Automatik (Aisin)',
+      weightDistribution: '58:42',
+      dragCoefficient: '0,31',
+      fuelConsumption: '6,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: 'Großserie (>1,9 Mio. F48)',
+      originalPrice: 'ab 42.900 €',
+      collectorValue: '19.000 – 31.000 €',
+      designer: 'Calvin Luk',
+      funFact:
+        'Durch den Wechsel auf quer eingebaute Motoren schrumpfte die Außenlänge leicht, während der Kofferraum um stattliche 85 auf 505 Liter anwuchs und der F48 zum absoluten Bestseller wurde.',
+      rivals: ['Mercedes-Benz GLA 250', 'Audi Q3 45 TFSI', 'Volvo XC40 T5'],
+    },
+    history:
+      'Die zweite X1-Generation setzte auf die kompakte UKL2-Architektur und vereinte deutlich klassischere SUV-Proportionen mit viel Platz im Fond. Der 231 PS starke xDrive25i markierte das sportliche Benzin-Topmodell der Baureihe.',
+  },
+  {
+    id: 'bmw-x1-m35i-u11',
+    brand: 'BMW',
+    model: 'X1 M35i',
+    generation: 'U11',
+    fullName: 'BMW X1 M35i (U11)',
+    subtitle: 'Erster M-Performance-X1 mit 300 PS, Vierrohr-Auspuff und Torsen-Sperre',
+    years: '2023–heute',
+    startYear: 2023,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X1 & X2',
+    familyOrder: 3,
+    predecessorId: 'bmw-x1-f48',
+    successorId: 'bmw-ix1-u11',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X1_(U11)',
+    wikiFile: 'File:BMW U11 X1 M35i.jpg',
+    wikiFallbackFile: 'File:BMW X1 U11.jpg',
+    specs: {
+      hp: 300,
+      kw: 221,
+      torqueNm: 400,
+      zeroToHundred: 5.4,
+      topSpeedKmh: 250,
+      weightKg: 1740,
+      engine: '2,0 l Reihenvierzylinder-Turbo (B48A20T2), 16V',
+      engineCode: 'B48A20T2',
+      aspiration: 'Single-Turbo (Twin-Scroll, duale Einspritzung)',
+      redlineRpm: 6500,
+      displacement: '1.998 cm³',
+      transmission: '7-Gang Steptronic Doppelkupplungsgetriebe + Torsen-Sperre',
+      weightDistribution: '58:42',
+      dragCoefficient: '0,28',
+      fuelConsumption: '8,1 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 62.000 €',
+      collectorValue: '48.000 – 65.000 €',
+      designer: 'BMW Group Design',
+      funFact:
+        'Der U11 X1 M35i ist das erste M-Performance-Modell mit vier echten Endrohren und bietet als erster Kompakt-BMW optional eine M Compound-Bremsanlage mit 385-mm-Scheiben vorn.',
+      rivals: ['Mercedes-AMG GLA 35 4MATIC', 'VW T-Roc R', 'Cupra Formentor VZ'],
+    },
+    history:
+      'In dritter Generation wuchs der X1 auf volle 4,50 Meter und erhielt 2023 erstmals eine scharfe M35i-Spitzenversion. Mit mechanischer Vorderachssperre, adaptivem M-Fahrwerk und 300 PS (317 PS in den USA) setzt er die dynamische Spitze im Segment.',
+  },
+  {
+    id: 'bmw-ix1-u11',
+    brand: 'BMW',
+    model: 'iX1 xDrive30',
+    generation: 'U11',
+    fullName: 'BMW iX1 xDrive30 (U11)',
+    subtitle: 'Vollelektrischer 313-PS-Kompakt-SUV mit Dual-Motor-Allrad',
+    years: '2022–heute',
+    startYear: 2022,
+    epoch: '2020er',
+    drivetrain: 'Dual-Elektromotor / Allradantrieb (e-AWD)',
+    drivetrainShort: 'Allradantrieb (EV)',
+    family: 'BMW X1 & X2',
+    familyOrder: 4,
+    predecessorId: 'bmw-x1-m35i-u11',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X1_(U11)',
+    wikiFile: 'File:BMW iX1 xDrive30.jpg',
+    wikiFallbackFile: 'File:BMW X1 U11.jpg',
+    specs: {
+      hp: 313,
+      kw: 230,
+      torqueNm: 494,
+      zeroToHundred: 5.6,
+      topSpeedKmh: 180,
+      weightKg: 2085,
+      engine: '2 fremderregte Synchron-Elektromotoren (64,7 kWh netto)',
+      engineCode: 'eDrive30 (Gen5)',
+      aspiration: 'Elektroantrieb (Dual-Motor, Boost-Modus)',
+      redlineRpm: 16000,
+      displacement: '0 cm³ (Elektro)',
+      transmission: '1-Gang Eingang-Untersetzungsgetriebe',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,26',
+      fuelConsumption: '16,9 kWh/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 55.000 €',
+      collectorValue: '36.000 – 54.000 €',
+      designer: 'BMW Group Design',
+      funFact:
+        'Der iX1 läuft in Regensburg flexibel auf exakt derselben Produktionslinie wie Benziner, Diesel und Plug-in-Hybrid des X1 und erreicht bis zu 440 km WLTP-Reichweite.',
+      rivals: ['Mercedes-Benz EQA 350 4MATIC', 'Volvo EX40 Twin Motor', 'Audi Q4 e-tron 50'],
+    },
+    history:
+      'Als erster vollelektrischer Kompakt-Allrad-SUV von BMW demokratisierte der iX1 xDrive30 die fünfte eDrive-Generation. Mit 494 Nm Sofort-Drehmoment und hoher Alltagstauglichkeit wurde er rasch zu einem der meistverkauften Elektro-BMWs Europas.',
+  },
+  {
+    id: 'bmw-x2-m35i-f39',
+    brand: 'BMW',
+    model: 'X2 M35i',
+    generation: 'F39',
+    fullName: 'BMW X2 M35i (F39)',
+    subtitle: 'Flaches Crossover-Coupé mit C-Säulen-Emblem und 306-PS-Vierzylinder',
+    years: '2019–2023',
+    startYear: 2019,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X1 & X2',
+    familyOrder: 2.5,
+    predecessorId: 'bmw-x1-f48',
+    successorId: 'bmw-x1-m35i-u11',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X2',
+    wikiFile: 'File:BMW F39 X2 M35i.jpg',
+    wikiFallbackFile: 'File:BMW X2 F39.jpg',
+    specs: {
+      hp: 306,
+      kw: 225,
+      torqueNm: 450,
+      zeroToHundred: 4.9,
+      topSpeedKmh: 250,
+      weightKg: 1685,
+      engine: '2,0 l Reihenvierzylinder-Turbo (B48A20T1), 16V',
+      engineCode: 'B48A20T1',
+      aspiration: 'Single-Turbo (Twin-Scroll, 2,0 bar)',
+      redlineRpm: 6500,
+      displacement: '1.998 cm³',
+      transmission: '8-Gang Steptronic Sport + M-Torsen-Sperre',
+      weightDistribution: '58:42',
+      dragCoefficient: '0,32',
+      fuelConsumption: '7,4 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Regensburg, Deutschland',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 55.200 €',
+      collectorValue: '28.000 – 42.000 €',
+      designer: 'Thomas Sycha',
+      funFact:
+        'Als Design-Verbeugung vor den legendären 2000 CS und 3.0 CSL Coupés trägt der X2 F39 klassische BMW-Rundembleme auf beiden C-Säulen – und debütierte mit dem stärksten Serien-Vierzylinder der Marke.',
+      rivals: ['Mercedes-AMG GLA 35', 'VW T-Roc R', 'Mini Countryman JCW'],
+    },
+    history:
+      'Flacher, breiter und extrovertierter als der verwandte X1 F48, sprach der erste X2 ab 2018 eine jüngere Kundschaft an. Die 306 PS starke M35i-Version katapultierte das Crossover-Coupé mit mechanischer Sperre in unter fünf Sekunden auf Tempo 100.',
+  },
+  {
+    id: 'bmw-x3-e83',
+    brand: 'BMW',
+    model: 'X3 3.0si',
+    generation: 'E83',
+    fullName: 'BMW X3 3.0si (E83)',
+    subtitle: 'Der Begründer der Mittelklasse-SAVs und xDrive-Premierenmodell',
+    years: '2003–2010',
+    startYear: 2003,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X3 & iX3',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-x3-f25',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X3',
+    wikiFile: 'File:BMW E83 X3.jpg',
+    wikiFallbackFile: 'File:BMW X3 E83.jpg',
+    specs: {
+      hp: 272,
+      kw: 200,
+      torqueNm: 315,
+      zeroToHundred: 7.2,
+      topSpeedKmh: 210,
+      weightKg: 1815,
+      engine: '3,0 l Reihensechszylinder-Saugmotor (N52B30 ab 2006), 24V',
+      engineCode: 'N52B30',
+      aspiration: 'Saugmotor (Magnesium-Alu-Block, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.996 cm³',
+      transmission: '6-Gang Schaltgetriebe (optional 6-Gang Automatik)',
+      weightDistribution: '50:50',
+      dragCoefficient: '0,35',
+      fuelConsumption: '10,1 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Graz, Österreich (Magna Steyr)',
+      productionCount: '614.824 Exemplare (E83 gesamt)',
+      originalPrice: 'ab 47.400 €',
+      collectorValue: '9.000 – 17.000 €',
+      designer: 'Anders Warming (unter Chris Bangle)',
+      funFact:
+        'Mit dem E83 feierte 2003 das vollvariable Allradsystem „xDrive“ seine Weltpremiere – und der gesamte erste X3 wurde exklusiv bei Magna Steyr in Österreich entwickelt und gefertigt.',
+      rivals: ['Mercedes-Benz GLK 350 (X204)', 'Audi Q5 3.2 FSI (8R)', 'Land Rover Freelander 2'],
+    },
+    history:
+      'Als kleinerer, straffer abgestimmter Bruder des X5 schuf der E83 2003 das boomende Premium-Mittelklasse-SUV-Segment. Nach dem Facelift 2006 setzte der 272 PS starke 3.0si-Saugmotor die sportliche Benzin-Krone auf.',
+  },
+  {
+    id: 'bmw-x3-f25',
+    brand: 'BMW',
+    model: 'X3 xDrive35i',
+    generation: 'F25',
+    fullName: 'BMW X3 xDrive35i (F25)',
+    subtitle: '306 PS Reihensechszylinder-Turbo im erwachsenen Allround-SAV',
+    years: '2010–2017',
+    startYear: 2010,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X3 & iX3',
+    familyOrder: 2,
+    predecessorId: 'bmw-x3-e83',
+    successorId: 'bmw-x3-m-f97',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X3',
+    wikiFile: 'File:BMW F25 X3.jpg',
+    wikiFallbackFile: 'File:BMW X3 F25.jpg',
+    specs: {
+      hp: 306,
+      kw: 225,
+      torqueNm: 400,
+      zeroToHundred: 5.6,
+      topSpeedKmh: 245,
+      weightKg: 1880,
+      engine: '3,0 l Reihensechszylinder-Turbo (N55B30M0), TwinScroll',
+      engineCode: 'N55B30M0',
+      aspiration: 'Single-Turbo (Twin-Scroll, Valvetronic)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '8-Gang ZF Steptronic Automatik',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,34',
+      fuelConsumption: '8,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Großserie (>1,1 Mio. F25)',
+      originalPrice: 'ab 51.850 €',
+      collectorValue: '18.000 – 30.000 €',
+      designer: 'Erik Goplen (DesignworksUSA)',
+      funFact:
+        'Mit dem F25 verlagerte BMW die X3-Fertigung von Österreich ins amerikanische SUV-Kompetenzwerk Spartanburg – der neue X3 war fast exakt so groß wie der allererste X5 E53.',
+      rivals: ['Audi Q5 3.0 TFSI', 'Porsche Macan S', 'Mercedes-Benz GLC 43'],
+    },
+    history:
+      'Deutlich komfortabler, geräumiger und hochwertiger als sein Vorgänger, wuchs der F25 zum echten Familien-Flaggschiff heran. Der 306 PS starke xDrive35i mit Achtgang-Automatik kombinierte hohe Reisetauglichkeit mit überraschend dynamischen Sprintwerten.',
+  },
+  {
+    id: 'bmw-x3-m-f97',
+    brand: 'BMW',
+    model: 'X3 M Competition',
+    generation: 'F97',
+    fullName: 'BMW X3 M Competition (F97)',
+    subtitle: '510 PS – der erste echte X3 M und Geburtshelfer des S58-Motors',
+    years: '2019–2024',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X3 & iX3',
+    familyOrder: 3,
+    predecessorId: 'bmw-x3-f25',
+    successorId: 'bmw-x3-m50-g45',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X3',
+    wikiFile: 'File:BMW F97 X3 M Competition.jpg',
+    wikiFallbackFile: 'File:BMW X3 M F97.jpg',
+    specs: {
+      hp: 510,
+      kw: 375,
+      torqueNm: 650,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 285,
+      weightKg: 2085,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S58B30T0), 24V',
+      engineCode: 'S58B30T0',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader, 3D-Zylinderkopf)',
+      redlineRpm: 7200,
+      displacement: '2.993 cm³',
+      transmission: '8-Gang M Steptronic mit M xDrive',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,36',
+      fuelConsumption: '10,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Kleinserie (M GmbH)',
+      originalPrice: 'ab 93.400 €',
+      collectorValue: '55.000 – 82.000 €',
+      designer: 'Calvin Luk / BMW M GmbH',
+      funFact:
+        'Der hochgelobte S58-Biturbo debütierte 2019 nicht im M3, sondern zuerst in X3 M (F97) und X4 M (F98) – und erhielt beim LCI 2021 das Drehmoment-Update auf 650 Nm.',
+      rivals: ['Mercedes-AMG GLC 63 S', 'Alfa Romeo Stelvio Quadrifoglio', 'Porsche Macan GTS'],
+    },
+    history:
+      'Erstmals veredelte die M GmbH 2019 die X3-Baureihe (G01) zu einem kompromisslosen Hochleistungs-SAV. Mit 510 PS, aktivem M-Differenzial und extrem straffer Abstimmung bot der X3 M Competition echte Sportwagen-Rundenzeiten im Familienformat.',
+  },
+  {
+    id: 'bmw-x3-m50-g45',
+    brand: 'BMW',
+    model: 'X3 M50 xDrive',
+    generation: 'G45',
+    fullName: 'BMW X3 M50 xDrive (G45)',
+    subtitle: 'Vierte X3-Generation mit 398 PS B58-Mildhybrid und monolithischem Design',
+    years: '2024–heute',
+    startYear: 2024,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X3 & iX3',
+    familyOrder: 4,
+    predecessorId: 'bmw-x3-m-f97',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X3_(G45)',
+    wikiFile: 'File:BMW G45 X3 M50.jpg',
+    wikiFallbackFile: 'File:BMW X3 G45.jpg',
+    specs: {
+      hp: 398,
+      kw: 293,
+      torqueNm: 580,
+      zeroToHundred: 4.6,
+      topSpeedKmh: 250,
+      weightKg: 2055,
+      engine: '3,0 l Reihensechszylinder-Turbo (B58B30TÜ2) + 48V-Mildhybrid',
+      engineCode: 'B58B30TÜ2',
+      aspiration: 'Single-Turbo (Twin-Scroll + 48V-E-Maschine im Getriebe)',
+      redlineRpm: 7000,
+      displacement: '2.998 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,28',
+      fuelConsumption: '7,7 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 82.500 €',
+      collectorValue: '68.000 – 88.000 €',
+      designer: 'BMW Group Design',
+      funFact:
+        'Der G45 war das erste Benzinmodell, bei dem BMW das traditionelle „i“ in der Modellbezeichnung strich – aus dem M40i wurde der noch stärkere X3 M50 xDrive mit beleuchteter Niere.',
+      rivals: ['Audi SQ5 (GU)', 'Mercedes-AMG GLC 43 (X254)', 'Porsche Macan 4 Electric'],
+    },
+    history:
+      'Mit klarer, flächiger Formensprache, neuem iDrive 9 und dem stärksten jemals in einem M-Performance-Modell verbauten B58-Sechszylinder (398 PS) führt der G45 die Verbrenner-Linie des Bestsellers X3 in die zweite Hälfte der 2020er Jahre.',
+  },
+  {
+    id: 'bmw-ix3-g08',
+    brand: 'BMW',
+    model: 'iX3',
+    generation: 'G08',
+    fullName: 'BMW iX3 (G08)',
+    subtitle: 'Der erste Elektro-SUV von BMW mit klassischem Heckantrieb',
+    years: '2020–heute',
+    startYear: 2020,
+    epoch: '2020er',
+    drivetrain: 'Heckmotor / Heckantrieb (RR Elektro)',
+    drivetrainShort: 'Heckantrieb (EV)',
+    family: 'BMW X3 & iX3',
+    familyOrder: 3.5,
+    predecessorId: 'bmw-x3-f25',
+    successorId: 'bmw-x3-m50-g45',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_iX3',
+    wikiFile: 'File:BMW iX3 G08.jpg',
+    wikiFallbackFile: 'File:BMW iX3.jpg',
+    specs: {
+      hp: 286,
+      kw: 210,
+      torqueNm: 400,
+      zeroToHundred: 6.8,
+      topSpeedKmh: 180,
+      weightKg: 2260,
+      engine: 'Fremderregter Synchron-Elektromotor hinten (73,8 kWh netto)',
+      engineCode: 'eDrive Gen5 (G08)',
+      aspiration: 'Elektroantrieb (1-Gang Direktantrieb, ohne Seltene Erden)',
+      redlineRpm: 17000,
+      displacement: '0 cm³ (Elektro)',
+      transmission: '1-Gang Eingang-Untersetzungsgetriebe',
+      weightDistribution: '43:57',
+      dragCoefficient: '0,29',
+      fuelConsumption: '18,5 kWh/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Shenyang, China (BMW Brilliance)',
+      productionCount: 'Großserie',
+      originalPrice: 'ab 66.300 €',
+      collectorValue: '30.000 – 46.000 €',
+      designer: 'Calvin Luk',
+      funFact:
+        'Der iX3 G08 war 2020 das erste Serienfahrzeug mit BMWs fünfter eDrive-Generation, das erste für Europa aus China importierte BMW-Modell und einer der wenigen Mittelklasse-SUVs mit reinem Hinterradantrieb.',
+      rivals: ['Mercedes-Benz EQC 400', 'Audi Q4 / Q8 e-tron', 'Tesla Model Y'],
+    },
+    history:
+      'Auf Basis des X3 G01 elektrifiziert, schloss der iX3 die Lücke zwischen dem revolutionären i3 und der modernen BMW-i-Generation. Durch aerodynamische Felgen und hohe Effizienz überzeugte er im Alltag mit bis zu 461 km WLTP-Reichweite.',
+  },
+  {
+    id: 'bmw-x4-m40i-f26',
+    brand: 'BMW',
+    model: 'X4 M40i',
+    generation: 'F26',
+    fullName: 'BMW X4 M40i (F26)',
+    subtitle: 'Sportliches Mittelklasse-SAC mit 360 PS N55-Sechszylinder',
+    years: '2015–2018',
+    startYear: 2015,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X4',
+    familyOrder: 1,
+    predecessorId: 'bmw-x3-f25',
+    successorId: 'bmw-x4-m-f98',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X4',
+    wikiFile: 'File:BMW F26 X4 M40i.jpg',
+    wikiFallbackFile: 'File:BMW X4 F26.jpg',
+    specs: {
+      hp: 360,
+      kw: 265,
+      torqueNm: 465,
+      zeroToHundred: 4.9,
+      topSpeedKmh: 250,
+      weightKg: 1920,
+      engine: '3,0 l Reihensechszylinder-Turbo (N55B30T0), TwinScroll',
+      engineCode: 'N55B30T0',
+      aspiration: 'Single-Turbo (Twin-Scroll, M2-Motor-Basis)',
+      redlineRpm: 7000,
+      displacement: '2.979 cm³',
+      transmission: '8-Gang Steptronic Sport (ZF 8HP)',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,34',
+      fuelConsumption: '8,6 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Großserie (Teil von >200.000 F26)',
+      originalPrice: 'ab 65.000 €',
+      collectorValue: '28.000 – 42.000 €',
+      designer: 'Christoph Nordmann',
+      funFact:
+        'Der 360 PS starke N55B30T0 im X4 M40i teilte sich Kolben, Kurbelwellenlager und wesentliche Hochleistungskomponenten direkt mit dem kurz darauf erschienenen BMW M2 F87.',
+      rivals: ['Mercedes-AMG GLC 43 Coupé', 'Porsche Macan GTS', 'Jaguar F-Pace S'],
+    },
+    history:
+      'Als kleinerer Bruder des X6 übertrug der F26 2014 die Coupé-Dachlinie auf die kompaktere X3-Basis. Das ab 2015 angebotene Topmodell M40i knackte als erster X4 die Fünf-Sekunden-Marke auf Tempo 100.',
+  },
+  {
+    id: 'bmw-x4-m-f98',
+    brand: 'BMW',
+    model: 'X4 M Competition',
+    generation: 'F98',
+    fullName: 'BMW X4 M Competition (F98)',
+    subtitle: '510 PS S58-Hochleistungs-Coupé-SUV mit bis zu 285 km/h Spitze',
+    years: '2019–heute',
+    startYear: 2019,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X4',
+    familyOrder: 2,
+    predecessorId: 'bmw-x4-m40i-f26',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X4',
+    wikiFile: 'File:BMW F98 X4 M Competition.jpg',
+    wikiFallbackFile: 'File:BMW X4 M F98.jpg',
+    specs: {
+      hp: 510,
+      kw: 375,
+      torqueNm: 650,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 285,
+      weightKg: 2085,
+      engine: '3,0 l Reihensechszylinder-Biturbo (S58B30T0), 24V',
+      engineCode: 'S58B30T0',
+      aspiration: 'Biturbo (2x Mono-Scroll-Lader)',
+      redlineRpm: 7200,
+      displacement: '2.993 cm³',
+      transmission: '8-Gang M Steptronic mit M xDrive',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,35',
+      fuelConsumption: '10,7 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Kleinserie (M GmbH)',
+      originalPrice: 'ab 95.600 €',
+      collectorValue: '58.000 – 85.000 €',
+      designer: 'Alexander Schneider / BMW M GmbH',
+      funFact:
+        'Mit dem optionalen M Driver’s Package rennt das über zwei Tonnen schwere SUV-Coupé echte 285 km/h – und nutzt denselben S58-Antriebsstrang wie der aktuelle M3/M4.',
+      rivals: ['Mercedes-AMG GLC 63 S Coupé', 'Porsche Macan Turbo', 'Alfa Romeo Stelvio QV'],
+    },
+    history:
+      'Auf Basis der zweiten X4-Generation G02 schuf die M GmbH 2019 den ersten kompromisslosen X4 M. Dank geschmiedeter Motorkomponenten, gewaltiger Bremsanlage und heckbetontem M xDrive verbindet er Coupé-Optik mit extremer Längs- und Querdynamik.',
+  },
+  {
+    id: 'bmw-x5-46is-e53',
+    brand: 'BMW',
+    model: 'X5 4.6is',
+    generation: 'E53',
+    fullName: 'BMW X5 4.6is (E53)',
+    subtitle: 'Der Urahn aller Performance-SUVs mit Alpina-entwickeltem 4,6-Liter-V8',
+    years: '2002–2003',
+    startYear: 2002,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Allradantrieb (Permanenter AWD 38:62)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X5',
+    familyOrder: 1,
+    predecessorId: null,
+    successorId: 'bmw-x5-m-e70',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X5_(E53)',
+    wikiFile: 'File:BMW E53 X5 4.6is.jpg',
+    wikiFallbackFile: 'File:BMW X5 E53.jpg',
+    specs: {
+      hp: 347,
+      kw: 255,
+      torqueNm: 480,
+      zeroToHundred: 6.5,
+      topSpeedKmh: 240,
+      weightKg: 2180,
+      engine: '4,6 l V8-Saugmotor (M62B46, Alpina-B10-Basis), 32V',
+      engineCode: 'M62B46',
+      aspiration: 'Saugmotor (Vollaluminium-V8, Einzelabstimmung)',
+      redlineRpm: 6500,
+      displacement: '4.619 cm³',
+      transmission: '5-Gang Steptronic Automatik (ZF 5HP24)',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,38',
+      fuelConsumption: '14,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'ca. 6.000 Exemplare (4.6is)',
+      originalPrice: 'ab 76.500 €',
+      collectorValue: '18.000 – 34.000 €',
+      designer: 'Frank Stephenson',
+      funFact:
+        'Der 4.6is war der geistige Vorläufer des X5 M: Sein 4,6-Liter-V8 stammte technisch vom Alpina B10 V8, lief 240 km/h und wurde exklusiv in vier ikonischen Farben wie Imolarot und Estorilblau angeboten.',
+      rivals: ['Mercedes-Benz ML 55 AMG (W163)', 'Porsche Cayenne Turbo (955)', 'Range Rover 4.4'],
+    },
+    history:
+      'Als erster SUV von BMW kombinierte der E53 ab 1999 eine selbsttragende Karosserie mit dem sportlichen Fahrverhalten eines 5er E39. Die kurzzeitig gebaute Topversion 4.6is (2004 abgelöst vom 4.8is) legte den Grundstein für alle sportlichen BMW-SUVs.',
+  },
+  {
+    id: 'bmw-x5-m-e70',
+    brand: 'BMW',
+    model: 'X5 M',
+    generation: 'E70',
+    fullName: 'BMW X5 M (E70)',
+    subtitle: 'Der allererste BMW M mit Allradantrieb und V8-Biturbo',
+    years: '2009–2013',
+    startYear: 2009,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X5',
+    familyOrder: 2,
+    predecessorId: 'bmw-x5-46is-e53',
+    successorId: 'bmw-x5-m-f85',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X5_(E70)',
+    wikiFile: 'File:BMW E70 X5 M.jpg',
+    wikiFallbackFile: 'File:BMW X5 E70.jpg',
+    specs: {
+      hp: 555,
+      kw: 408,
+      torqueNm: 680,
+      zeroToHundred: 4.7,
+      topSpeedKmh: 250,
+      weightKg: 2380,
+      engine: '4,4 l V8-Biturbo (S63B44O0), Cross-Bank-Abgaskrümmer',
+      engineCode: 'S63B44O0',
+      aspiration: 'Biturbo (2x Twin-Scroll im Zylinder-V)',
+      redlineRpm: 7000,
+      displacement: '4.395 cm³',
+      transmission: '6-Gang M Sport-Automatik',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,38',
+      fuelConsumption: '13,9 L/100 km',
+      nuerburgringTime: '8:24 min (Sport Auto)',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'ca. 13.000 Exemplare (E70 X5 M)',
+      originalPrice: 'ab 105.900 €',
+      collectorValue: '24.000 – 38.000 €',
+      designer: 'Pierre Leclercq',
+      funFact:
+        'Zusammen mit dem X6 M brach der E70 X5 M 2009 gleich zwei Tabus der BMW M GmbH auf einmal: Es waren die allerersten M-Modelle mit Turbolader UND mit Allradantrieb.',
+      rivals: ['Porsche Cayenne Turbo S (957)', 'Mercedes-Benz ML 63 AMG (W164)', 'Jeep Grand Cherokee SRT8'],
+    },
+    history:
+      'Mit dem revolutionären S63-V8-Biturbo und 555 PS katapultierte der E70 X5 M das SUV-Segment in bislang ungeahnte Leistungsregionen. Dank aktiver Wankstabilisierung und Dynamic Performance Control an der Hinterachse bog der 2,4-Tonner erstaunlich agil um Kurven.',
+  },
+  {
+    id: 'bmw-x5-m-f85',
+    brand: 'BMW',
+    model: 'X5 M',
+    generation: 'F85',
+    fullName: 'BMW X5 M (F85)',
+    subtitle: '575 PS, 8-Gang-Steptronic und rasiermesserscharfes SUV-Handling',
+    years: '2015–2018',
+    startYear: 2015,
+    epoch: '2010er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X5',
+    familyOrder: 3,
+    predecessorId: 'bmw-x5-m-e70',
+    successorId: 'bmw-x5-m-f95',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X5_(F15)',
+    wikiFile: 'File:BMW F85 X5 M.jpg',
+    wikiFallbackFile: 'File:BMW X5 F15.jpg',
+    specs: {
+      hp: 575,
+      kw: 423,
+      torqueNm: 750,
+      zeroToHundred: 4.2,
+      topSpeedKmh: 250,
+      weightKg: 2350,
+      engine: '4,4 l V8-Biturbo (S63B44T2), 32V, Valvetronic',
+      engineCode: 'S63B44T2',
+      aspiration: 'Biturbo (2x Twin-Scroll im Zylinder-V)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang M Steptronic Automatik',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,36',
+      fuelConsumption: '11,1 L/100 km',
+      nuerburgringTime: '8:05 min (Sport Auto)',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Großserie (M GmbH)',
+      originalPrice: 'ab 117.700 €',
+      collectorValue: '42.000 – 62.000 €',
+      designer: 'Mark Johnson',
+      funFact:
+        'Mit einer Nordschleifen-Rundenzeit von 8:05 Minuten war der 2,35 Tonnen schwere F85 X5 M exakt so schnell wie ein BMW M3 E92 – und senkte zugleich den Verbrauch um über 20 Prozent gegenüber dem E70.',
+      rivals: ['Mercedes-AMG GLE 63 S (W166)', 'Porsche Cayenne Turbo S (958)', 'Range Rover Sport SVR'],
+    },
+    history:
+      'Auf Basis des X5 F15 verfeinerte die zweite X5-M-Generation 2015 Motor, Getriebe und Fahrwerk spürbar. 750 Nm Drehmoment, das blitzschnelle Achtgang-Getriebe und opulentes Vollleder-Interieur machten ihn zum ultimativen Power-Allrounder.',
+  },
+  {
+    id: 'bmw-x5-m-f95',
+    brand: 'BMW',
+    model: 'X5 M Competition',
+    generation: 'F95',
+    fullName: 'BMW X5 M Competition (F95)',
+    subtitle: '625 PS Biturbo-V8 und 3,8-Sekunden-Katapult auf der CLAR-Plattform',
+    years: '2020–heute',
+    startYear: 2020,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X5',
+    familyOrder: 4,
+    predecessorId: 'bmw-x5-m-f85',
+    successorId: 'bmw-xm-label-red-g09',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X5_(G05)',
+    wikiFile: 'File:BMW F95 X5 M Competition.jpg',
+    wikiFallbackFile: 'File:BMW X5 G05.jpg',
+    specs: {
+      hp: 625,
+      kw: 460,
+      torqueNm: 750,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 290,
+      weightKg: 2385,
+      engine: '4,4 l V8-Biturbo (S63B44T4 / ab 2023 S68 + 48V), 32V',
+      engineCode: 'S63B44T4 / S68',
+      aspiration: 'Biturbo (Twin-Scroll, ab 2023 48V-Mildhybrid)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang M Steptronic mit M xDrive',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,36',
+      fuelConsumption: '12,8 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Laufende Serienproduktion',
+      originalPrice: 'ab 142.800 €',
+      collectorValue: '88.000 – 145.000 €',
+      designer: 'BMW M GmbH',
+      funFact:
+        'Erstmals erhielt der X5 M ab Werk Mischbereifung in unterschiedlichen Felgendurchmessern (21 Zoll vorn, 22 Zoll hinten) sowie einen 4WD-Sport-Modus für besonders heckbetontes Herausbeschleunigen.',
+      rivals: ['Audi RS Q8', 'Porsche Cayenne Turbo GT', 'Mercedes-AMG GLE 63 S (V167)'],
+    },
+    history:
+      'In dritter Generation rückte der X5 M Competition technisch direkt an M5 F90 und M8 heran und übernahm ab dem Facelift 2023 sogar den neuen 48V-Mildhybrid-V8 S68. Mit bis zu 290 km/h Spitze zählt er zu den schnellsten SUVs der Welt.',
+  },
+  {
+    id: 'bmw-x6-m-e71',
+    brand: 'BMW',
+    model: 'X6 M',
+    generation: 'E71',
+    fullName: 'BMW X6 M (E71)',
+    subtitle: 'Das extrovertierte erste Sports Activity Coupé mit 555-PS-M-V8',
+    years: '2009–2014',
+    startYear: 2009,
+    epoch: '2000er',
+    drivetrain: 'Frontmotor / Allradantrieb (M xDrive AWD)',
+    drivetrainShort: 'Allradantrieb (AWD)',
+    family: 'BMW X6 & XM',
+    familyOrder: 1,
+    predecessorId: 'bmw-x5-m-e70',
+    successorId: 'bmw-xm-label-red-g09',
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_X6',
+    wikiFile: 'File:BMW E71 X6 M.jpg',
+    wikiFallbackFile: 'File:BMW X6 E71.jpg',
+    specs: {
+      hp: 555,
+      kw: 408,
+      torqueNm: 680,
+      zeroToHundred: 4.7,
+      topSpeedKmh: 250,
+      weightKg: 2380,
+      engine: '4,4 l V8-Biturbo (S63B44O0), Cross-Bank-Abgaskrümmer',
+      engineCode: 'S63B44O0',
+      aspiration: 'Biturbo (2x Twin-Scroll im Zylinder-V)',
+      redlineRpm: 7000,
+      displacement: '4.395 cm³',
+      transmission: '6-Gang M Sport-Automatik',
+      weightDistribution: '52:48',
+      dragCoefficient: '0,37',
+      fuelConsumption: '13,9 L/100 km',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'ca. 10.500 Exemplare (E71 X6 M)',
+      originalPrice: 'ab 108.500 €',
+      collectorValue: '24.000 – 40.000 €',
+      designer: 'Pierre Leclercq',
+      funFact:
+        'Der E71 X6 begründete 2008 weltweit die gesamte Gattung der SUV-Coupés – und der X6 M war der allererste Serien-BMW mit dem legendären, patentierten Cross-Bank-Abgaskrümmer des S63-Motors.',
+      rivals: ['Porsche Cayenne Turbo S', 'Infiniti FX50', 'Mercedes-Benz ML 63 AMG'],
+    },
+    history:
+      'Anfangs für seine kühne Coupé-SUV-Form heftig diskutiert, wurde der E71 X6 zum globalen Trendsetter, den fast alle Konkurrenten später kopierten. Als 555 PS starker X6 M definierte er gemeinsam mit dem X5 M die moderne Ära der M-Allradler.',
+  },
+  {
+    id: 'bmw-xm-label-red-g09',
+    brand: 'BMW',
+    model: 'XM Label Red',
+    generation: 'G09',
+    fullName: 'BMW XM Label Red (G09)',
+    subtitle: '748 PS & 1.000 Nm – der stärkste Serien-BMW aller Zeiten',
+    years: '2023–heute',
+    startYear: 2023,
+    epoch: '2020er',
+    drivetrain: 'Frontmotor / Allradantrieb (M Hybrid AWD)',
+    drivetrainShort: 'Allrad (Hybrid)',
+    family: 'BMW X6 & XM',
+    familyOrder: 2,
+    predecessorId: 'bmw-x5-m-f95',
+    successorId: null,
+    preferWikiSummary: true,
+    wikiTitle: 'BMW_XM',
+    wikiFile: 'File:BMW XM Label Red.jpg',
+    wikiFallbackFile: 'File:BMW XM.jpg',
+    specs: {
+      hp: 748,
+      kw: 550,
+      torqueNm: 1000,
+      zeroToHundred: 3.8,
+      topSpeedKmh: 290,
+      weightKg: 2795,
+      engine: '4,4 l V8-Biturbo (S68, 585 PS) + E-Motor (197 PS, Plug-in-Hybrid)',
+      engineCode: 'S68B44T0 (M Hybrid)',
+      aspiration: 'Biturbo + Plug-in-Hybrid (25,7 kWh netto)',
+      redlineRpm: 7200,
+      displacement: '4.395 cm³',
+      transmission: '8-Gang M Steptronic mit integriertem E-Motor',
+      weightDistribution: '51:49',
+      dragCoefficient: '0,36',
+      fuelConsumption: '1,7 L/100 km (WLTP gewichtet)',
+      nuerburgringTime: 'Keine offizielle Werkszeit',
+      productionLocation: 'Spartanburg, USA',
+      productionCount: 'Limitiert (500 Label Red Edition + Serie)',
+      originalPrice: 'ab 203.000 €',
+      collectorValue: '155.000 – 215.000 €',
+      designer: 'Bosung Kim (unter Domagoj Dukec)',
+      funFact:
+        'Der XM ist nach dem legendären Mittelmotor-M1 von 1978 erst das zweite vollständig eigenständige Modell der BMW M GmbH – und mit 748 PS das leistungsstärkste Serienauto der gesamten BMW-Geschichte.',
+      rivals: ['Lamborghini Urus SE', 'Porsche Cayenne Turbo E-Hybrid', 'Aston Martin DBX707'],
+    },
+    history:
+      'Zum 50-jährigen M-Jubiläum vorgestellt, markierte der XM den Einstieg der M GmbH in die elektrifizierte V8-Hybrid-Ära. Die auf 748 PS und 1.000 Nm hochgezüchtete Label-Red-Speerspitze verbindet bis zu 83 km Elektro-Reichweite mit kompromisslosem Luxus.',
+  },
 ];
 
 // Hilfsfunktion: Direkte Wikimedia Special:FilePath URL in Zielbreite (900px für Karten, 2000px für HD)
@@ -1844,17 +5659,17 @@ const buildSpecialFilePathUrl = (fileTitle, width = CARD_THUMB_WIDTH) => {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(cleanName)}?width=${width}`;
 };
 
-// Hilfsfunktion: Skaliert eine Wikimedia-Thumbnail-URL sauber auf die gewünschte Kartenbreite (900px)
-const scaleWikimediaThumbUrl = (thumbUrl, targetWidth = CARD_THUMB_WIDTH) => {
+// Hilfsfunktion: Skaliert Wikipedia-Thumbnail-URLs gezielt auf scharfe 900px Kartenbreite
+const upscaleWikiThumb = (thumbUrl, targetWidth = CARD_THUMB_WIDTH) => {
   if (!thumbUrl) return null;
-  if (thumbUrl.includes('/thumb/')) {
-    return thumbUrl.replace(/\/\d+px-([^/]+)$/, `/${targetWidth}px-$1`);
+  if (/\/\d+px-/.test(thumbUrl)) {
+    return thumbUrl.replace(/\/\d+px-/, `/${targetWidth}px-`);
   }
   return thumbUrl;
 };
 
 // ============================================================================
-// CUSTOM HOOK: INTELLIGENTE BILDGRÖSSEN (900px KARTEN-THUMB VS. HD-ORIGINAL)
+// CUSTOM HOOK: WIKIPEDIA REST SUMMARY API + VERIFIZIERTE FRONT-THREE-QUARTER BILDER
 // ============================================================================
 
 function useVehicleImages(vehicles) {
@@ -1876,53 +5691,52 @@ function useVehicleImages(vehicles) {
     let isMounted = true;
 
     const fetchAllVehicleImages = async () => {
-      const summaryResults = {};
-      const commonsTitleToUrl = {};
+      const wikiSummaryMap = {};
+      const commonsTitleToInfo = {};
 
-      // 1) Wikipedia REST Summary API: 900px-Thumbnail für schnelle Karten, originalimage.source für Detail/Lightbox
-      const summaryPromise = Promise.all(
-        vehicles
-          .filter((v) => Boolean(v.wikiSummaryTitle))
-          .map(async (v) => {
-            try {
-              const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
-                v.wikiSummaryTitle
-              )}`;
-              const res = await fetch(summaryUrl, {
-                headers: { Accept: 'application/json' },
-              });
-              if (!res.ok) return;
-              const data = await res.json();
-              const originalSrc = data?.originalimage?.source;
-              const rawThumbSrc = data?.thumbnail?.source;
-              const crispCardThumb = scaleWikimediaThumbUrl(rawThumbSrc, CARD_THUMB_WIDTH);
-              if (originalSrc || crispCardThumb) {
-                summaryResults[v.id] = {
-                  card: crispCardThumb || originalSrc,
-                  original: originalSrc || crispCardThumb,
-                };
-              }
-            } catch (err) {
-              console.warn(`Wikipedia Summary API Hinweis (${v.id}):`, err);
-            }
-          })
+      // 1) Kuratierte Front-/Schräg-vorne-Hauptbilder über die offizielle Wikipedia REST Summary API
+      const uniqueWikiTitles = Array.from(
+        new Set(vehicles.map((v) => v.wikiTitle).filter(Boolean))
       );
 
-      // 2) Wikimedia Commons API: iiurlwidth=900 für schnelle Karten + info.url für volle HD-Auflösung
+      await Promise.all(
+        uniqueWikiTitles.map(async (title) => {
+          try {
+            const res = await fetch(
+              `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+            const original = data?.originalimage?.source || null;
+            const thumb = data?.thumbnail?.source || null;
+            if (original || thumb) {
+              wikiSummaryMap[title] = {
+                card: upscaleWikiThumb(thumb, CARD_THUMB_WIDTH) || original,
+                original: original || thumb,
+              };
+            }
+          } catch (err) {
+            console.warn('Wikipedia Summary Fetch Hinweis:', title, err);
+          }
+        })
+      );
+
+      // 2) Batch-Abfrage für baureihenspezifische Front-Three-Quarter-Dateien via Wikimedia Commons API
+      const commonsTargets = vehicles.filter((v) => !v.preferWikiSummary);
       const allTitles = Array.from(
-        new Set(vehicles.flatMap((v) => [v.wikiFile, v.wikiFallbackFile]).filter(Boolean))
+        new Set(commonsTargets.flatMap((v) => [v.wikiFile, v.wikiFallbackFile]).filter(Boolean))
       );
       const chunks = [];
       for (let i = 0; i < allTitles.length; i += WIKIMEDIA_BATCH_SIZE) {
         chunks.push(allTitles.slice(i, i + WIKIMEDIA_BATCH_SIZE));
       }
 
-      const commonsPromise = Promise.all(
+      await Promise.all(
         chunks.map(async (chunk) => {
           try {
             const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(
               chunk.join('|')
-            )}&prop=imageinfo&iiprop=url|size&iiurlwidth=${CARD_THUMB_WIDTH}&format=json&origin=*`;
+            )}&prop=imageinfo&iiprop=url&iiurlwidth=${CARD_THUMB_WIDTH}&format=json&origin=*`;
 
             const response = await fetch(apiUrl);
             if (!response.ok) return;
@@ -1932,67 +5746,52 @@ function useVehicleImages(vehicles) {
             if (!pages) return;
 
             Object.values(pages).forEach((page) => {
-              if (page.imageinfo && page.imageinfo[0]) {
+              if (!page.missing && page.imageinfo && page.imageinfo[0]) {
                 const info = page.imageinfo[0];
-                commonsTitleToUrl[page.title] = {
+                commonsTitleToInfo[page.title] = {
                   card: info.thumburl || info.url,
                   original: info.url || info.thumburl,
                 };
               }
             });
           } catch (chunkErr) {
-            console.warn('Wikimedia Commons Chunk-Fetch Hinweis:', chunkErr);
+            console.warn('Wikimedia Commons Batch-Fetch Hinweis:', chunkErr);
           }
         })
       );
-
-      await Promise.all([summaryPromise, commonsPromise]);
 
       if (!isMounted) return;
 
       setImageMap((prev) => {
         const next = { ...prev };
         vehicles.forEach((v) => {
-          const summaryImg = summaryResults[v.id];
-          const primaryCommons = commonsTitleToUrl[v.wikiFile];
-          const fallbackCommons = commonsTitleToUrl[v.wikiFallbackFile];
+          const summaryImg = v.wikiTitle ? wikiSummaryMap[v.wikiTitle] : null;
+          const directPrimary = commonsTitleToInfo[v.wikiFile];
+          const directFallback = commonsTitleToInfo[v.wikiFallbackFile];
 
-          if (summaryImg?.original) {
+          let chosen = null;
+          let backup = null;
+
+          if (v.preferWikiSummary && summaryImg) {
+            chosen = summaryImg;
+            backup = directPrimary || directFallback;
+          } else if (directPrimary) {
+            chosen = directPrimary;
+            backup = directFallback || summaryImg;
+          } else if (directFallback) {
+            chosen = directFallback;
+            backup = summaryImg;
+          } else if (summaryImg) {
+            chosen = summaryImg;
+            backup = null;
+          }
+
+          if (chosen) {
             next[v.id] = {
-              cardUrl: summaryImg.card || summaryImg.original,
-              hdUrl: summaryImg.original,
-              fallbackCardUrl:
-                primaryCommons?.card ||
-                fallbackCommons?.card ||
-                summaryImg.original ||
-                prev[v.id].fallbackCardUrl,
-              fallbackHdUrl:
-                primaryCommons?.original ||
-                fallbackCommons?.original ||
-                summaryImg.card ||
-                prev[v.id].fallbackHdUrl,
-              loadedFromApi: true,
-            };
-          } else if (primaryCommons?.card || primaryCommons?.original) {
-            next[v.id] = {
-              cardUrl: primaryCommons.card || primaryCommons.original,
-              hdUrl: primaryCommons.original || primaryCommons.card,
-              fallbackCardUrl:
-                fallbackCommons?.card ||
-                primaryCommons.original ||
-                prev[v.id].fallbackCardUrl,
-              fallbackHdUrl:
-                fallbackCommons?.original ||
-                primaryCommons.card ||
-                prev[v.id].fallbackHdUrl,
-              loadedFromApi: true,
-            };
-          } else if (fallbackCommons?.card || fallbackCommons?.original) {
-            next[v.id] = {
-              cardUrl: fallbackCommons.card || fallbackCommons.original,
-              hdUrl: fallbackCommons.original || fallbackCommons.card,
-              fallbackCardUrl: prev[v.id].fallbackCardUrl,
-              fallbackHdUrl: prev[v.id].fallbackHdUrl,
+              cardUrl: chosen.card,
+              hdUrl: chosen.original,
+              fallbackCardUrl: backup?.card || chosen.original || prev[v.id].fallbackCardUrl,
+              fallbackHdUrl: backup?.original || chosen.card || prev[v.id].fallbackHdUrl,
               loadedFromApi: true,
             };
           }
@@ -2011,7 +5810,7 @@ function useVehicleImages(vehicles) {
 }
 
 // ============================================================================
-// KOMPONENTE: CARIMAGE (900px FÜR KARTEN, HD-ORIGINAL FÜR DETAIL/LIGHTBOX)
+// KOMPONENTE: CARIMAGE (VOLLFLÄCHIG, RANDLOS, OBJECT-COVER, OHNE HOVER-SCALING)
 // ============================================================================
 
 const CarImage = React.memo(function CarImage({
@@ -2049,12 +5848,12 @@ const CarImage = React.memo(function CarImage({
     <div className="relative w-full h-full bg-slate-900 overflow-hidden">
       {!isLoaded && (
         <div className="absolute inset-0 bg-slate-900 animate-pulse flex items-center justify-center">
-          <Car className="w-8 h-8 text-slate-700" />
+          <Car className="w-7 h-7 text-slate-700" />
         </div>
       )}
       <img
         src={src}
-        alt={alt || vehicle.fullName}
+        alt={alt || `${vehicle.fullName} – Fahrzeugansicht`}
         loading={quality === 'hd' ? 'eager' : 'lazy'}
         decoding="async"
         onLoad={() => setIsLoaded(true)}
@@ -2281,7 +6080,7 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
 
       {/* Interaktive Touch- & Zoom-Bühne (lädt erst hier das volle HD-Original) */}
       <div
-        className="relative w-full max-w-6xl flex-1 min-h-0 overflow-hidden rounded-2xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-center touch-none select-none"
+        className="relative w-full max-w-6xl flex-1 min-h-0 overflow-hidden rounded-2xl bg-gradient-to-b from-slate-800/40 to-slate-900 border border-slate-800/80 flex items-center justify-center touch-none select-none p-2 sm:p-4"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -2294,7 +6093,7 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
       >
         <img
           src={imageInfo?.hdUrl || imageInfo?.cardUrl}
-          alt={vehicle.fullName}
+          alt={`${vehicle.fullName} – HD-Ansicht`}
           decoding="async"
           draggable={false}
           style={{
@@ -2312,14 +6111,197 @@ function LightboxModal({ vehicle, imageInfo, onClose }) {
       </div>
 
       <p className="pt-3 text-[11px] sm:text-xs text-slate-400 text-center shrink-0">
-        Pinch-to-Zoom oder Doppeltipp zum Vergrößern · Ziehen zum Verschieben · Wikipedia / Wikimedia Commons
+        Pinch-to-Zoom oder Doppeltipp zum Vergrößern · Ziehen zum Verschieben · Wikipedia / Wikimedia Commons HD
       </p>
     </div>
   );
 }
 
 // ============================================================================
-// KOMPONENTE: DETAIL-MODAL MIT TECHNISCHEN DATEN & MOBILE-STAMMBAUM
+// KOMPONENTE: MARKEN-NAMENSGEBUNG & MODELL-SYSTEMATIK MODAL
+// ============================================================================
+
+function BrandNamingModal({
+  activeBrand,
+  availableBrands,
+  brandVehicleCounts,
+  onSelectBrand,
+  onClose,
+}) {
+  const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [activeBrand]);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [onClose]);
+
+  if (!activeBrand) return null;
+
+  const guide = getBrandNamingGuide(activeBrand);
+
+  return (
+    <div
+      className="fixed inset-0 z-[45] bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-3xl bg-slate-900 rounded-t-2xl sm:rounded-2xl overflow-hidden border-t sm:border border-slate-800 shadow-2xl max-h-[90dvh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Fester Modal-Header mit Marken-Switcher (sauber vom Scroll-Bereich getrennt) */}
+        <div className="shrink-0 bg-slate-900 border-b border-slate-800/80 px-5 sm:px-7 pt-5 pb-4 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+                <BookOpen className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-sky-400 block">
+                  Namens-Systematik
+                </span>
+                <h2 className="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate">
+                  {guide.title}
+                </h2>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Namens-Systematik schließen"
+              className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 text-slate-200 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.97] cursor-pointer flex items-center justify-center shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Dynamischer Marken-Wechsler */}
+          <div className="flex flex-wrap items-center gap-2">
+            {availableBrands.map((brand) => {
+              const isSelected = brand === activeBrand;
+              const count = brandVehicleCounts[brand] || 0;
+              return (
+                <button
+                  key={brand}
+                  type="button"
+                  onClick={() => onSelectBrand(brand)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-[border-color,background-color,color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer ${
+                    isSelected
+                      ? 'bg-sky-500/15 border-sky-400/60 text-sky-300'
+                      : 'bg-slate-950/70 border-slate-800 hover:border-sky-400/40 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <span>{brand}</span>
+                  {count > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                        isSelected
+                          ? 'bg-sky-400/20 text-sky-200'
+                          : 'bg-slate-900 text-slate-500'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Scrollbarer Inhalt mit Custom-Scrollbar innerhalb der Modal-Rundung */}
+        <div
+          ref={scrollContainerRef}
+          className="overflow-y-auto overscroll-contain flex-1 min-h-0 p-5 sm:p-7 space-y-6 bg-slate-900"
+        >
+          {/* Grundprinzip / Zusammenfassung */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/70 border border-slate-800/70">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              Grundprinzip bei {activeBrand}
+            </div>
+            <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+              {guide.summary}
+            </p>
+          </div>
+
+          {/* Strukturierte Bausteine (Breakdown) */}
+          <section>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+              <Layers className="w-4 h-4 text-sky-400 shrink-0" />
+              Die wichtigsten Bausteine & Kürzel
+            </h3>
+            <div className="space-y-3">
+              {guide.breakdown.map((item) => (
+                <div
+                  key={item.code}
+                  className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/70 hover:border-sky-400/40 transition-[border-color] duration-150 ease-out"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <span className="inline-flex items-center self-start px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-xs sm:text-sm font-mono font-bold text-sky-300">
+                      {item.code}
+                    </span>
+                    {item.example && (
+                      <span className="text-[11px] sm:text-xs font-mono text-slate-400">
+                        Bsp.: <span className="text-slate-200">{item.example}</span>
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {item.meaning}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Typische Ausnahmen & Insider-Fakten */}
+          {guide.quirks && guide.quirks.length > 0 && (
+            <section className="pb-1">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-cyan-400 shrink-0" />
+                Ausnahmen & Insider-Fakten
+              </h3>
+              <div className="space-y-2.5">
+                {guide.quirks.map((quirk, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-sky-500/5 border border-sky-500/20 flex items-start gap-3"
+                  >
+                    <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-400 shrink-0 mt-0.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                      {quirk}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// KOMPONENTE: DETAIL-MODAL (VOLLFLÄCHIGER HERO-BANNER + NAHTLOSER GRADIENT)
 // ============================================================================
 
 function VehicleDetailModal({
@@ -2327,9 +6309,11 @@ function VehicleDetailModal({
   allVehicles,
   imageMap,
   compareIds,
+  isTopModal = true,
   onClose,
   onSelectVehicle,
   onOpenLightbox,
+  onOpenBrandGuide,
   onToggleCompare,
 }) {
   const scrollContainerRef = useRef(null);
@@ -2345,14 +6329,14 @@ function VehicleDetailModal({
     document.body.style.overflow = 'hidden';
 
     const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && isTopModal) onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
-  }, [onClose]);
+  }, [onClose, isTopModal]);
 
   if (!vehicle) return null;
 
@@ -2456,59 +6440,75 @@ function VehicleDetailModal({
           ref={scrollContainerRef}
           className="overflow-y-auto overscroll-contain flex-1 min-h-0 bg-slate-900"
         >
-          {/* Hero-Bild in voller HD-Originalauflösung, ohne backdrop-blur-Bremsen */}
-          <div className="relative h-60 sm:h-80 md:h-96 w-full bg-slate-900 overflow-hidden">
+          {/* Vollflächiges, randloses Hero-Bild bis an die äußeren Kanten mit nahtlosem Gradienten */}
+          <div
+            onClick={() => onOpenLightbox(vehicle)}
+            title="Klicken für HD-Zoom"
+            className="relative aspect-[16/10] max-h-[430px] w-full bg-slate-900 overflow-hidden cursor-zoom-in"
+          >
             <CarImage
               vehicle={vehicle}
               imageInfo={imageMap[vehicle.id]}
               quality="hd"
             />
-            <div className="absolute inset-x-0 top-0 -bottom-0.5 bg-gradient-to-t from-slate-900 via-slate-900/40 to-slate-950/35 pointer-events-none" />
+            <div className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-32 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
 
-            {/* Top Action Buttons – performant ohne backdrop-blur */}
-            <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/85 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-400 border border-slate-800/80 shrink-0">
-                  {vehicle.brand}
-                </span>
-                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/85 text-[11px] sm:text-xs font-mono text-slate-200 border border-slate-800/80 truncate">
-                  {vehicle.years}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onOpenLightbox(vehicle)}
-                  className="flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 hover:border-sky-400/60 text-slate-100 text-xs font-medium border border-slate-800/80 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                  <span className="hidden sm:inline">HD-Zoom</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Details schließen"
-                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 hover:border-sky-400/60 text-slate-100 border border-slate-800/80 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer flex items-center justify-center"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+            {/* Schwebende Aktions-Buttons oben rechts ohne Backdrop-Blur */}
+            <div
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 sm:gap-2 z-10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(vehicle)}
+                className="flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 hover:border-sky-400/60 text-slate-100 text-xs font-medium border border-slate-800 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
+              >
+                <Maximize2 className="w-4 h-4 text-sky-400" />
+                <span className="hidden sm:inline">HD-Zoom</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Details schließen"
+                className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 hover:border-sky-400/60 text-slate-100 border border-slate-800 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer flex items-center justify-center"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
+          </div>
 
-            {/* Titel am unteren Bildrand */}
-            <div className="absolute bottom-3 left-4 right-4 sm:bottom-4 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          {/* Inhalt – Titel, Marken-Badges und Vergleichen-Button direkt unterhalb des Gradienten */}
+          <div className="relative z-10 -mt-px p-4 sm:p-8 pt-3 sm:pt-4 space-y-7 sm:space-y-8 bg-slate-900">
+            {/* Fahrzeug-Kopfzeile */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-800/70">
               <div className="min-w-0">
-                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-sky-400/90 mb-0.5 truncate">
-                  {vehicle.family} · Generation {vehicle.generation}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBrandGuide(vehicle.brand)}
+                    title="Namensgebung erklären"
+                    aria-label={`Namensgebung bei ${vehicle.brand} erklären`}
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/85 hover:bg-sky-500/15 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-400 hover:text-sky-300 border border-slate-800/80 hover:border-sky-400/60 transition-[border-color,background-color,color,transform] duration-150 ease-out active:scale-[0.97] cursor-pointer"
+                  >
+                    <span>{vehicle.brand}</span>
+                    <Info className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-85" />
+                  </button>
+                  <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-950/85 text-[11px] sm:text-xs font-mono text-slate-200 border border-slate-800/80">
+                    {vehicle.years}
+                  </span>
+                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-slate-400">
+                    {vehicle.family} · Gen. {vehicle.generation}
+                  </span>
+                </div>
+
                 <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight break-words">
                   {vehicle.fullName}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2">
+                <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
                   {vehicle.subtitle}
                 </p>
               </div>
+
               <button
                 type="button"
                 onClick={() => onToggleCompare(vehicle.id)}
@@ -2531,10 +6531,7 @@ function VehicleDetailModal({
                 )}
               </button>
             </div>
-          </div>
 
-          {/* Inhalt – mit -mt-px und z-10 gegen jede mögliche Subpixel-Trennlinie */}
-          <div className="relative z-10 -mt-px p-4 sm:p-8 space-y-7 sm:space-y-8 bg-slate-900">
             {/* 4 Kern-Performance-Kacheln */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
               <div className="bg-slate-950/70 rounded-2xl p-3.5 sm:p-4 border border-slate-800/70 min-w-0">
@@ -2676,8 +6673,12 @@ function VehicleDetailModal({
                     <div className="p-2 rounded-xl bg-slate-900 text-slate-400 group-hover:text-sky-400 transition-colors duration-150 shrink-0">
                       <ArrowLeft className="w-4 h-4" />
                     </div>
-                    <div className="w-16 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-900">
-                      <CarImage vehicle={predecessor} imageInfo={imageMap[predecessor.id]} quality="card" />
+                    <div className="w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-900">
+                      <CarImage
+                        vehicle={predecessor}
+                        imageInfo={imageMap[predecessor.id]}
+                        quality="card"
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] uppercase tracking-wider text-slate-400">
@@ -2718,8 +6719,12 @@ function VehicleDetailModal({
                       </div>
                       <div className="text-xs font-mono text-slate-400">{successor.years}</div>
                     </div>
-                    <div className="w-16 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-900">
-                      <CarImage vehicle={successor} imageInfo={imageMap[successor.id]} quality="card" />
+                    <div className="w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-900">
+                      <CarImage
+                        vehicle={successor}
+                        imageInfo={imageMap[successor.id]}
+                        quality="card"
+                      />
                     </div>
                     <div className="p-2 rounded-xl bg-slate-900 text-slate-400 group-hover:text-sky-400 transition-colors duration-150 shrink-0">
                       <ArrowRight className="w-4 h-4" />
@@ -2759,8 +6764,12 @@ function VehicleDetailModal({
                             : 'bg-slate-900/90 border-slate-800 hover:border-sky-400/50 text-slate-300 hover:text-white'
                         }`}
                       >
-                        <div className="relative w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-900">
-                          <CarImage vehicle={member} imageInfo={imageMap[member.id]} quality="card" />
+                        <div className="relative w-16 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-900">
+                          <CarImage
+                            vehicle={member}
+                            imageInfo={imageMap[member.id]}
+                            quality="card"
+                          />
                           <span className="absolute top-0.5 left-0.5 px-1 rounded bg-slate-950/85 text-[9px] font-mono font-bold text-sky-400">
                             {idx + 1}
                           </span>
@@ -2787,7 +6796,7 @@ function VehicleDetailModal({
 }
 
 // ============================================================================
-// KOMPONENTE: FAHRZEUGKARTE (SNAPPY BORDER-HOVER, OHNE BLUR-BREMSEN)
+// KOMPONENTE: FAHRZEUGKARTE (KOMPAKT FÜR 2-SPALTEN-MOBILE & VOLLFLÄCHIG 16:10)
 // ============================================================================
 
 const VehicleCard = React.memo(function VehicleCard({
@@ -2796,6 +6805,7 @@ const VehicleCard = React.memo(function VehicleCard({
   isInCompare,
   onOpenDetail,
   onOpenLightbox,
+  onOpenBrandGuide,
   onToggleCompare,
 }) {
   return (
@@ -2803,29 +6813,37 @@ const VehicleCard = React.memo(function VehicleCard({
       onClick={() => onOpenDetail(vehicle)}
       className="group relative bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-400/60 active:scale-[0.99] transition-[border-color,transform,opacity] duration-150 ease-out cursor-pointer flex flex-col"
     >
-      {/* Bildbereich – festes aspect-[16/10], 900px-Thumbnail, KEIN Hover-Scaling */}
+      {/* Randloses 16:10-Bild mit nahtlosem dunklem Gradienten – kein Scale-Flackern, keine weiße Linie */}
       <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
         <CarImage
           vehicle={vehicle}
           imageInfo={imageInfo}
           quality="card"
         />
-        {/* Nahtloser Gradient-Übergang direkt in slate-900 (ohne Subpixel-Spalt) */}
-        <div className="absolute inset-x-0 -bottom-0.5 h-24 bg-gradient-to-t from-slate-900 via-slate-900/55 to-transparent pointer-events-none" />
+        <div className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-16 sm:h-24 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
 
-        {/* Obere Badges – ohne backdrop-blur für butterweiches Scrollen */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 text-[11px] font-bold uppercase tracking-wider text-sky-400">
-            {vehicle.brand}
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 text-[11px] font-mono text-slate-200">
+        {/* Obere Badges & Schnell-Buttons – kompakt auf Mobile für 2-Spalten-Grid */}
+        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex items-center gap-1 sm:gap-1.5 z-10 max-w-[62%]">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenBrandGuide(vehicle.brand);
+            }}
+            title="Namensgebung erklären"
+            aria-label={`Namensgebung bei ${vehicle.brand} erklären`}
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-slate-950/85 hover:bg-sky-500/20 border border-transparent hover:border-sky-400/60 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-400 hover:text-sky-300 transition-[border-color,background-color,color,transform] duration-150 ease-out active:scale-[0.96] cursor-pointer shrink-0"
+          >
+            <span>{vehicle.brand}</span>
+            <Info className="w-2.5 h-2.5 sm:w-3 sm:h-3 opacity-85" />
+          </button>
+          <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-950/85 text-[11px] font-mono text-slate-200 truncate">
             {vehicle.years}
           </span>
         </div>
 
-        {/* Schnell-Buttons (Zoom & Vergleich) – ohne backdrop-blur */}
         <div
-          className="absolute top-2.5 right-2.5 flex items-center gap-1.5"
+          className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 flex items-center gap-1 sm:gap-1.5 z-10"
           onClick={(e) => e.stopPropagation()}
         >
           <button
@@ -2833,78 +6851,85 @@ const VehicleCard = React.memo(function VehicleCard({
             onClick={() => onOpenLightbox(vehicle)}
             title="Bild in Lightbox vergrößern"
             aria-label={`${vehicle.fullName} vergrößern`}
-            className="p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 hover:text-white transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 hover:text-white transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
           >
-            <ZoomIn className="w-4 h-4" />
+            <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
           <button
             type="button"
             onClick={() => onToggleCompare(vehicle.id)}
             title={isInCompare ? 'Aus Vergleich entfernen' : 'Zum Vergleich hinzufügen'}
             aria-label={isInCompare ? 'Aus Vergleich entfernen' : 'Zum Vergleich hinzufügen'}
-            className={`p-2.5 rounded-xl transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer ${
+            className={`p-1.5 sm:p-2 rounded-lg sm:rounded-xl transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer ${
               isInCompare
                 ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
                 : 'bg-slate-950/85 hover:bg-slate-900 text-slate-200 hover:text-white'
             }`}
           >
-            {isInCompare ? <Check className="w-4 h-4" /> : <ArrowLeftRight className="w-4 h-4" />}
+            {isInCompare ? (
+              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            ) : (
+              <ArrowLeftRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Karteninhalt – -mt-px & relative z-10 garantieren nahtlosen Übergang ohne jede Linie */}
-      <div className="relative z-10 -mt-px px-5 pb-5 pt-1 flex-1 flex flex-col justify-between bg-slate-900">
+      {/* Karteninhalt – nahtlos in bg-slate-900 ohne jede helle Trennlinie */}
+      <div className="relative z-10 -mt-px px-3 pb-3 pt-1.5 sm:px-5 sm:pb-5 sm:pt-2 flex-1 flex flex-col justify-between bg-slate-900">
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg font-bold text-white group-hover:text-sky-300 transition-colors duration-150 truncate">
+          <div className="flex items-center justify-between gap-1.5">
+            <h3 className="text-xs sm:text-lg font-bold text-white group-hover:text-sky-300 transition-colors duration-150 truncate">
               {vehicle.fullName}
             </h3>
-            <span className="text-[11px] font-medium text-slate-400 shrink-0">
+            <span className="hidden sm:inline text-[11px] font-medium text-slate-400 shrink-0">
               {vehicle.epoch}
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+          <div className="sm:hidden text-[10px] font-mono text-slate-400 mt-0.5 truncate">
+            {vehicle.years}
+          </div>
+          <p className="hidden sm:line-clamp-2 text-xs text-slate-400 mt-1 leading-relaxed">
             {vehicle.subtitle}
           </p>
         </div>
 
-        {/* 4 kompakte Kennzahlen */}
-        <div className="grid grid-cols-4 gap-2 mt-4 pt-3 bg-slate-950/60 rounded-xl p-2.5">
+        {/* 4 kompakte Kennzahlen – auf Mobile 2x2 für optimale Lesbarkeit im 2-Spalten-Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 bg-slate-950/60 rounded-xl p-2 sm:p-2.5">
           <div className="text-center min-w-0">
-            <div className="text-[10px] uppercase tracking-wider text-slate-500">PS</div>
-            <div className="text-sm font-bold font-mono text-white">{vehicle.specs.hp}</div>
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500">PS</div>
+            <div className="text-xs sm:text-sm font-bold font-mono text-white">{vehicle.specs.hp}</div>
           </div>
           <div className="text-center min-w-0">
-            <div className="text-[10px] uppercase tracking-wider text-slate-500">0–100</div>
-            <div className="text-sm font-bold font-mono text-white">
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500">0–100</div>
+            <div className="text-xs sm:text-sm font-bold font-mono text-white">
               {vehicle.specs.zeroToHundred.toFixed(1).replace('.', ',')}s
             </div>
           </div>
           <div className="text-center min-w-0">
-            <div className="text-[10px] uppercase tracking-wider text-slate-500">Vmax</div>
-            <div className="text-sm font-bold font-mono text-white">
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500">Vmax</div>
+            <div className="text-xs sm:text-sm font-bold font-mono text-white">
               {vehicle.specs.topSpeedKmh}
             </div>
           </div>
           <div className="text-center min-w-0">
-            <div className="text-[10px] uppercase tracking-wider text-slate-500">Gewicht</div>
-            <div className="text-sm font-bold font-mono text-white">
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500">Gewicht</div>
+            <div className="text-xs sm:text-sm font-bold font-mono text-white">
               {vehicle.specs.weightKg}
             </div>
           </div>
         </div>
 
         {/* Footer-Zeile mit schneller hellblauer Left-to-Right Underline Hover-Animation */}
-        <div className="flex items-center justify-between mt-3.5 text-xs text-slate-400 gap-2">
-          <span className="flex items-center gap-1.5 truncate">
-            <GitBranch className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <div className="flex items-center justify-between mt-2.5 sm:mt-3.5 text-[11px] sm:text-xs text-slate-400 gap-1.5">
+          <span className="flex items-center gap-1 min-w-0">
+            <GitBranch className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 shrink-0" />
             <span className="truncate">{vehicle.family}</span>
           </span>
           <span
             className={`${UNDERLINE_HOVER_CLASS} text-sky-400 font-semibold shrink-0 pb-0.5`}
           >
-            Details <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150 ease-out" />
+            Details <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform duration-150 ease-out" />
           </span>
         </div>
       </div>
@@ -2916,7 +6941,14 @@ const VehicleCard = React.memo(function VehicleCard({
 // ANSICHT 1: HAUPTMENÜ (MAIN MENU)
 // ============================================================================
 
-function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
+function MainMenuView({
+  onNavigate,
+  onOpenBrandGuide,
+  availableBrands,
+  vehicleCount,
+  familyCount,
+  compareCount,
+}) {
   return (
     <div className="min-h-screen flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-12 max-w-6xl mx-auto">
       {/* Hero Header */}
@@ -2942,7 +6974,7 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
             <strong className="text-white">{familyCount}</strong> Modell-Stammbäume
           </span>
           <span className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800/80">
-            <strong className="text-white">1972–2026</strong> Zeitspanne
+            <strong className="text-white">1936–2026</strong> Zeitspanne
           </span>
         </div>
       </div>
@@ -3007,7 +7039,48 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
           </div>
         </button>
 
-        {/* Kachel 3: Silhouetten-Quiz (Coming Soon) */}
+        {/* Kachel 3: Marken-Namensgebung & Modell-Systematik */}
+        <button
+          type="button"
+          onClick={() => onOpenBrandGuide(availableBrands[0] || 'BMW')}
+          className="group relative md:col-span-2 text-left bg-slate-900 rounded-3xl p-7 sm:p-8 border border-slate-800 hover:border-sky-400/60 active:scale-[0.99] transition-[border-color,transform,opacity] duration-150 ease-out overflow-hidden cursor-pointer"
+        >
+          <div className="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform duration-150 ease-out shrink-0">
+                  <BookOpen className="w-6 h-6 sm:w-7 sm:h-7" />
+                </div>
+                <span className="px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 text-xs font-bold">
+                  {availableBrands.length} Marken-Guides
+                </span>
+              </div>
+              <h2 className="text-2xl font-bold text-white group-hover:text-sky-300 transition-colors duration-150">
+                Namens-Systematik
+              </h2>
+              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+                Verstehe auf einen Blick, was hinter Kürzeln wie E30, G80, 992 GT3 RS, GTO oder
+                SF90 steckt – inklusive Aufbau-Bausteinen und Insider-Ausnahmen jeder Marke.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {availableBrands.map((brand) => (
+                  <span
+                    key={brand}
+                    className="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-xs font-semibold text-slate-300"
+                  >
+                    {brand}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className={`shrink-0 self-start md:self-center pb-0.5 text-sm font-semibold text-sky-400 ${UNDERLINE_HOVER_CLASS}`}>
+              Guides durchblättern <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-150 ease-out" />
+            </div>
+          </div>
+        </button>
+
+        {/* Kachel 4: Silhouetten-Quiz (Coming Soon) */}
         <div className="relative bg-slate-900/60 rounded-3xl p-7 sm:p-8 border border-slate-800/70 overflow-hidden select-none">
           <div className="flex items-center justify-between mb-6">
             <div className="w-14 h-14 rounded-2xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-500">
@@ -3054,7 +7127,7 @@ function MainMenuView({ onNavigate, vehicleCount, familyCount, compareCount }) {
 }
 
 // ============================================================================
-// ANSICHT 2: FAHRZEUG-LEXIKON (MIT 24ER-PAGINATION & SCROLL-TO-TOP)
+// ANSICHT 2: FAHRZEUG-LEXIKON (MIT 2-SPALTEN-MOBILE, 24ER-PAGINATION & TOP-BTN)
 // ============================================================================
 
 function EncyclopediaView({
@@ -3063,6 +7136,7 @@ function EncyclopediaView({
   compareIds,
   onOpenDetail,
   onOpenLightbox,
+  onOpenBrandGuide,
   onToggleCompare,
   onGoToCompare,
 }) {
@@ -3073,6 +7147,7 @@ function EncyclopediaView({
   const [sortBy, setSortBy] = useState('year-asc');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const loadMoreRef = useRef(null);
 
   const brands = useMemo(() => ['Alle', ...new Set(vehicles.map((v) => v.brand))], [vehicles]);
   const epochs = useMemo(
@@ -3168,15 +7243,32 @@ function EncyclopediaView({
     [filteredVehicles, visibleCount]
   );
 
-  const remainingCount = Math.max(0, filteredVehicles.length - visibleVehicles.length);
+  // Automatisches Nachladen nach unten (+24) über einfachen IntersectionObserver
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || visibleCount >= filteredVehicles.length) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => prev + 24);
+        }
+      },
+      { rootMargin: '300px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredVehicles.length]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20">
       {/* Titel & Vergleichs-Hinweis */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Fahrzeug-Lexikon</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Fahrzeug-Lexikon</h1>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Klicke auf eine Karte für technische Daten & Stammbaum, oder nutze das Zoom- &
             Vergleichs-Symbol.
           </p>
@@ -3195,8 +7287,8 @@ function EncyclopediaView({
       </div>
 
       {/* Such- & Filterleiste */}
-      <div className="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800/80 mb-8 space-y-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div className="bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-800/80 mb-6 sm:mb-8 space-y-3.5 sm:space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3">
           {/* Suche */}
           <div className="lg:col-span-4 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -3278,25 +7370,38 @@ function EncyclopediaView({
               aria-label="Sortierung wählen"
               className="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-sky-400/60 cursor-pointer"
             >
-              <option value="year-asc">Baujahr: Älteste</option>
-              <option value="year-desc">Baujahr: Neueste</option>
-              <option value="hp-desc">Leistung: Höchste PS</option>
-              <option value="accel-asc">0–100 km/h: Schnellste</option>
-              <option value="vmax-desc">Vmax: Höchste</option>
-              <option value="weight-asc">Gewicht: Leichteste</option>
-              <option value="name-asc">Name: A–Z</option>
+              <option value="year-asc">Baujahr (älteste)</option>
+              <option value="year-desc">Baujahr (neueste)</option>
+              <option value="hp-desc">Leistung (höchste)</option>
+              <option value="accel-asc">0–100 km/h (schnellste)</option>
+              <option value="vmax-desc">Vmax (höchste)</option>
+              <option value="weight-asc">Gewicht (leichteste)</option>
+              <option value="name-asc">Name (A–Z)</option>
             </select>
             <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
-        {/* Ergebniszähler & Reset */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
-          <span>
-            <strong className="text-white">{visibleVehicles.length}</strong> von{' '}
-            <strong className="text-slate-200">{filteredVehicles.length}</strong> Treffern
-            angezeigt (Archiv: {vehicles.length})
-          </span>
+        {/* Ergebniszähler, Marken-Guide-Hinweis & Reset */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-slate-400 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span>
+              <strong className="text-white">{visibleVehicles.length}</strong> von{' '}
+              <strong className="text-slate-200">{filteredVehicles.length}</strong> Treffern
+              angezeigt (Archiv: {vehicles.length})
+            </span>
+
+            {selectedBrand !== 'Alle' && (
+              <button
+                type="button"
+                onClick={() => onOpenBrandGuide(selectedBrand)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 hover:border-sky-400/60 text-sky-300 text-xs font-semibold transition-[border-color,background-color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <span>So funktioniert die Namensgebung bei {selectedBrand}</span>
+              </button>
+            )}
+          </div>
           {hasActiveFilters && (
             <button
               type="button"
@@ -3310,7 +7415,7 @@ function EncyclopediaView({
         </div>
       </div>
 
-      {/* Fahrzeug-Grid (max. 24 pro Batch) */}
+      {/* Fahrzeug-Grid: 2 Spalten auf Smartphones, 2 auf Tablets, 3 auf Desktop */}
       {filteredVehicles.length === 0 ? (
         <div className="bg-slate-900 rounded-2xl p-12 text-center border border-slate-800">
           <Car className="w-10 h-10 text-slate-600 mx-auto mb-3" />
@@ -3328,7 +7433,7 @@ function EncyclopediaView({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {visibleVehicles.map((vehicle) => (
               <VehicleCard
                 key={vehicle.id}
@@ -3337,24 +7442,17 @@ function EncyclopediaView({
                 isInCompare={compareIds.includes(vehicle.id)}
                 onOpenDetail={onOpenDetail}
                 onOpenLightbox={onOpenLightbox}
+                onOpenBrandGuide={onOpenBrandGuide}
                 onToggleCompare={onToggleCompare}
               />
             ))}
           </div>
 
-          {/* Pagination-Footer: „Mehr laden“ & „Nach oben“ */}
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-            {remainingCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Mehr laden (+{Math.min(PAGE_SIZE, remainingCount)} von {remainingCount} weiteren)
-              </button>
-            )}
+          {/* Unsichtbarer Sentinel für automatisches Nachladen nach unten */}
+          <div ref={loadMoreRef} className="h-10" />
 
+          {/* „Nach oben“-Button unterhalb der Liste */}
+          <div className="mt-4 flex items-center justify-center">
             <button
               type="button"
               onClick={scrollToTop}
@@ -3512,7 +7610,7 @@ function CompareView({
         </button>
       </div>
 
-      {/* Fahrzeug-Auswahlkarten (Side-by-Side, schnelle 900px-Thumbnails & snappy Border-Hover) */}
+      {/* Fahrzeug-Auswahlkarten (Side-by-Side) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {[
           { side: 'Links', car: leftCar, onChange: onChangeLeft, accent: 'cyan' },
@@ -3549,23 +7647,23 @@ function CompareView({
               </div>
             </div>
 
-            {/* Bild nahtlos in bg-slate-900 mit festem aspect-[16/10] */}
+            {/* Randloses 16:10-Bild mit nahtlosem dunklem Gradienten */}
             <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
               <CarImage vehicle={car} imageInfo={imageMap[car.id]} quality="card" />
-              <div className="absolute inset-x-0 -bottom-0.5 h-20 bg-gradient-to-t from-slate-900 via-slate-900/45 to-transparent pointer-events-none" />
+              <div className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-24 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
               <button
                 type="button"
                 onClick={() => onOpenLightbox(car)}
                 title="In Lightbox vergrößern"
                 aria-label={`${car.fullName} vergrößern`}
-                className="absolute top-3 right-3 p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
+                className="absolute top-3 right-3 p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
             </div>
 
             {/* Kurzinfo – -mt-px & z-10 gegen Subpixel-Linien */}
-            <div className="relative z-10 -mt-px px-5 pb-5 pt-1 flex items-center justify-between gap-3 bg-slate-900">
+            <div className="relative z-10 -mt-px px-5 pb-5 pt-2 flex items-center justify-between gap-3 bg-slate-900">
               <div className="min-w-0">
                 <h2 className="text-lg font-bold text-white truncate">{car.fullName}</h2>
                 <p className="text-xs text-slate-400 truncate">
@@ -3706,17 +7804,35 @@ export default function App() {
   const [view, setView] = useState('menu'); // 'menu' | 'encyclopedia' | 'compare'
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [lightboxVehicle, setLightboxVehicle] = useState(null);
+  const [brandGuideBrand, setBrandGuideBrand] = useState(null);
 
   // Zustand für den Side-by-Side Vergleich (Standard: E30 M3 vs. 911 Carrera RS 2.7)
   const [compareIds, setCompareIds] = useState(['bmw-m3-e30', 'porsche-911-rs-27']);
 
-  // Intelligente Bild-Aufteilung: 900px-Thumbnails für Karten, HD-Original für Detail/Lightbox
+  // Kuratierter Bild-Resolver: 900px-Thumbnails für Karten, HD-Original für Detail/Lightbox
   const imageMap = useVehicleImages(VEHICLES);
 
   const familyCount = useMemo(
     () => new Set(VEHICLES.map((v) => v.family)).size,
     []
   );
+
+  // Dynamische Markenliste & Fahrzeuganzahl je Marke (automatisch bereit für neue Marken)
+  const availableBrands = useMemo(
+    () =>
+      Array.from(
+        new Set([...Object.keys(BRAND_NAMING_GUIDES), ...VEHICLES.map((v) => v.brand)])
+      ),
+    []
+  );
+
+  const brandVehicleCounts = useMemo(() => {
+    const counts = {};
+    VEHICLES.forEach((v) => {
+      counts[v.brand] = (counts[v.brand] || 0) + 1;
+    });
+    return counts;
+  }, []);
 
   // Stabile Callbacks für optimale React.memo-Performance im Grid
   const handleToggleCompare = useCallback((id) => {
@@ -3734,25 +7850,30 @@ export default function App() {
   const handleGoToCompare = useCallback(() => setView('compare'), []);
   const handleCloseDetail = useCallback(() => setSelectedVehicle(null), []);
   const handleCloseLightbox = useCallback(() => setLightboxVehicle(null), []);
+  const handleOpenBrandGuide = useCallback((brand) => setBrandGuideBrand(brand), []);
+  const handleCloseBrandGuide = useCallback(() => setBrandGuideBrand(null), []);
 
   const leftCompareId = compareIds[0] || VEHICLES[0].id;
   const rightCompareId =
-    compareIds[1] || (leftCompareId === VEHICLES[0].id ? VEHICLES[3].id : VEHICLES[0].id);
+    compareIds[1] ||
+    (VEHICLES.find((v) => v.id !== leftCompareId) || VEHICLES[1]).id;
 
-  const handleSetLeftCompare = useCallback(
-    (id) => setCompareIds([id, rightCompareId]),
-    [rightCompareId]
-  );
+  const handleSetLeftCompare = useCallback((id) => {
+    setCompareIds((prev) => [id, prev[1] || VEHICLES[1].id]);
+  }, []);
 
-  const handleSetRightCompare = useCallback(
-    (id) => setCompareIds([leftCompareId, id]),
-    [leftCompareId]
-  );
+  const handleSetRightCompare = useCallback((id) => {
+    setCompareIds((prev) => [prev[0] || VEHICLES[0].id, id]);
+  }, []);
 
-  const handleSwapCompare = useCallback(
-    () => setCompareIds([rightCompareId, leftCompareId]),
-    [leftCompareId, rightCompareId]
-  );
+  const handleSwapCompare = useCallback(() => {
+    setCompareIds((prev) => {
+      const left = prev[0] || VEHICLES[0].id;
+      const right =
+        prev[1] || (VEHICLES.find((v) => v.id !== left) || VEHICLES[1]).id;
+      return [right, left];
+    });
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
@@ -3860,6 +7981,8 @@ export default function App() {
         {view === 'menu' && (
           <MainMenuView
             onNavigate={setView}
+            onOpenBrandGuide={handleOpenBrandGuide}
+            availableBrands={availableBrands}
             vehicleCount={VEHICLES.length}
             familyCount={familyCount}
             compareCount={compareIds.length}
@@ -3873,6 +7996,7 @@ export default function App() {
             compareIds={compareIds}
             onOpenDetail={setSelectedVehicle}
             onOpenLightbox={setLightboxVehicle}
+            onOpenBrandGuide={handleOpenBrandGuide}
             onToggleCompare={handleToggleCompare}
             onGoToCompare={handleGoToCompare}
           />
@@ -3900,10 +8024,23 @@ export default function App() {
           allVehicles={VEHICLES}
           imageMap={imageMap}
           compareIds={compareIds}
+          isTopModal={!brandGuideBrand && !lightboxVehicle}
           onClose={handleCloseDetail}
           onSelectVehicle={setSelectedVehicle}
           onOpenLightbox={setLightboxVehicle}
+          onOpenBrandGuide={handleOpenBrandGuide}
           onToggleCompare={handleToggleCompare}
+        />
+      )}
+
+      {/* Marken-Namensgebung & Modell-Systematik Modal (über dem Detail-Modal) */}
+      {brandGuideBrand && (
+        <BrandNamingModal
+          activeBrand={brandGuideBrand}
+          availableBrands={availableBrands}
+          brandVehicleCounts={brandVehicleCounts}
+          onSelectBrand={setBrandGuideBrand}
+          onClose={handleCloseBrandGuide}
         />
       )}
 
