@@ -42027,144 +42027,491 @@ const upscaleWikiThumb = (thumbUrl, targetWidth = CARD_THUMB_WIDTH) => {
 // CUSTOM HOOK: WIKIPEDIA REST SUMMARY API + VERIFIZIERTE FRONT-THREE-QUARTER BILDER
 // ============================================================================
 
-function useVehicleImages(vehicles) {
+// ============================================================================
+// CUSTOM HOOK: SCHNELLER WIKIPEDIA-BILDERLADER
+// (localStorage-Cache, Live-Priorisierung, 800px-Thumbnails, 6 Worker & Preload)
+// ============================================================================
+
+const IMG_CACHE_KEY = 'motorvault_img_cache_v1';
+const THUMB_WIDTH_800 = 800;
+const WORKER_COUNT = 6;
+
+// Skaliert Wikimedia-Thumbnail-URLs gezielt auf schnelle, scharfe 800px Breite
+const to800pxThumb = (url) => {
+  if (!url) return null;
+  if (/\/\d+px-/.test(url)) {
+    return url.replace(/\/\d+px-/, `/${THUMB_WIDTH_800}px-`);
+  }
+  return url;
+};
+
+// Liest den persistenten Bild-Cache geschützt aus localStorage
+const readImageCache = () => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return { summary: {}, commons: {} };
+    }
+    const raw = window.localStorage.getItem(IMG_CACHE_KEY);
+    if (!raw) return { summary: {}, commons: {} };
+    const parsed = JSON.parse(raw);
+    return {
+      summary: parsed && typeof parsed.summary === 'object' && parsed.summary ? parsed.summary : {},
+      commons: parsed && typeof parsed.commons === 'object' && parsed.commons ? parsed.commons : {},
+    };
+  } catch {
+    return { summary: {}, commons: {} };
+  }
+};
+
+// Speichert neu aufgelöste Bild-URLs gebündelt in localStorage (mit try/catch)
+const writeImageCache = (summaryMap, commonsMap) => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(
+      IMG_CACHE_KEY,
+      JSON.stringify({ summary: summaryMap, commons: commonsMap })
+    );
+  } catch {
+    // Ignoriere Quota-/Privacy-Mode-Fehler still, damit die App nie abbricht
+  }
+};
+
+// Ermittelt die optimale 800px-URL + Fallback für ein Fahrzeug aus dem aktuellen Cache
+const resolveVehicleImageEntry = (vehicle, summaryMap, commonsMap) => {
+  const summaryImg = vehicle?.wikiTitle ? summaryMap[vehicle.wikiTitle] : null;
+  const directPrimary = vehicle?.wikiFile ? commonsMap[vehicle.wikiFile] : null;
+  const directFallback = vehicle?.wikiFallbackFile ? commonsMap[vehicle.wikiFallbackFile] : null;
+
+  const defaultCard = buildSpecialFilePathUrl(vehicle.wikiFile, THUMB_WIDTH_800);
+  const defaultFallback = buildSpecialFilePathUrl(vehicle.wikiFallbackFile, THUMB_WIDTH_800);
+
+  let chosen = null;
+  let backup = null;
+
+  if (vehicle.preferWikiSummary && summaryImg) {
+    chosen = summaryImg;
+    backup = directPrimary || directFallback;
+  } else if (directPrimary) {
+    chosen = directPrimary;
+    backup = directFallback || summaryImg;
+  } else if (directFallback) {
+    chosen = directFallback;
+    backup = summaryImg;
+  } else if (summaryImg) {
+    chosen = summaryImg;
+    backup = null;
+  }
+
+  if (chosen) {
+    // 800px-Thumbnail für Karten & Datenblatt; Originalbild dient als sauberer Fallback
+    const fast800 = chosen.card || chosen.original;
+    const backupUrl = backup?.card || chosen.original || backup?.original || defaultFallback;
+    return {
+      cardUrl: fast800,
+      hdUrl: fast800,
+      fallbackCardUrl: backupUrl,
+      fallbackHdUrl: chosen.original || backupUrl,
+      loadedFromApi: true,
+    };
+  }
+
+  return {
+    cardUrl: defaultCard,
+    hdUrl: defaultCard,
+    fallbackCardUrl: defaultFallback,
+    fallbackHdUrl: defaultFallback,
+    loadedFromApi: false,
+  };
+};
+
+function useVehicleImages(vehicles, priorityOptions = {}) {
+  const {
+    searchQuery = '',
+    selectedVehicle = null,
+    selectedCar = null,
+    lightboxVehicle = null,
+    compareIds = [],
+    filteredVehicles = null,
+  } = priorityOptions || {};
+
+  // Aktives Datenblatt-Fahrzeug (unterstützt sowohl selectedVehicle als auch selectedCar)
+  const activeDetailCar = selectedVehicle || selectedCar || null;
+
+  // Persistenter Cache im Speicher (einmalig synchron aus localStorage geladen)
+  const initialCacheRef = useRef(null);
+  if (initialCacheRef.current === null) {
+    initialCacheRef.current = readImageCache();
+  }
+
+  const summaryCacheRef = useRef({ ...initialCacheRef.current.summary });
+  const commonsCacheRef = useRef({ ...initialCacheRef.current.commons });
+
+  // Initialer State enthält sofort alle bereits in localStorage gecachten Fahrzeuge (0 ms Wartezeit)
   const [imageMap, setImageMap] = useState(() => {
     const initial = {};
     vehicles.forEach((v) => {
-      initial[v.id] = {
-        cardUrl: buildSpecialFilePathUrl(v.wikiFile, CARD_THUMB_WIDTH),
-        hdUrl: buildSpecialFilePathUrl(v.wikiFile, 2000),
-        fallbackCardUrl: buildSpecialFilePathUrl(v.wikiFallbackFile, CARD_THUMB_WIDTH),
-        fallbackHdUrl: buildSpecialFilePathUrl(v.wikiFallbackFile, 2000),
-        loadedFromApi: false,
-      };
+      initial[v.id] = resolveVehicleImageEntry(
+        v,
+        summaryCacheRef.current,
+        commonsCacheRef.current
+      );
     });
     return initial;
   });
 
-  useEffect(() => {
-    let isMounted = true;
+  // Toleranter Suchindex für schnelle Priorisierung der ersten 24 Suchtreffer
+  const searchIndex = useMemo(() => {
+    const safeNorm = (val) =>
+      typeof normalizeSearch === 'function'
+        ? normalizeSearch(val)
+        : String(val || '')
+            .toLowerCase()
+            .replace(/[-–—/._"'„“\s]+/g, '');
 
-    const fetchAllVehicleImages = async () => {
-      const wikiSummaryMap = {};
-      const commonsTitleToInfo = {};
+    return vehicles.map((v) => {
+      const combined = [
+        v.fullName,
+        v.brand,
+        v.model,
+        v.generation,
+        v.epoch,
+        v.years,
+        v.startYear,
+        v.subtitle,
+        v.family,
+        v.specs?.engine,
+        v.specs?.engineCode,
+        v.specs?.designer,
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return {
+        vehicle: v,
+        raw: combined.toLowerCase(),
+        normalized: safeNorm(combined),
+      };
+    });
+  }, [vehicles]);
 
-      // 1) Kuratierte Front-/Schräg-vorne-Hauptbilder über die offizielle Wikipedia REST Summary API
-      const uniqueWikiTitles = Array.from(
-        new Set(vehicles.map((v) => v.wikiTitle).filter(Boolean))
-      );
+  // Prioritätsliste: offenes Datenblatt + Lightbox + Vergleich + erste 24 Such-/Lexikon-Treffer
+  const priorityVehicles = useMemo(() => {
+    const ordered = [];
+    const seenIds = new Set();
+    const pushUnique = (car) => {
+      if (car && car.id && !seenIds.has(car.id)) {
+        seenIds.add(car.id);
+        ordered.push(car);
+      }
+    };
 
-      await Promise.all(
-        uniqueWikiTitles.map(async (title) => {
+    // 1. Höchste Priorität: Geöffnetes Datenblatt (+ Vorgänger/Nachfolger) & Lightbox
+    pushUnique(lightboxVehicle);
+    pushUnique(activeDetailCar);
+    if (activeDetailCar) {
+      if (activeDetailCar.predecessorId) {
+        pushUnique(vehicles.find((v) => v.id === activeDetailCar.predecessorId));
+      }
+      if (activeDetailCar.successorId) {
+        pushUnique(vehicles.find((v) => v.id === activeDetailCar.successorId));
+      }
+    }
+
+    // 2. Direkter Vergleich (Links & Rechts)
+    if (Array.isArray(compareIds)) {
+      compareIds.forEach((id) => {
+        pushUnique(vehicles.find((v) => v.id === id));
+      });
+    }
+
+    // 3. Erste 24 Fahrzeuge aus filteredVehicles (oder live gefiltert nach searchQuery)
+    if (Array.isArray(filteredVehicles) && filteredVehicles.length > 0) {
+      filteredVehicles.slice(0, 24).forEach(pushUnique);
+    } else {
+      const q = String(searchQuery || '').trim().toLowerCase();
+      if (q) {
+        const safeNorm = (val) =>
+          typeof normalizeSearch === 'function'
+            ? normalizeSearch(val)
+            : String(val || '')
+                .toLowerCase()
+                .replace(/[-–—/._"'„“\s]+/g, '');
+        const normQ = safeNorm(q);
+        const tokens = q.split(/\s+/).filter(Boolean);
+
+        const matches = searchIndex
+          .filter((entry) => {
+            const matchesFull = normQ.length > 0 && entry.normalized.includes(normQ);
+            const matchesTokens =
+              tokens.length > 0 &&
+              tokens.every((token) => {
+                if (entry.raw.includes(token)) return true;
+                const nt = safeNorm(token);
+                return nt.length > 0 && entry.normalized.includes(nt);
+              });
+            return matchesFull || matchesTokens;
+          })
+          .map((entry) => entry.vehicle)
+          .sort((a, b) => (a.startYear || 0) - (b.startYear || 0));
+
+        matches.slice(0, 24).forEach(pushUnique);
+      } else {
+        [...vehicles]
+          .sort((a, b) => (a.startYear || 0) - (b.startYear || 0))
+          .slice(0, 24)
+          .forEach(pushUnique);
+      }
+    }
+
+    return ordered;
+  }, [vehicles, searchIndex, searchQuery, activeDetailCar, lightboxVehicle, compareIds, filteredVehicles]);
+
+  // Refs für den 6-Worker-Pool, Preload-Deduplizierung und gebündelte State-/Cache-Flushes
+  const isMountedRef = useRef(true);
+  const summaryQueueRef = useRef([]);
+  const summaryInFlightRef = useRef(new Set());
+  const summaryCompletedRef = useRef(new Set(Object.keys(summaryCacheRef.current)));
+  const commonsCompletedRef = useRef(new Set(Object.keys(commonsCacheRef.current)));
+  const activeWorkersRef = useRef(0);
+  const preloadedUrlsRef = useRef(new Set());
+  const priorityTitlesRef = useRef(new Set());
+  const priorityVehiclesRef = useRef(priorityVehicles);
+  const dirtyCacheRef = useRef(false);
+  const flushTimerRef = useRef(null);
+
+  priorityVehiclesRef.current = priorityVehicles;
+
+  // Lädt eine 800px-URL per new Image() direkt in den Browser-Cache vor
+  const preloadUrl = (url) => {
+    if (!url || typeof Image === 'undefined' || preloadedUrlsRef.current.has(url)) return;
+    preloadedUrlsRef.current.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  };
+
+  // Lädt alle bereits aufgelösten Prioritätsbilder sofort in den Browser-Cache vor
+  const preloadPriorityCars = () => {
+    priorityVehiclesRef.current.forEach((v) => {
+      const entry = resolveVehicleImageEntry(v, summaryCacheRef.current, commonsCacheRef.current);
+      if (entry.loadedFromApi && entry.cardUrl) {
+        preloadUrl(entry.cardUrl);
+      }
+    });
+  };
+
+  // Übernimmt neu geladene URLs gebündelt in imageMap (nur geänderte Objekte) + localStorage
+  const flushStateAndCache = () => {
+    if (flushTimerRef.current) {
+      clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
+    if (!isMountedRef.current) return;
+
+    if (dirtyCacheRef.current) {
+      writeImageCache(summaryCacheRef.current, commonsCacheRef.current);
+      dirtyCacheRef.current = false;
+    }
+
+    setImageMap((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      vehicles.forEach((v) => {
+        const resolved = resolveVehicleImageEntry(
+          v,
+          summaryCacheRef.current,
+          commonsCacheRef.current
+        );
+        const cur = prev[v.id];
+        if (
+          !cur ||
+          cur.cardUrl !== resolved.cardUrl ||
+          cur.hdUrl !== resolved.hdUrl ||
+          cur.fallbackCardUrl !== resolved.fallbackCardUrl ||
+          cur.loadedFromApi !== resolved.loadedFromApi
+        ) {
+          next[v.id] = resolved;
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+
+    preloadPriorityCars();
+  };
+
+  const scheduleFlush = (isHighPriority = false) => {
+    const delay = isHighPriority ? 45 : 350;
+    if (isHighPriority && flushTimerRef.current) {
+      clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
+    if (!flushTimerRef.current) {
+      flushTimerRef.current = setTimeout(flushStateAndCache, delay);
+    }
+  };
+
+  // Startet bis zu 6 parallele Worker für die Wikipedia Summary API Warteschlange
+  const startSummaryWorkers = () => {
+    const spawnWorker = async () => {
+      try {
+        while (isMountedRef.current && summaryQueueRef.current.length > 0) {
+          const title = summaryQueueRef.current.shift();
+          if (
+            !title ||
+            summaryCompletedRef.current.has(title) ||
+            summaryInFlightRef.current.has(title)
+          ) {
+            continue;
+          }
+
+          summaryInFlightRef.current.add(title);
           try {
             let res = await fetch(
               `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`
             );
             if (!res.ok && title.includes('/')) {
-              res = await fetch(
-                `https://en.wikipedia.org/api/rest_v1/page/summary/${title}`
-              );
+              res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
             }
-            if (!res.ok) return;
-            const data = await res.json();
-            const original = data?.originalimage?.source || null;
-            const thumb = data?.thumbnail?.source || null;
-            if (original || thumb) {
-              wikiSummaryMap[title] = {
-                card: upscaleWikiThumb(thumb, CARD_THUMB_WIDTH) || original,
-                original: original || thumb,
-              };
-            }
-          } catch (err) {
-            console.warn('Wikipedia Summary Fetch Hinweis:', title, err);
-          }
-        })
-      );
+            if (res.ok) {
+              const data = await res.json();
+              const thumb800 = to800pxThumb(data?.thumbnail?.source);
+              const original = data?.originalimage?.source || data?.thumbnail?.source || null;
+              const card = thumb800 || original;
 
-      // 2) Batch-Abfrage für baureihenspezifische Front-Three-Quarter-Dateien via Wikimedia Commons API
-      const commonsTargets = vehicles.filter((v) => !v.preferWikiSummary);
-      const allTitles = Array.from(
-        new Set(commonsTargets.flatMap((v) => [v.wikiFile, v.wikiFallbackFile]).filter(Boolean))
-      );
-      const chunks = [];
-      for (let i = 0; i < allTitles.length; i += WIKIMEDIA_BATCH_SIZE) {
-        chunks.push(allTitles.slice(i, i + WIKIMEDIA_BATCH_SIZE));
-      }
-
-      await Promise.all(
-        chunks.map(async (chunk) => {
-          try {
-            const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(
-              chunk.join('|')
-            )}&prop=imageinfo&iiprop=url&iiurlwidth=${CARD_THUMB_WIDTH}&format=json&origin=*`;
-
-            const response = await fetch(apiUrl);
-            if (!response.ok) return;
-
-            const data = await response.json();
-            const pages = data?.query?.pages;
-            if (!pages) return;
-
-            Object.values(pages).forEach((page) => {
-              if (!page.missing && page.imageinfo && page.imageinfo[0]) {
-                const info = page.imageinfo[0];
-                commonsTitleToInfo[page.title] = {
-                  card: info.thumburl || info.url,
-                  original: info.url || info.thumburl,
-                };
+              if (card) {
+                summaryCacheRef.current[title] = { card, original: original || card };
+                dirtyCacheRef.current = true;
+                const isPrio = priorityTitlesRef.current.has(title);
+                if (isPrio) preloadUrl(card);
+                scheduleFlush(isPrio);
               }
-            });
-          } catch (chunkErr) {
-            console.warn('Wikimedia Commons Batch-Fetch Hinweis:', chunkErr);
+            }
+          } catch {
+            // Einzelner Fehler darf den Worker nicht stoppen
+          } finally {
+            summaryInFlightRef.current.delete(title);
+            summaryCompletedRef.current.add(title);
           }
-        })
-      );
+        }
+      } finally {
+        activeWorkersRef.current = Math.max(0, activeWorkersRef.current - 1);
+        if (activeWorkersRef.current === 0 && dirtyCacheRef.current) {
+          flushStateAndCache();
+        }
+      }
+    };
 
-      if (!isMounted) return;
+    while (activeWorkersRef.current < WORKER_COUNT && summaryQueueRef.current.length > 0) {
+      activeWorkersRef.current += 1;
+      spawnWorker();
+    }
+  };
 
-      setImageMap((prev) => {
-        const next = { ...prev };
-        vehicles.forEach((v) => {
-          const summaryImg = v.wikiTitle ? wikiSummaryMap[v.wikiTitle] : null;
-          const directPrimary = commonsTitleToInfo[v.wikiFile];
-          const directFallback = commonsTitleToInfo[v.wikiFallbackFile];
+  // Lädt gezielt fehlende Wikimedia-Commons-Dateien (800px) gebündelt nach
+  const fetchCommonsFiles = async (fileTitles, isHighPriority = false) => {
+    const pending = Array.from(new Set(fileTitles.filter(Boolean))).filter(
+      (f) => !commonsCompletedRef.current.has(f)
+    );
+    if (pending.length === 0) return;
 
-          let chosen = null;
-          let backup = null;
+    const batchSize = typeof WIKIMEDIA_BATCH_SIZE === 'number' ? WIKIMEDIA_BATCH_SIZE : 40;
+    for (let i = 0; i < pending.length; i += batchSize) {
+      if (!isMountedRef.current) return;
+      const chunk = pending.slice(i, i + batchSize);
+      chunk.forEach((f) => commonsCompletedRef.current.add(f));
 
-          if (v.preferWikiSummary && summaryImg) {
-            chosen = summaryImg;
-            backup = directPrimary || directFallback;
-          } else if (directPrimary) {
-            chosen = directPrimary;
-            backup = directFallback || summaryImg;
-          } else if (directFallback) {
-            chosen = directFallback;
-            backup = summaryImg;
-          } else if (summaryImg) {
-            chosen = summaryImg;
-            backup = null;
-          }
+      try {
+        const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(
+          chunk.join('|')
+        )}&prop=imageinfo&iiprop=url&iiurlwidth=${THUMB_WIDTH_800}&format=json&origin=*`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const pages = data?.query?.pages;
+        if (!pages) continue;
 
-          if (chosen) {
-            next[v.id] = {
-              cardUrl: chosen.card,
-              hdUrl: chosen.original,
-              fallbackCardUrl: backup?.card || chosen.original || prev[v.id].fallbackCardUrl,
-              fallbackHdUrl: backup?.original || chosen.card || prev[v.id].fallbackHdUrl,
-              loadedFromApi: true,
-            };
+        let foundAny = false;
+        Object.values(pages).forEach((page) => {
+          if (!page.missing && page.imageinfo && page.imageinfo[0]) {
+            const info = page.imageinfo[0];
+            const card = to800pxThumb(info.thumburl) || info.url;
+            const original = info.url || card;
+            if (card) {
+              commonsCacheRef.current[page.title] = { card, original };
+              foundAny = true;
+              if (isHighPriority) preloadUrl(card);
+            }
           }
         });
-        return next;
-      });
-    };
 
-    fetchAllVehicleImages();
+        if (foundAny) {
+          dirtyCacheRef.current = true;
+          scheduleFlush(isHighPriority);
+        }
+      } catch {
+        // Commons-Fallback-Fehler still abfangen
+      }
+    }
+  };
+
+  // Lifecycle-Mount/Unmount-Schutz
+  useEffect(() => {
+    isMountedRef.current = true;
     return () => {
-      isMounted = false;
+      isMountedRef.current = false;
+      if (flushTimerRef.current) {
+        clearTimeout(flushTimerRef.current);
+        flushTimerRef.current = null;
+      }
+      if (dirtyCacheRef.current) {
+        writeImageCache(summaryCacheRef.current, commonsCacheRef.current);
+      }
     };
-  }, [vehicles]);
+  }, []);
+
+  // Haupt-Effect: Priorisiert Suche & Datenblatt sofort an Platz 1 der 6-Worker-Queue
+  useEffect(() => {
+    const prioTitles = Array.from(
+      new Set(priorityVehicles.map((v) => v.wikiTitle).filter(Boolean))
+    );
+    priorityTitlesRef.current = new Set(prioTitles);
+
+    // 1. Sofortiger Browser-Preload für bereits gecachte Prioritäts-Autos
+    preloadPriorityCars();
+
+    // 2. Alle noch ungeladenen Prioritäts-Titel ganz nach vorne (Platz 1) in die Warteschlange schieben
+    const neededPrioTitles = prioTitles.filter(
+      (t) => !summaryCompletedRef.current.has(t) && !summaryInFlightRef.current.has(t)
+    );
+    const allRemainingTitles = Array.from(
+      new Set(vehicles.map((v) => v.wikiTitle).filter(Boolean))
+    ).filter(
+      (t) =>
+        !summaryCompletedRef.current.has(t) &&
+        !summaryInFlightRef.current.has(t) &&
+        !priorityTitlesRef.current.has(t)
+    );
+
+    summaryQueueRef.current = [...neededPrioTitles, ...allRemainingTitles];
+    startSummaryWorkers();
+
+    // 3. Für Fahrzeuge mit baureihenspezifischen Commons-Dateien ebenfalls zuerst Prioritäts-Dateien holen
+    const prioCommonsFiles = priorityVehicles
+      .filter((v) => !v.preferWikiSummary)
+      .flatMap((v) => [v.wikiFile, v.wikiFallbackFile]);
+
+    if (prioCommonsFiles.length > 0) {
+      fetchCommonsFiles(prioCommonsFiles, true);
+    }
+
+    const bgCommonsFiles = vehicles
+      .filter((v) => !v.preferWikiSummary)
+      .flatMap((v) => [v.wikiFile, v.wikiFallbackFile]);
+
+    if (bgCommonsFiles.length > 0) {
+      fetchCommonsFiles(bgCommonsFiles, false);
+    }
+  }, [vehicles, priorityVehicles]);
 
   return imageMap;
 }
@@ -44401,7 +44748,12 @@ export default function App() {
   const [compareIds, setCompareIds] = useState(['bmw-m3-e30', 'porsche-911-rs-27']);
 
   // Kuratierter Bild-Resolver: 900px-Thumbnails für Karten, HD-Original für Detail/Lightbox
-  const imageMap = useVehicleImages(VEHICLES);
+  const imageMap = useVehicleImages(VEHICLES, {
+     searchQuery,
+     selectedVehicle,
+     lightboxVehicle,
+     compareIds,
+   });
 
   const familyCount = useMemo(
     () => new Set(VEHICLES.map((v) => v.family)).size,
