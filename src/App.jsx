@@ -30368,7 +30368,547 @@ function EncyclopediaView({
     </div>
   );
 }
+// ============================================================================
+// SCHRITT 1: SUBKOMPONENTE `CompareCarSelector` EINFÜGEN
+// ============================================================================
+// Einfügeort in `src/App.jsx` (bzw. `MotorVault.jsx`):
+// Direkt ÜBER der bestehenden Zeile `function CompareView({`
+// (alle benötigten Icons `Search`, `X`, `ChevronDown`, `Check` sowie
+// `normalizeSearch` sind bereits in deiner Datei vorhanden – kein neuer Import nötig).
+// ============================================================================
 
+function CompareCarSelector({ vehicles, selectedId, onChange, accent = 'sky', label = 'Fahrzeug' }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+
+  const containerRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const selectedCar = useMemo(
+    () => vehicles.find((v) => v.id === selectedId) || vehicles[0],
+    [vehicles, selectedId]
+  );
+
+  // Vorberechneter toleranter Suchindex (Marke, Modell, Generation, Baujahr, Motorcode)
+  const searchIndex = useMemo(() => {
+    return vehicles.map((v) => {
+      const combined = [
+        v.brand,
+        v.model,
+        v.fullName,
+        v.generation,
+        v.years,
+        v.startYear,
+        v.family,
+        v.specs?.engineCode,
+        v.specs?.engine,
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      return {
+        vehicle: v,
+        raw: combined.toLowerCase(),
+        normalized: normalizeSearch(combined),
+      };
+    });
+  }, [vehicles]);
+
+  // Echtzeit-Filterung (ignoriert Bindestriche, Leerzeichen, Groß-/Kleinschreibung)
+  const filteredVehicles = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return vehicles;
+
+    const normalizedQuery = normalizeSearch(q);
+    const tokens = q.split(/\s+/).filter(Boolean);
+
+    return searchIndex
+      .filter((entry) => {
+        const matchesFull =
+          normalizedQuery.length > 0 && entry.normalized.includes(normalizedQuery);
+        const matchesTokens =
+          tokens.length > 0 &&
+          tokens.every((token) => {
+            if (entry.raw.includes(token)) return true;
+            const normToken = normalizeSearch(token);
+            return normToken.length > 0 && entry.normalized.includes(normToken);
+          });
+        return matchesFull || matchesTokens;
+      })
+      .map((entry) => entry.vehicle);
+  }, [vehicles, searchIndex, query]);
+
+  // Click-Outside schließt das Dropdown sauber
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+        setQuery('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  // Beim Öffnen Suchfeld sofort fokussieren
+  useEffect(() => {
+    if (isOpen) {
+      setHighlightedIndex(0);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+    }
+  }, [isOpen]);
+
+  // Highlight bei neuer Eingabe zurücksetzen
+  useEffect(() => {
+    setHighlightedIndex(0);
+  }, [query]);
+
+  const handleSelect = (carId) => {
+    onChange(carId);
+    setIsOpen(false);
+    setQuery('');
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsOpen(false);
+      setQuery('');
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightedIndex((prev) =>
+        filteredVehicles.length > 0 ? Math.min(prev + 1, filteredVehicles.length - 1) : 0
+      );
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightedIndex((prev) => Math.max(prev - 1, 0));
+      return;
+    }
+    if (e.key === 'Enter' && filteredVehicles[highlightedIndex]) {
+      e.preventDefault();
+      handleSelect(filteredVehicles[highlightedIndex].id);
+    }
+  };
+
+  const accentFocusBorder =
+    accent === 'cyan' ? 'border-cyan-400/60' : 'border-sky-400/60';
+  const accentText = accent === 'cyan' ? 'text-cyan-400' : 'text-sky-400';
+  const accentSelectedRow =
+    accent === 'cyan'
+      ? 'bg-cyan-500/15 text-cyan-200 border-cyan-500/30'
+      : 'bg-sky-500/15 text-sky-200 border-sky-500/30';
+
+  return (
+    <div ref={containerRef} className="relative flex-1 min-w-0">
+      {/* Geschlossener Trigger-Button / Aktive Suchleiste */}
+      {!isOpen ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-haspopup="listbox"
+          aria-expanded={false}
+          aria-label={`${label}-Fahrzeug auswählen`}
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#0B0F19] border border-white/10 hover:border-sky-400/50 text-left text-sm font-semibold text-white transition-[border-color,background-color] duration-150 ease-out cursor-pointer"
+        >
+          <span className="truncate">
+            {selectedCar.fullName}{' '}
+            <span className="font-mono text-xs font-normal text-slate-400">
+              ({selectedCar.years})
+            </span>
+          </span>
+          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+        </button>
+      ) : (
+        <div
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B0F19] border ${accentFocusBorder} transition-[border-color] duration-150 ease-out`}
+        >
+          <Search className={`w-4 h-4 ${accentText} shrink-0`} />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Suche z. B. c63, w124, 300sl, e30, 992..."
+            aria-label={`${label}-Fahrzeug suchen`}
+            className="w-full min-w-0 bg-transparent text-sm font-medium text-white placeholder-slate-500 focus:outline-none"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              aria-label="Suchfeld leeren"
+              className="p-0.5 rounded-md text-slate-400 hover:text-white transition-colors duration-150 cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setQuery('');
+              }}
+              aria-label="Auswahl schließen"
+              className="p-0.5 rounded-md text-slate-400 hover:text-white transition-colors duration-150 cursor-pointer shrink-0"
+            >
+              <ChevronDown className="w-4 h-4 rotate-180" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Ausklappbare Trefferliste */}
+      {isOpen && (
+        <div
+          role="listbox"
+          aria-label={`${label}-Fahrzeugliste`}
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-[#0B0F19] border border-white/10 shadow-2xl overflow-hidden"
+        >
+          {/* Kompakte Treffer-Info */}
+          <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/60">
+            <span>
+              <strong className="text-slate-200">{filteredVehicles.length}</strong>{' '}
+              {filteredVehicles.length === 1 ? 'Fahrzeug' : 'Fahrzeuge'}
+              {query.trim() ? ` für „${query.trim()}“` : ' verfügbar'}
+            </span>
+            <span className="font-mono text-[10px] text-slate-500">ESC zum Schließen</span>
+          </div>
+
+          {/* Scrollbare Liste (Custom-Scrollbar, max. 280px) */}
+          <div className="max-h-[280px] overflow-y-auto overscroll-contain p-1.5 space-y-0.5">
+            {filteredVehicles.length === 0 ? (
+              <div className="px-3 py-6 text-center text-xs text-slate-400">
+                Keine Fahrzeuge für <span className="text-slate-200 font-semibold">„{query}“</span> gefunden.
+              </div>
+            ) : (
+              filteredVehicles.map((v, idx) => {
+                const isSelected = v.id === selectedCar.id;
+                const isHighlighted = idx === highlightedIndex;
+
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelect(v.id)}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
+                    className={`w-full text-left px-3 py-2 rounded-xl border transition-[background-color,border-color,color] duration-150 ease-out flex items-center justify-between gap-2.5 cursor-pointer ${
+                      isSelected
+                        ? accentSelectedRow
+                        : isHighlighted
+                        ? 'bg-slate-800/80 border-white/10 text-white'
+                        : 'bg-transparent border-transparent text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs sm:text-sm font-semibold truncate text-white">
+                        {v.fullName}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <span className={accentText}>{v.brand}</span>
+                        {' · '}
+                        {v.generation}
+                        {v.specs?.engineCode ? ` · ${v.specs.engineCode}` : ''}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {v.years}
+                      </span>
+                      {isSelected && <Check className={`w-4 h-4 ${accentText}`} />}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CompareCarSelector({ vehicles, selectedId, onChange, accent = 'sky', label = 'Fahrzeug' }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+
+  const containerRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const selectedCar = useMemo(
+    () => vehicles.find((v) => v.id === selectedId) || vehicles[0],
+    [vehicles, selectedId]
+  );
+
+  const searchIndex = useMemo(() => {
+    return vehicles.map((v) => {
+      const combined = [
+        v.brand,
+        v.model,
+        v.fullName,
+        v.generation,
+        v.years,
+        v.startYear,
+        v.family,
+        v.specs?.engineCode,
+        v.specs?.engine,
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      return {
+        vehicle: v,
+        raw: combined.toLowerCase(),
+        normalized: normalizeSearch(combined),
+      };
+    });
+  }, [vehicles]);
+
+  const filteredVehicles = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return vehicles;
+
+    const normalizedQuery = normalizeSearch(q);
+    const tokens = q.split(/\s+/).filter(Boolean);
+
+    return searchIndex
+      .filter((entry) => {
+        const matchesFull =
+          normalizedQuery.length > 0 && entry.normalized.includes(normalizedQuery);
+        const matchesTokens =
+          tokens.length > 0 &&
+          tokens.every((token) => {
+            if (entry.raw.includes(token)) return true;
+            const normToken = normalizeSearch(token);
+            return normToken.length > 0 && entry.normalized.includes(normToken);
+          });
+        return matchesFull || matchesTokens;
+      })
+      .map((entry) => entry.vehicle);
+  }, [vehicles, searchIndex, query]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+        setQuery('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setHighlightedIndex(0);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    setHighlightedIndex(0);
+  }, [query]);
+
+  const handleSelect = (carId) => {
+    onChange(carId);
+    setIsOpen(false);
+    setQuery('');
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsOpen(false);
+      setQuery('');
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightedIndex((prev) =>
+        filteredVehicles.length > 0 ? Math.min(prev + 1, filteredVehicles.length - 1) : 0
+      );
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightedIndex((prev) => Math.max(prev - 1, 0));
+      return;
+    }
+    if (e.key === 'Enter' && filteredVehicles[highlightedIndex]) {
+      e.preventDefault();
+      handleSelect(filteredVehicles[highlightedIndex].id);
+    }
+  };
+
+  const accentFocusBorder =
+    accent === 'cyan' ? 'border-cyan-400/60' : 'border-sky-400/60';
+  const accentText = accent === 'cyan' ? 'text-cyan-400' : 'text-sky-400';
+  const accentSelectedRow =
+    accent === 'cyan'
+      ? 'bg-cyan-500/15 text-cyan-200 border-cyan-500/30'
+      : 'bg-sky-500/15 text-sky-200 border-sky-500/30';
+
+  return (
+    <div ref={containerRef} className="relative flex-1 min-w-0">
+      {!isOpen ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-haspopup="listbox"
+          aria-expanded={false}
+          aria-label={`${label}-Fahrzeug auswählen`}
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#0B0F19] border border-white/10 hover:border-sky-400/50 text-left text-sm font-semibold text-white transition-[border-color,background-color] duration-150 ease-out cursor-pointer"
+        >
+          <span className="truncate">
+            {selectedCar.fullName}{' '}
+            <span className="font-mono text-xs font-normal text-slate-400">
+              ({selectedCar.years})
+            </span>
+          </span>
+          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+        </button>
+      ) : (
+        <div
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B0F19] border ${accentFocusBorder} transition-[border-color] duration-150 ease-out`}
+        >
+          <Search className={`w-4 h-4 ${accentText} shrink-0`} />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Suche z. B. c63, w124, 300sl, e30, 992..."
+            aria-label={`${label}-Fahrzeug suchen`}
+            className="w-full min-w-0 bg-transparent text-sm font-medium text-white placeholder-slate-500 focus:outline-none"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              aria-label="Suchfeld leeren"
+              className="p-0.5 rounded-md text-slate-400 hover:text-white transition-colors duration-150 cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setQuery('');
+              }}
+              aria-label="Auswahl schließen"
+              className="p-0.5 rounded-md text-slate-400 hover:text-white transition-colors duration-150 cursor-pointer shrink-0"
+            >
+              <ChevronDown className="w-4 h-4 rotate-180" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {isOpen && (
+        <div
+          role="listbox"
+          aria-label={`${label}-Fahrzeugliste`}
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-[#0B0F19] border border-white/10 shadow-2xl overflow-hidden"
+        >
+          <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/60">
+            <span>
+              <strong className="text-slate-200">{filteredVehicles.length}</strong>{' '}
+              {filteredVehicles.length === 1 ? 'Fahrzeug' : 'Fahrzeuge'}
+              {query.trim() ? ` für „${query.trim()}“` : ' verfügbar'}
+            </span>
+            <span className="font-mono text-[10px] text-slate-500">ESC zum Schließen</span>
+          </div>
+
+          <div className="max-h-[280px] overflow-y-auto overscroll-contain p-1.5 space-y-0.5">
+            {filteredVehicles.length === 0 ? (
+              <div className="px-3 py-6 text-center text-xs text-slate-400">
+                Keine Fahrzeuge für <span className="text-slate-200 font-semibold">„{query}“</span> gefunden.
+              </div>
+            ) : (
+              filteredVehicles.map((v, idx) => {
+                const isSelected = v.id === selectedCar.id;
+                const isHighlighted = idx === highlightedIndex;
+
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelect(v.id)}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
+                    className={`w-full text-left px-3 py-2 rounded-xl border transition-[background-color,border-color,color] duration-150 ease-out flex items-center justify-between gap-2.5 cursor-pointer ${
+                      isSelected
+                        ? accentSelectedRow
+                        : isHighlighted
+                        ? 'bg-slate-800/80 border-white/10 text-white'
+                        : 'bg-transparent border-transparent text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs sm:text-sm font-semibold truncate text-white">
+                        {v.fullName}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <span className={accentText}>{v.brand}</span>
+                        {' · '}
+                        {v.generation}
+                        {v.specs?.engineCode ? ` · ${v.specs.engineCode}` : ''}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {v.years}
+                      </span>
+                      {isSelected && <Check className={`w-4 h-4 ${accentText}`} />}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 // ============================================================================
 // ANSICHT 3: SIDE-BY-SIDE FAHRZEUGVERGLEICH
 // ============================================================================
@@ -30507,10 +31047,10 @@ function CompareView({
         ].map(({ side, car, onChange, accent }) => (
           <div
             key={side}
-            className="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out"
+            className="group bg-slate-900 rounded-2xl border border-slate-800/80 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out"
           >
             {/* Dropdown oben */}
-            <div className="p-4 bg-slate-900 flex items-center gap-3">
+            <div className="relative z-20 p-4 bg-slate-900 rounded-t-2xl flex items-center gap-3">
               <span
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider shrink-0 ${
                   accent === 'cyan'
@@ -30520,20 +31060,13 @@ function CompareView({
               >
                 {side}
               </span>
-              <div className="relative flex-1 min-w-0">
-                <select
-                  value={car.id}
-                  onChange={(e) => onChange(e.target.value)}
-                  className="w-full appearance-none px-3.5 py-2 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-sky-400/60 cursor-pointer truncate"
-                >
-                  {vehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.fullName} ({v.years})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+             <CompareCarSelector
+                vehicles={vehicles}
+                selectedId={car.id}
+                onChange={onChange}
+                accent={accent}
+                label={side}
+              />
             </div>
 
             {/* Randloses 16:10-Bild mit nahtlosem dunklem Gradienten */}
