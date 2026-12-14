@@ -42042,12 +42042,11 @@ const upscaleWikiThumb = (thumbUrl, targetWidth = CARD_THUMB_WIDTH) => {
   return thumbUrl;
 };
 
-const IMG_CACHE_KEY = 'motorvault_img_cache_v2';
-const WORKER_COUNT = 3;
-const REQUEST_DELAY_MS = 80;
-const VISIBLE_PRIORITY_LIMIT = 30;
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const IMG_CACHE_KEY = 'motorvault_img_cache_v3';
+const BATCH_SIZE = 20;
+const VISIBLE_IMMEDIATE_LIMIT = 24;
+const BACKGROUND_BATCH_DELAY_MS = 350;
+const MAX_CONCURRENT_IMMEDIATE_BATCHES = 2;
 
 const readImageCache = () => {
   try {
@@ -42068,31 +42067,18 @@ const writeImageCache = (cacheObj) => {
   }
 };
 
-const isRearOrInteriorUrl = (url = '') => {
-  const lower = url.toLowerCase();
-  return (
-    lower.includes('rear') ||
-    lower.includes('heck') ||
-    lower.includes('interior') ||
-    lower.includes('innenraum') ||
-    lower.includes('cockpit') ||
-    lower.includes('dashboard') ||
-    lower.includes('engine') ||
-    lower.includes('motor')
-  );
-};
+const normalizeWikiKey = (title = '') => String(title).trim().replace(/_/g, ' ').toLowerCase();
 
-const pickCleanWikiImage = (data) => {
-  if (!data || typeof data !== 'object') return null;
-  const orig = data.originalimage?.source || null;
-  const thumb = data.thumbnail?.source || null;
-  const chosen = orig || thumb;
-  if (!chosen) return null;
+const buildImagePayload = (cardUrl, hdUrl = null, fallbackUrl = null) => {
+  const primary = cardUrl || hdUrl || fallbackUrl || null;
+  if (!primary) return null;
+  const highRes = hdUrl || primary;
+  const fallback = fallbackUrl || primary;
   return {
-    cardUrl: chosen,
-    hdUrl: orig || chosen,
-    fallbackCardUrl: thumb || orig || chosen,
-    fallbackHdUrl: orig || thumb || chosen,
+    cardUrl: primary,
+    hdUrl: highRes,
+    fallbackCardUrl: fallback,
+    fallbackHdUrl: highRes,
   };
 };
 
@@ -42115,6 +42101,326 @@ const resolveVehicleImageEntry = (vehicle, cachedEntry = null) => {
     loadedFromApi: false,
   };
 };
+
+function useVehicleImages(vehicles, priorityOptions = {}) {
+  const {
+    searchQuery = '',
+    selectedVehicle = null,
+    selectedCar = null,
+    lightboxVehicle = null,
+    compareIds = [],
+    filteredVehicles = null,
+  } = priorityOptions || {};
+
+  const activeFocusCar = selectedCar || selectedVehicle || lightboxVehicle || null;
+  const list = Array.isArray(vehicles) ? vehicles : [];
+
+  const initialCacheRef = useRef(null);
+  if (initialCacheRef.current === null) {
+    initialCacheRef.current = readImageCache();
+  }
+
+  const [imageMap, setImageMap] = useState(() => {
+    const seeded = {};
+    for (const v of list) {
+      if (!v?.id) continue;
+      const cached = initialCacheRef.current[v.id];
+      seeded[v.id] = resolveVehicleImageEntry(v, cached);
+    }
+    return seeded;
+  });
+
+  const titleToPayloadCacheRef = useRef({});
+  const summaryFallbackDoneRef = useRef(new Set());
+  const requestedBatchKeysRef = useRef(new Set());
+  const backgroundQueueRef = useRef([]);
+  const backgroundTimerRef = useRef(null);
+  const backgroundRunningRef = useRef(false);
+  const flushTimerRef = useRef(null);
+  const pendingUpdatesRef = useRef({});
+
+  const scheduleFlush = useCallback(() => {
+    if (flushTimerRef.current) return;
+    flushTimerRef.current = setTimeout(() => {
+      flushTimerRef.current = null;
+      const batch = pendingUpdatesRef.current;
+      pendingUpdatesRef.current = {};
+      const ids = Object.keys(batch);
+      if (ids.length === 0) return;
+
+      setImageMap((prev) => {
+        const next = { ...prev };
+        for (const id of ids) {
+          next[id] = { ...(next[id] || {}), ...batch[id], loadedFromApi: true };
+          initialCacheRef.current[id] = {
+            cardUrl: next[id].cardUrl,
+            hdUrl: next[id].hdUrl,
+            fallbackCardUrl: next[id].fallbackCardUrl,
+            fallbackHdUrl: next[id].fallbackHdUrl,
+          };
+        }
+        writeImageCache(initialCacheRef.current);
+        return next;
+      });
+    }, 50);
+  }, []);
+
+  const fetchSummarySingleFallback = useCallback(async (car) => {
+    if (!car?.wikiTitle || !car?.id) return null;
+    const dedupeKey = `${car.id}::${car.wikiTitle}`;
+    if (summaryFallbackDoneRef.current.has(dedupeKey)) {
+      return titleToPayloadCacheRef.current[normalizeWikiKey(car.wikiTitle)] || null;
+    }
+    summaryFallbackDoneRef.current.add(dedupeKey);
+
+    try {
+      const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(car.wikiTitle)}`;
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const orig = data?.originalimage?.source || null;
+      const thumb = data?.thumbnail?.source || null;
+      const payload = buildImagePayload(thumb || orig, orig || thumb, orig || thumb);
+      if (payload) {
+        titleToPayloadCacheRef.current[normalizeWikiKey(car.wikiTitle)] = payload;
+        if (data?.title) {
+          titleToPayloadCacheRef.current[normalizeWikiKey(data.title)] = payload;
+        }
+      }
+      return payload;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const fetchPageImagesBatch = useCallback(
+    async (carsChunk) => {
+      if (!Array.isArray(carsChunk) || carsChunk.length === 0) return;
+
+      const uniqueTitles = [];
+      const seenTitleKeys = new Set();
+      for (const car of carsChunk) {
+        const rawTitle = car?.wikiTitle ? String(car.wikiTitle).trim() : '';
+        if (!rawTitle) continue;
+        const normKey = normalizeWikiKey(rawTitle);
+        if (seenTitleKeys.has(normKey)) continue;
+        seenTitleKeys.add(normKey);
+        if (!Object.prototype.hasOwnProperty.call(titleToPayloadCacheRef.current, normKey)) {
+          uniqueTitles.push(rawTitle);
+        }
+      }
+
+      if (uniqueTitles.length > 0) {
+        const apiUrl =
+          `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
+          `&prop=pageimages&piprop=thumbnail&pithumbsize=960&redirects=1&titles=` +
+          uniqueTitles.map((t) => encodeURIComponent(t)).join('|');
+
+        try {
+          const res = await fetch(apiUrl, { headers: { Accept: 'application/json' } });
+          if (res.ok) {
+            const json = await res.json();
+            const query = json?.query || {};
+            const pages = query.pages || {};
+            const aliasToCanonical = new Map();
+
+            const registerAlias = (fromTitle, toTitle) => {
+              if (!fromTitle || !toTitle) return;
+              aliasToCanonical.set(normalizeWikiKey(fromTitle), normalizeWikiKey(toTitle));
+            };
+
+            for (const item of query.normalized || []) {
+              registerAlias(item.from, item.to);
+            }
+            for (const item of query.redirects || []) {
+              registerAlias(item.from, item.to);
+            }
+
+            const resolveCanonicalKey = (rawTitle) => {
+              let current = normalizeWikiKey(rawTitle);
+              const visited = new Set([current]);
+              while (aliasToCanonical.has(current)) {
+                const nextKey = aliasToCanonical.get(current);
+                if (visited.has(nextKey)) break;
+                visited.add(nextKey);
+                current = nextKey;
+              }
+              return current;
+            };
+
+            const pageByCanonicalKey = new Map();
+            for (const page of Object.values(pages)) {
+              if (!page || page.missing !== undefined || !page.title) continue;
+              const canonicalKey = normalizeWikiKey(page.title);
+              const thumbSrc = page.thumbnail?.source || null;
+              const payload = buildImagePayload(thumbSrc, thumbSrc, thumbSrc);
+              pageByCanonicalKey.set(canonicalKey, payload);
+              titleToPayloadCacheRef.current[canonicalKey] = payload;
+            }
+
+            for (const rawTitle of uniqueTitles) {
+              const origKey = normalizeWikiKey(rawTitle);
+              const canonicalKey = resolveCanonicalKey(rawTitle);
+              const payload =
+                pageByCanonicalKey.get(canonicalKey) ||
+                pageByCanonicalKey.get(origKey) ||
+                null;
+              titleToPayloadCacheRef.current[origKey] = payload;
+              titleToPayloadCacheRef.current[canonicalKey] = payload;
+            }
+          }
+        } catch {
+          // Netzwerkfehler beim Batch abfangen; Einzel-Fallback greift unten
+        }
+      }
+
+      for (const car of carsChunk) {
+        if (!car?.id) continue;
+        const cachedEntry = initialCacheRef.current[car.id];
+        if (cachedEntry?.cardUrl) continue;
+
+        const normKey = car.wikiTitle ? normalizeWikiKey(car.wikiTitle) : '';
+        let resolved = normKey ? titleToPayloadCacheRef.current[normKey] : null;
+
+        if (!resolved?.cardUrl && car.wikiTitle) {
+          resolved = await fetchSummarySingleFallback(car);
+        }
+
+        if (resolved?.cardUrl) {
+          pendingUpdatesRef.current[car.id] = resolved;
+          scheduleFlush();
+        }
+      }
+    },
+    [fetchSummarySingleFallback, scheduleFlush]
+  );
+
+  const runImmediateBatches = useCallback(
+    async (carsList) => {
+      const needed = carsList.filter(
+        (car) => car?.id && car?.wikiTitle && !initialCacheRef.current[car.id]?.cardUrl
+      );
+      if (needed.length === 0) return;
+
+      const chunks = [];
+      for (let i = 0; i < needed.length; i += BATCH_SIZE) {
+        chunks.push(needed.slice(i, i + BATCH_SIZE));
+      }
+
+      let index = 0;
+      const workerCount = Math.min(MAX_CONCURRENT_IMMEDIATE_BATCHES, chunks.length);
+      const runners = Array.from({ length: workerCount }, async () => {
+        while (index < chunks.length) {
+          const currentChunk = chunks[index];
+          index += 1;
+          await fetchPageImagesBatch(currentChunk);
+        }
+      });
+
+      await Promise.all(runners);
+    },
+    [fetchPageImagesBatch]
+  );
+
+  const pumpBackgroundQueue = useCallback(() => {
+    if (backgroundTimerRef.current) {
+      clearTimeout(backgroundTimerRef.current);
+      backgroundTimerRef.current = null;
+    }
+
+    if (backgroundRunningRef.current) return;
+    if (backgroundQueueRef.current.length === 0) return;
+
+    backgroundTimerRef.current = setTimeout(async () => {
+      backgroundTimerRef.current = null;
+      if (backgroundRunningRef.current) return;
+
+      const nextChunk = [];
+      while (backgroundQueueRef.current.length > 0 && nextChunk.length < BATCH_SIZE) {
+        const candidate = backgroundQueueRef.current.shift();
+        if (!candidate?.id || !candidate?.wikiTitle) continue;
+        if (initialCacheRef.current[candidate.id]?.cardUrl) continue;
+        const batchSignature = `bg::${candidate.id}::${candidate.wikiTitle}`;
+        if (requestedBatchKeysRef.current.has(batchSignature)) continue;
+        requestedBatchKeysRef.current.add(batchSignature);
+        nextChunk.push(candidate);
+      }
+
+      if (nextChunk.length > 0) {
+        backgroundRunningRef.current = true;
+        try {
+          await fetchPageImagesBatch(nextChunk);
+        } finally {
+          backgroundRunningRef.current = false;
+        }
+      }
+
+      if (backgroundQueueRef.current.length > 0) {
+        pumpBackgroundQueue();
+      }
+    }, BACKGROUND_BATCH_DELAY_MS);
+  }, [fetchPageImagesBatch]);
+
+  const { immediateCars, backgroundCars } = useMemo(() => {
+    const immediate = [];
+    const seenImmediate = new Set();
+
+    const pushImmediate = (car) => {
+      if (!car || !car.id || seenImmediate.has(car.id)) return;
+      seenImmediate.add(car.id);
+      immediate.push(car);
+    };
+
+    pushImmediate(activeFocusCar);
+
+    if (Array.isArray(compareIds)) {
+      for (const id of compareIds) {
+        const found = list.find((v) => v?.id === id);
+        pushImmediate(found);
+      }
+    }
+
+    const baseList = Array.isArray(filteredVehicles) ? filteredVehicles : list;
+    const visibleCount = Math.min(VISIBLE_IMMEDIATE_LIMIT, baseList.length);
+    for (let i = 0; i < visibleCount; i += 1) {
+      pushImmediate(baseList[i]);
+    }
+
+    const rest = [];
+    for (const car of list) {
+      if (!car?.id || seenImmediate.has(car.id)) continue;
+      if (initialCacheRef.current[car.id]?.cardUrl) continue;
+      rest.push(car);
+    }
+
+    return { immediateCars: immediate, backgroundCars: rest };
+  }, [activeFocusCar, compareIds, filteredVehicles, list, searchQuery]);
+
+  useEffect(() => {
+    const uncachedImmediate = immediateCars.filter(
+      (car) => car?.id && car?.wikiTitle && !initialCacheRef.current[car.id]?.cardUrl
+    );
+    if (uncachedImmediate.length > 0) {
+      runImmediateBatches(uncachedImmediate);
+    }
+
+    backgroundQueueRef.current = backgroundCars;
+    pumpBackgroundQueue();
+  }, [immediateCars, backgroundCars, runImmediateBatches, pumpBackgroundQueue]);
+
+  useEffect(() => {
+    return () => {
+      if (backgroundTimerRef.current) {
+        clearTimeout(backgroundTimerRef.current);
+      }
+      if (flushTimerRef.current) {
+        clearTimeout(flushTimerRef.current);
+      }
+    };
+  }, []);
+
+  return imageMap;
+}
 
 function useVehicleImages(vehicles, priorityOptions = {}) {
   const {
