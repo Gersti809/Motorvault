@@ -30890,6 +30890,7 @@ function CompareView({
           </div>
         ))}
       </div>
+    </div>
 
       {/* Numerischer Leistungsvergleich mit Balken */}
       <div className="bg-slate-900 rounded-2xl border border-slate-800/80 overflow-hidden mb-6">
