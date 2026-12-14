@@ -30784,8 +30784,7 @@ function CompareView({
           Seiten tauschen
         </button>
       </div>
-
-      {/* Fahrzeug-Auswahlkarten (Side-by-Side) */}
+{/* Fahrzeug-Auswahlkarten (Side-by-Side) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {[
           { side: 'Links', car: leftCar, onChange: onChangeLeft, accent: 'cyan' },
@@ -30793,10 +30792,12 @@ function CompareView({
         ].map(({ side, car, onChange, accent }) => (
           <div
             key={side}
-            className="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800/80 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out"
+            className={`group relative bg-slate-900 rounded-2xl border border-slate-800/80 hover:border-sky-400/60 transition-[border-color,transform,opacity] duration-150 ease-out ${
+              side === 'Links' ? 'z-20' : 'z-10'
+            }`}
           >
-            {/* Dropdown oben */}
-            <div className="p-4 bg-slate-900 flex items-center gap-3">
+            {/* Durchsuchbare Fahrzeugauswahl oben */}
+            <div className="relative z-30 p-4 bg-slate-900 rounded-t-2xl flex items-center gap-3">
               <span
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider shrink-0 ${
                   accent === 'cyan'
@@ -30806,20 +30807,53 @@ function CompareView({
               >
                 {side}
               </span>
-              <div className="relative flex-1 min-w-0">
-                <select
-                  value={car.id}
-                  onChange={(e) => onChange(e.target.value)}
-                  className="w-full appearance-none px-3.5 py-2 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-sky-400/60 cursor-pointer truncate"
-                >
-                  {vehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.fullName} ({v.years})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <CompareCarSelector
+                vehicles={vehicles}
+                selectedId={car.id}
+                onChange={onChange}
+                accent={accent}
+                label={side}
+              />
+            </div>
+
+            {/* Randloses 16:10-Bild mit nahtlosem dunklem Gradienten */}
+            <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
+              <CarImage vehicle={car} imageInfo={imageMap[car.id]} quality="card" />
+              <div className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-24 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(car)}
+                title="In Lightbox vergrößern"
+                aria-label={`${car.fullName} vergrößern`}
+                className="absolute top-3 right-3 p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Kurzinfo – -mt-px & z-10 gegen Subpixel-Linien + rounded-b-2xl */}
+            <div className="relative z-10 -mt-px px-5 pb-5 pt-2 flex items-center justify-between gap-3 bg-slate-900 rounded-b-2xl">
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-white truncate">{car.fullName}</h2>
+                <p className="text-xs text-slate-400 truncate">
+                  {car.years} · {car.drivetrainShort}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => onOpenDetail(car)}
+                className={`${UNDERLINE_HOVER_CLASS} text-xs font-semibold text-sky-400 hover:text-sky-300 cursor-pointer shrink-0 py-1`}
+              >
+                Datenblatt <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      {/* Numerischer Leistungsvergleich mit Balken */}
+      <div className="bg-slate-900 rounded-2xl border border-slate-800/80 overflow-hidden mb-6">
+        <div className="px-5 py-4 bg-slate-950/50 border-b border-slate-800/70">
             </div>
 
             {/* Randloses 16:10-Bild mit nahtlosem dunklem Gradienten */}
