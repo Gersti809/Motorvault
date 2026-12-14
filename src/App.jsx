@@ -394,6 +394,375 @@ const BRAND_NAMING_GUIDES = {
       'Der „Baby-Benz“ als C-Klasse-Urvater: Als 1982 der kompakte Mercedes-Benz 190 / 190 E (W201) erschien, trug er noch keinen Klassen-Buchstaben – erst sein Nachfolger W202 führte 1993 offiziell den Namen „C-Klasse“ ein.',
     ],
   },
+  "Chevrolet": {
+    title: 'Chevrolet Modell-, RPO- & V8-Motoren-Systematik',
+    summary:
+      'Chevrolet gliedert seine Sportwagen über klare Generationen-Codes (C1 bis C8 bei der Corvette) sowie historische Ausstattungs- und Performance-Kürzel (SS, Z06, ZR1, Z/28, ZL1), die ursprünglich aus internen Werks-Bestellcodes (RPO) entstanden. Bei Pickups ordnen vierstellige Zahlen die Nutzlastklasse, während Small-Block-, Big-Block-, LS- und LT-Kürzel die legendäre V8-Technik unter der Haube identifizieren.',
+    breakdown: [
+      {
+        code: 'C1 – C8 & Z06 / ZR1 / Grand Sport',
+        meaning:
+          'Die acht Corvette-Generationen seit 1953 (C1 bis zum Mittelmotor-C8). „Grand Sport“ kombiniert breites Chassis mit Basis-V8, „Z06“ steht für das hochdrehende Rennstrecken-Topmodell und „ZR1“ für die kompromisslose Topspeed-Speerspitze.',
+        example: 'Corvette C6 Z06, C7 Grand Sport, C8 ZR1',
+      },
+      {
+        code: 'SS / Z/28 / ZL1 (Camaro-Trims)',
+        meaning:
+          'Die Leistungspyramide bei Camaro und Muscle-Cars: „SS“ (Super Sport) bildet den klassischen V8-Einstieg, „Z/28“ das puristische Trans-Am-Track-Modell und „ZL1“ die kompressorgeladene Höchstleistungsstufe.',
+        example: 'Camaro SS, Camaro Z/28 (5. Gen), Camaro ZL1 1LE',
+      },
+      {
+        code: '1500 / 2500 HD / 3500 HD',
+        meaning:
+          'Bei Silverado, Suburban und Tahoe klassifizieren diese Zahlen die Nutzlast- und Rahmenklasse: 1500 entspricht dem Half-Ton-Allrounder, während 2500 HD und 3500 HD (Heavy Duty) für Schwerlast-Zugbetrieb ausgelegt sind.',
+        example: 'Silverado 1500 ZR2, Silverado 2500 HD, Suburban 1500',
+      },
+      {
+        code: 'Small-Block vs. Big-Block',
+        meaning:
+          'Klassische US-V8-Baugrößen: Der kompakte, drehfreudige „Small-Block“ (z. B. 327 oder 350 cui / 5,7 l) trieb Millionen Chevys an, während der größere, schwerere „Big-Block“ (396, 427, 454 cui) maximales Drehmoment lieferte.',
+        example: '350 Small-Block (5,7 l) vs. 454 Big-Block (7,4 l)',
+      },
+      {
+        code: 'LS- & LT-Motoren (LS3, LS7, LT4, LT6)',
+        meaning:
+          'Moderne Nachfolger des klassischen Small-Blocks: Die kompakten, extrem beliebten Aluminium-Pushrod-V8 der LS-Serie (Gen III/IV) und Direkteinspritzer-LT-Serie (Gen V) – bis hin zum 8.600/min-Flatplane-DOHC-V8 LT6 in der C8 Z06.',
+        example: 'LS7 (7,0 l), LS9 (Kompressor), LT4 (6,2 l SC), LT6 (5,5 l FPC)',
+      },
+    ],
+    quirks: [
+      'Geheime Bestellcodes als Kultnamen: Kürzel wie Z06, Z/28, ZR1 und ZL1 waren ursprünglich gar keine Marketingnamen, sondern nüchterne interne „Regular Production Option“-(RPO)-Kreuzchen auf dem Bestellzettel der Händler.',
+      'Stingray und Mittelmotor-Revolution: Der Beiname „Sting Ray / Stingray“ schmückte zunächst C2 und C3, kehrte nach 37 Jahren Pause mit der C7 zurück und begleitete die C8 2020 in die allererste Serien-Mittelmotor-Ära der Corvette.',
+    ],
+  },
+  "Nissan": {
+    title: 'Nissan Z-, Skyline-, Chassis- & Nismo-Systematik',
+    summary:
+      'Nissan benennt seine berühmtesten Sportwagen-Dynastien über prägnante Buchstaben-Zahlen-Kürzel für Generationen und Hubraum (wie 240Z–370Z, R32–R35 oder S13–S15) sowie weltberühmte Motoren-Codes wie RB26, SR20 und VR38. Die Motorsport-Abteilung Nismo und traditionsreiche Zusätze wie GT-R oder V-Spec trennen dabei klar zwischen Serie und Rennstrecken-Homologation.',
+    breakdown: [
+      {
+        code: '240Z – 370Z / Z (S30 – RZ34)',
+        meaning:
+          'Bei den Z-Sportwagen (in Japan „Fairlady Z“) entsprach die dreistellige Zahl klassisch dem Hubraum in Dezilitern × 10 (240Z = 2,4 l, 370Z = 3,7 l); in der Szene werden die Generationen per Chassis-Code S30 bis RZ34 unterschieden.',
+        example: '240Z (S30), 300ZX (Z32), 350Z (Z33), 370Z (Z34), Z (RZ34)',
+      },
+      {
+        code: 'Skyline & GT-R (R32 – R35 / V-Spec)',
+        meaning:
+          'Bis zum R34 war der GT-R („Gran Turismo Racer“) die allradgetriebene Topversion der Skyline-Reihe; „V-Spec“ (Victory Specification) feierte Motorsport-Erfolge mit schärferem Fahrwerk, aktivem Sperrdifferenzial und Aero-Upgrades.',
+        example: 'Skyline GT-R R32 / R33 / R34 V-Spec II, GT-R (R35)',
+      },
+      {
+        code: 'Silvia / SX (S13, S14, S15)',
+        meaning:
+          'Die legendäre S-Chassis-Familie leichter Heckantriebs-Coupés und Drift-Ikonen – in Japan als Silvia und 180SX bekannt, in Europa als 200SX und in Nordamerika als 240SX vermarktet.',
+        example: 'Silvia S13 / 180SX, S14 Kouki, S15 Spec-R',
+      },
+      {
+        code: 'RB26 / SR20 / VQ35 / VR38',
+        meaning:
+          'Nissans Motorcodes verraten Baureihe, Hubraum und Technik auf einen Blick: RB26DETT (2,6 l Reihensechser-Biturbo im GT-R), SR20DET (2,0 l Turbo-Vierzylinder in der Silvia), VQ (V6-Sauger) und VR38DETT (3,8 l V6-Biturbo im R35).',
+        example: 'RB26DETT, SR20DET, VQ35DE, VR38DETT',
+      },
+      {
+        code: 'Nismo (Nissan Motorsport)',
+        meaning:
+          'Die 1984 gegründete hauseigene Motorsport- und Tuning-Division: Nismo steht für ab Werk geschärfte Sondermodelle, handverlesene Komplettumbauten (wie 400R oder Z-Tune) und kompromisslose Track-Ableger.',
+        example: 'GT-R Nismo, 370Z Nismo, Nismo 400R, R34 Z-Tune',
+      },
+    ],
+    quirks: [
+      'Vom Datsun zum Nissan und die Trennung des GT-R: Bis Anfang der 1980er wurden Exportmodelle wie der 240Z unter dem Markennamen „Datsun“ verkauft – und 2007 löste Nissan den GT-R (R35) komplett von der bürgerlichen Skyline-Limousine ab.',
+      'Verwirrung bei 180SX, 200SX und 240SX: Alle drei Namen bezeichnen technisch eng verwandte S-Chassis-Schwestermodelle, deren Zahl schlicht an den jeweiligen Markt-Hubraum angepasst wurde (1,8 l Turbo in Japan, 2,0 l in Europa, 2,4 l Sauger in den USA).',
+    ],
+  },
+  "Volkswagen": {
+    title: 'Volkswagen Modell-, Kürzel- & Plattform-Systematik',
+    summary:
+      'Volkswagen ordnet seine Modellgenerationen über fortlaufende Ziffern (Golf Mk1 bis Mk8 bzw. Typ-Nummern wie Typ 1 und Typ 2), während prägnante drei- oder einbuchstabige Sportkürzel (GTI, GTD, GTE, R) sofort Antriebskonzept und Leistungsstufe klarstellen. Parallel bilden die „ID.“-Zahlen die vollelektrische Zukunftsfamilie ab.',
+    breakdown: [
+      {
+        code: 'Mk1 – Mk8 (Golf / Polo / Passat)',
+        meaning:
+          'Klare Generationen-Zählung der Kernbaureihen (im Deutschen auch Golf I bis VIII), ergänzt durch interne Plattform- und Werkscodes wie 17, 19E, 1J, 1K oder CD für exakte Teile- und Modellzuordnung.',
+        example: 'Golf I (Mk1), Golf IV (Mk4), Golf VII (Mk7), Golf VIII (Mk8)',
+      },
+      {
+        code: 'GTI / GTD / GTE / R',
+        meaning:
+          'Die klare Performance-Hierarchie: „GTI“ (Grand Touring Injection) steht für sportliche Frontantriebs-Benziner, „GTD“ für schnelle Diesel, „GTE“ für sportliche Plug-in-Hybride und „R“ für das allradgetriebene Topmodell.',
+        example: 'Golf GTI Clubsport, Golf GTD, Golf GTE, Golf R / R32',
+      },
+      {
+        code: 'Typ 1 / Typ 2 (T1 – T7)',
+        meaning:
+          'Historische VW-Typnummern aus der Nachkriegszeit: „Typ 1“ bezeichnet den legendären Käfer, „Typ 2“ den Transporter/Bulli über die Generationen T1 bis T7 (sowie „Typ 3“ für VW 1500/1600 und „Typ 14“ für Karmann Ghia).',
+        example: 'Typ 1 Käfer, Typ 2 Bulli (T1 Samba – T6.1 / T7 Multivan)',
+      },
+      {
+        code: 'ID.-Elektrofamilie (ID.3 – ID. Buzz)',
+        meaning:
+          'Volkswagens reine Elektro-Baureihe auf der MEB-Plattform: Die Ziffer ordnet das Fahrzeugsegment ein (ID.3 Kompaktklasse, ID.4/ID.5 SUV, ID.7 Mittelklasse), während „GTX“ sportliche Allrad-EVs kennzeichnet.',
+        example: 'ID.3 GTX, ID.4, ID.7 Tourer, ID. Buzz',
+      },
+      {
+        code: 'TSI / TDI / VR6 / DSG / 4Motion',
+        meaning:
+          'Die prägenden Technik-Markenzeichen aus Wolfsburg: TSI (Turbo-Direkteinspritzer-Benziner), TDI (Turbodiesel), VR6 (kompakter Engwinkel-Sechszylinder), DSG (Doppelkupplungsgetriebe) und 4Motion (Allradantrieb).',
+        example: 'Golf R32 (VR6 + 4Motion + DSG), Passat 2.0 TDI',
+      },
+    ],
+    quirks: [
+      'Vom Wind getauft: Viele der berühmtesten VW-Modellnamen stammen aus der Meteorologie – „Golf“ vom Golfstrom, „Passat“ vom Passatwind, „Scirocco“ vom heißen Mittelmeerwind, „Bora“ vom Adriawind und „Jetta“ vom Jetstream.',
+      'Warum der Golf in den USA „Rabbit“ hieß: Für den nordamerikanischen Markt taufte Volkswagen Golf I und Golf V zeitweise in „VW Rabbit“ um, da der Name Golf dort zu stark mit der elitären Sportart statt mit Dynamik assoziiert wurde.',
+    ],
+  },
+  "Honda": {
+    title: 'Honda Chassis-, Type-R- & VTEC-Motoren-Systematik',
+    summary:
+      'In der Honda-Welt sind dreistellige interne Chassis-Codes (wie EG6, EK9, EP3, FK8, FL5, NA1 oder AP1) deutlich wichtiger als reine Baujahre, da sie jede Generation und Karosserieform exakt abgrenzen. Sport-Embleme wie Type R, Si und Euro R markieren zusammen mit der variablen Ventilsteuerung VTEC und legendären Motorenfamilien (B- und K-Serie) das Hochdrehzahl-Erbe der Marke.',
+    breakdown: [
+      {
+        code: 'EG / EK / EP3 / FK8 / FL5 (Civic-Codes)',
+        meaning:
+          'Interne Modellcodes der wichtigsten sportlichen Civic-Generationen (meist Teil der Fahrgestellnummer), anhand derer Enthusiasten sofort Bauzeit, Karosserie und Motorenära erkennen.',
+        example: 'Civic VTi (EG6), Civic Type R (EK9, EP3, FN2, FK8, FL5)',
+      },
+      {
+        code: 'NA1 / NA2 / AP1 / AP2 / DC2',
+        meaning:
+          'Legendäre Chassis-Codes der großen Honda-Sportwagen-Ikonen: NA1/NA2 für den ersten Mittelmotor-NSX, AP1/AP2 für den 9.000/min-Roadster S2000 und DC2/DC5 für den Integra Type R.',
+        example: 'NSX-R (NA1/NA2), S2000 (AP1/AP2), Integra Type R (DC2)',
+      },
+      {
+        code: 'Type R / Si / Euro R',
+        meaning:
+          'Die Sport-Hierarchie: „Si“ (Sport Injected) bezeichnet dynamische Alltags-Sportmodelle, „Euro R“ geschärfte JDM-Accord-Limousinen und „Type R“ (Racing) die kompromisslosen Leichtbau- und Track-Speerspitzen.',
+        example: 'Civic Si, Accord Euro R (CL1/CL7), Civic / Integra / NSX Type R',
+      },
+      {
+        code: 'VTEC & i-VTEC',
+        meaning:
+          '„Variable Valve Timing and Lift Electronic Control“: Bei hohen Drehzahlen schaltet das System mechanisch auf ein schärferes Nockenprofil um – berühmt für den hör- und spürbaren Leistungsschub jenseits von 5.500–6.000 U/min.',
+        example: 'DOHC VTEC (B16A, F20C), i-VTEC (K20A), VTEC Turbo (K20C1)',
+      },
+      {
+        code: 'B-Serie / K-Serie / F20C',
+        meaning:
+          'Ikonische Vierzylinder-Motorenfamilien mit über 100 PS Literleistung ohne Aufladung: die klassische B-Serie (B16/B18), die extrem vielseitige K-Serie (K20/K24) und der bis 9.000/min drehende F20C im S2000.',
+        example: 'B16B (185 PS), B18C6, K20A (220 PS), K20C1 (329 PS Turbo)',
+      },
+    ],
+    quirks: [
+      'Rotes H-Emblem & Championship White: Seit dem ersten NSX-R von 1992 tragen ausschließlich echte Type-R-Modelle das rote Honda-Logo und die historische Traditionsfarbe „Championship White“ – eine direkte Hommage an Hondas allerersten Formel-1-Sieg 1965 (RA272).',
+      'Honda vs. Acura in Nordamerika: Um im US-Premiumsegment anzutreten, gründete Honda 1986 die Luxusmarke Acura – weshalb Ikonen wie der Honda NSX und der Integra Type R in Nordamerika offiziell als Acura NSX und Acura Integra vermarktet wurden.',
+    ],
+  },
+  "Audi": {
+    title: 'Audi Baureihen-, Plattform- & quattro-Systematik',
+    summary:
+      'Audi gliedert seine Pkw-Palette seit 1994 klar nach Buchstaben für die Fahrzeugkategorie („A“ für Pkw, „Q“ für SUVs, „S“ und „RS“ für Sportmodelle) und aufsteigenden Ziffern für die Größenklasse. Enthusiasten unterscheiden die Generationen präzise über interne Plattform-Codes (B-, C-, D- und Typ-8-Reihen), während quattro, TFSI und e-tron die Antriebstechnik definieren.',
+    breakdown: [
+      {
+        code: 'A1 – A8 / Q2 – Q8 / e-tron',
+        meaning:
+          'Die Kern-Architektur: „A“ steht für klassische Limousinen, Avant-Kombis und Sportbacks (von A1 bis Oberklasse A8), „Q“ für die SUV-Reihe (Q2 bis Q8) und „e-tron“ markiert vollelektrische Modelle.',
+        example: 'A3 Sportback, A6 Avant, Q7, RS e-tron GT',
+      },
+      {
+        code: 'S vs. RS (Audi Sport)',
+        meaning:
+          '„S“-Modelle (z. B. S3, S4, S6) bieten dezente, alltagstaugliche Allrad-Sportlichkeit, während „RS“ (RennSport, von der Audi Sport GmbH) kompromisslose Höchstleistung mit sichtbar verbreiterten Kotflügeln liefert.',
+        example: 'S4 (B8) vs. RS 4 Avant, RS 6 Avant, RS 3 (5-Zylinder)',
+      },
+      {
+        code: 'quattro (Allradantrieb)',
+        meaning:
+          'Seit dem Ur-quattro von 1980 Audis prägendstes Markenzeichen (bewusst kleingeschrieben): Je nach Plattform als mechanischer Torsen-/Kronenrad-Allrad (Längsmotor), Haldex-Kupplung (Quermotor) oder elektrischer e-quattro.',
+        example: 'Audi Ur-quattro, Sport quattro, RS 6 Avant quattro',
+      },
+      {
+        code: 'Plattform-Codes (B5–B9 / C4–C8 / D2–D5 / 8P–8Y)',
+        meaning:
+          'Interne Generationsbezeichnungen für die wichtigsten Modellreihen: „B“ = Mittelklasse (A4/A5), „C“ = obere Mittelklasse (A6/A7), „D“ = Oberklasse (A8) und „8L/8P/8V/8Y“ = Kompaktklasse (A3).',
+        example: 'RS 4 (B5/B7/B9), RS 6 (C5/C6/C7/C8), S8 (D2–D5), RS 3 (8P/8V/8Y)',
+      },
+      {
+        code: 'TFSI / TDI / Avant / Sportback',
+        meaning:
+          'Antriebs- und Aufbau-Kürzel: TFSI kennzeichnet aufgeladene Benzin-Direkteinspritzer, TDI Turbodiesel (auch mit Le-Mans-Siegerhistorie), „Avant“ Audis sportliche Kombis und „Sportback“ fünftürige Schräghecks.',
+        example: '2.5 TFSI (5-Zyl.), 3.0 TDI, RS 6 Avant, RS 7 Sportback',
+      },
+    ],
+    quirks: [
+      'Zahlen-Experiment 35 / 45 / 55 TFSI & Gerade/Ungerade: 2017 ersetzte Audi Hubraumangaben durch zweistellige Leistungsklassen (z. B. 45 TFSI), und 2023 sollten kurzzeitig gerade Nummern für Elektroautos (A6 e-tron) und ungerade für Verbrenner (neuer A5 statt A4) stehen – 2025 ruderte Audi teilweise wieder zurück zur klassischen Logik.',
+      'Der allererste RS entstand bei Porsche: Der legendäre Audi RS2 Avant (1994) wurde gemeinsam mit Porsche in Zuffenhausen entwickelt und montiert – inklusive Porsche-Bremsen, -Spiegeln, -Felgen und kleinem Porsche-Schriftzug im RS2-Emblem.',
+    ],
+  },
+  "Mitsubishi": {
+    title: 'Mitsubishi Evolution-, VR-4- & Ralliart-Systematik',
+    summary:
+      'Mitsubishis Performance-Geschichte ist untrennbar mit der Rallye-Weltmeisterschaft und der Rallye Dakar verbunden. Römische Ziffern gliedern die legendäre Lancer-Evolution-Dynastie (Evo I bis X), während Ausstattungs- und Tuning-Kürzel wie GSR, RS, MR, FQ und Ralliart sowie Kult-Codes wie VR-4 und 4G63T den Charakter jedes Modells exakt festlegen.',
+    breakdown: [
+      {
+        code: 'Lancer Evolution I – X',
+        meaning:
+          'Die zehn Generationen von Mitsubishis Allrad-Turbo-Rallye-Ikone (1992–2016) über die Chassis-Epochen CD9A/CE9A (I–III), CN9A/CP9A (IV–VI), CT9A (VII–IX) und CZ4A (X) mit aktivem Giermoment-Allrad AYC/ACD.',
+        example: 'Evo VI Tommi Mäkinen Edition, Evo IX, Evo X Final Edition',
+      },
+      {
+        code: 'GSR / RS / MR / FQ (Evo-Trims)',
+        meaning:
+          '„GSR“ bezeichnet die voll ausgestattete Straßenversion, „RS“ (Rally Sport) das radikale Leichtbau-Basismodell ohne Klima/Radio (mit Kurbelfenstern & mech. Sperren), „MR“ (Mitsubishi Racing) geschärfte Bilstein-/Alu-Dach-Versionen und „FQ“ extrem hochgezüchtete UK-Editionen.',
+        example: 'Evo IX RS, Evo VIII MR FQ-400, Evo X GSR',
+      },
+      {
+        code: 'VR-4 / 3000GT (GTO) / Pajero',
+        meaning:
+          'Weitere Säulen der Marke: „VR-4“ (Viscous Realtime 4WD) im Galant war der direkte technische Vorläufer des Lancer Evo; 3000GT/GTO bot V6-Biturbo samt aktiver Aero, und der Pajero dominierte 12-mal die Rallye Dakar.',
+        example: 'Galant VR-4, 3000GT VR-4, Pajero Evolution (V55W)',
+      },
+      {
+        code: '4G63T & 4B11T (Motoren-Ikonen)',
+        meaning:
+          'Der unverwüstliche 2,0-Liter-Grauguss-Turbo-Vierzylinder 4G63T trieb Galant VR-4 und alle Lancer Evolution von Evo I bis Evo IX an, bevor im Evo X der leichtere Vollaluminium-Turbo 4B11T übernahm.',
+        example: '4G63T (280–405 PS), 4B11T (295 PS)',
+      },
+      {
+        code: 'Ralliart',
+        meaning:
+          'Die offizielle Motorsport- und Performance-Sparte von Mitsubishi (1984 gegründet), verantwortlich für die WRC- und Dakar-Werkseinsätze, Werks-Tuningteile sowie sportliche Zwischenmodelle wie den Lancer Ralliart.',
+        example: 'Colt CZT / Ralliart, Lancer Ralliart, Evo VI Ralliart',
+      },
+    ],
+    quirks: [
+      'Was bedeutet „FQ“ bei den britischen Evos? Offiziell behauptete Mitsubishi UK stets, das Kürzel bei FQ-300, FQ-360 und dem 405 PS starken FQ-400 stehe für „Fastest Quality“ – doch in der Szene gilt als offenes Geheimnis, dass es für „F***ing Quick“ stand!',
+      'Drei Namen für ein Geländewagen-Denkmal: Weil „Pajero“ im spanischen Sprachraum ein derbes Schimpfwort ist, verkaufte Mitsubishi seinen Dakar-König in Spanien und Amerika als „Montero“ und in Großbritannien als „Shogun“.',
+    ],
+  },
+  "Mazda": {
+    title: 'Mazda MX-, Wankel-RX-, Zahlen- & Skyactiv-Systematik',
+    summary:
+      'Mazda kombiniert eine klare moderne Zahlen-Logik (Mazda2, Mazda3, Mazda6 sowie CX-SUVs) mit zweibuchstabigen Sportwagen-Kürzeln, die für die Marken-DNA aus Leichtbau („Jinba Ittai“) und Kreiskolbenmotor stehen. Bei Enthusiasten sind vor allem die zweistelligen Chassis-Codes von MX-5 (NA–ND) und RX-7 (FB–FD) fest im Sprachgebrauch verankert.',
+    breakdown: [
+      {
+        code: 'MX-5 (NA, NB, NC, ND)',
+        meaning:
+          'Die vier Generationen des meistverkauften Roadsters der Welt seit 1989: NA (Ur-Modell mit Klappscheinwerfern), NB (feste Scheinwerfer), NC (breiter, auch als Klappdach) und ND (radikale Rückkehr zum Leichtbau um 1.000 kg).',
+        example: 'MX-5 NA (1989), NB, NC, ND RF (Retractable Fastback)',
+      },
+      {
+        code: 'RX-7 (FB / FC / FD) & RX-8 / 13B',
+        meaning:
+          '„RX“ steht für „Rotary Experimental“ (Kreiskolben-/Wankelmotor): Vom ersten RX-7 (SA22C/FB) über den kantigen FC bis zur Biturbo-Skulptur FD3S und dem viertürigen RX-8 – angetrieben vom legendären Zweischeiben-Wankel 13B.',
+        example: 'RX-7 Spirit R (FD3S, 13B-REW), RX-8 (13B-MSP Renesis)',
+      },
+      {
+        code: 'Mazda2 / 3 / 6 & CX-3 bis CX-90',
+        meaning:
+          'Seit den 2000ern ordnet eine Ziffer direkt hinter dem Markennamen das Pkw-Segment (2 = Kleinwagen, 3 = Kompakt, 6 = Mittelklasse), während „CX“ (Crossover) alle SUV-Baureihen vom kompakten CX-30 bis zum Reihensechszylinder-CX-60/CX-90 markiert.',
+        example: 'Mazda3, Mazda6, CX-5, CX-60, CX-90',
+      },
+      {
+        code: 'MPS / Mazdaspeed',
+        meaning:
+          'Mazdas hauseigene Performance-Linie der 2000er Jahre: In Europa unter dem Kürzel „MPS“ (Mazda Performance Series), in Nordamerika als „Mazdaspeed“ für Turbo-Hot-Hatches und Allrad-Limousinen vermarktet.',
+        example: 'Mazda3 MPS (BK/BL), Mazda6 MPS (Allrad-Turbo), Mazdaspeed MX-5',
+      },
+      {
+        code: 'Skyactiv-G / Skyactiv-X / e-Skyactiv R-EV',
+        meaning:
+          'Mazdas eigenwillige Motoren-Philosophie abseits des Downsizing-Trends: hochverdichtete Saugmotoren (Skyactiv-G), Kompressionszündungs-Benziner (Skyactiv-X) und im MX-30 R-EV sogar die Rückkehr des Wankelmotors als Range Extender.',
+        example: 'Skyactiv-G 2.0, e-Skyactiv X, MX-30 e-Skyactiv R-EV',
+      },
+    ],
+    quirks: [
+      'Drei Namen für denselben Kult-Roadster: Der MX-5 („Mazda Experimental Project 5“) hieß in Nordamerika jahrelang „Miata“ (althochdeutsch für Lohn/Belohnung) und in Japan bei seiner Einführung 1989 „Eunos Roadster“.',
+      'Der Wankel-Triumph von Le Mans 1991: Mit dem ohrenbetäubend kreischenden Vierscheiben-Wankel 26B gewann der Mazda 787B als erster japanischer Hersteller überhaupt die 24 Stunden von Le Mans – woraufhin die FIA Kreiskolbenmotoren ab 1992 faktisch verbot.',
+    ],
+  },
+  "Subaru": {
+    title: 'Subaru Impreza-, WRX-STI- & Boxer-Allrad-Systematik',
+    summary:
+      'Subaru verdankt seinen weltweiten Kultstatus zwei technischen Markenzeichen, die fast die gesamte Modellpalette prägen: tiefliegende Boxermotoren und den permanenten symmetrischen Allradantrieb. Besonders die Rallye-Ikonen Impreza, WRX und STI werden in der Szene über präzise Chassis-Codes, prägnante Scheinwerfer-Spitznamen und legendäre Motorfamilien (EJ & FA) unterschieden.',
+    breakdown: [
+      {
+        code: 'GC8 / GD / GR / VA / VB',
+        meaning:
+          'Die Chassis-Generationen von Impreza WRX und WRX STI: GC8 (1. Gen Rallye-Legende, inkl. 22B), GD (2. Gen mit drei Front-Facelifts), GR/GV (3. Gen Hatchback & Sedan), VA (eigenständiger WRX/STI) und VB (aktuelle Generation).',
+        example: 'Impreza 22B-STi (GC8), WRX STI (GDB), WRX STI (VA)',
+      },
+      {
+        code: 'Bugeye / Blobeye / Hawkeye (GD-Ära)',
+        meaning:
+          'Weltweit gebräuchliche Enthusiasten-Spitznamen für die drei markanten Scheinwerfer-Designs der zweiten Impreza-Generation (2000–2007): runde „Bugeye“ (2000–02), eckige „Blobeye“ (2003–05) und scharfe „Hawkeye“ (2006–07).',
+        example: '2001 Bugeye, 2004 Blobeye, 2006 Hawkeye STI',
+      },
+      {
+        code: 'WRX & STI (Subaru Tecnica International)',
+        meaning:
+          '„WRX“ steht für „World Rally Experimental“ und kennzeichnet die Turbo-Allrad-Sportmodelle, während „STI“ (die 1988 gegründete Motorsport-Abteilung) die geschärften Topmodelle mit DCCD-Mitteldifferenzial, Brembo-Bremsen und großem Heckflügel krönt.',
+        example: 'Impreza WRX, WRX STI, Forester STI, S209',
+      },
+      {
+        code: 'EJ20 / EJ25 vs. FA20 / FA24 (Boxer)',
+        meaning:
+          'Die Motorengenerationen: Der legendäre EJ20/EJ25 (2,0 bzw. 2,5 l Turbo) prägte mit ungleichlangen Krümmern das unverwechselbare tiefe „Boxer-Bollern“, während die moderneren Direkteinspritzer FA20/FA24 in BRZ und neuem WRX arbeiten.',
+        example: 'EJ207 (8.000/min JDM), EJ257 (300 PS), FA24F (WRX VB)',
+      },
+      {
+        code: 'Symmetrical AWD & DCCD',
+        meaning:
+          'Durch den längs eingebauten Boxermotor liegen Motor, Getriebe und Kardanwelle exakt auf einer symmetrischen Mittelachse für optimale Balance – im STI lässt sich die Kraftverteilung per „Driver Controlled Center Differential“ (DCCD) manuell regeln.',
+        example: 'Outback, Forester, Legacy GT, WRX STI (DCCD)',
+      },
+    ],
+    quirks: [
+      'Trennung von Impreza und WRX: Seit 2014 (Generation VA) sind Impreza (braver Alltags-Kompakter) und WRX / WRX STI zwei komplett eigenständige Baureihen – der Name „Impreza“ verschwand aus dem Titel der Sportmodelle.',
+      'Sechs Sterne & Kirschblüten-Pink: „Subaru“ ist der japanische Name des Siebengestirns (Plejaden) und zeigt sechs Sterne im Logo (für die Fusion von fünf Firmen zu Fuji Heavy Industries); das typische Pink der STI-Logos („Cherry Blossom Red“) symbolisiert japanische Kirschblüten.',
+    ],
+  },
+  "Dodge": {
+    title: 'Dodge Muscle-Car-Hierarchie, HEMI- & Viper-Systematik',
+    summary:
+      'Dodge zelebriert amerikanische Muscle-Car-Tradition mit einer fein abgestuften, extrem bildhaften Leistungs-Hierarchie, die vom V6-Einstieg bis zum straßenzugelassenen Dragster mit über 1.000 PS reicht. Historische Motorsport-Kürzel wie R/T, Scat Pack, SRT und ACR sowie der legendäre Name HEMI machen jede Motorisierung auf den ersten Blick erkennbar.',
+    breakdown: [
+      {
+        code: 'SXT / GT / R/T / Scat Pack',
+        meaning:
+          'Die Kernstufen bei Challenger und Charger: SXT und GT bilden die V6-Basis (auch mit Allrad), „R/T“ (Road/Track) markiert seit 1967 den klassischen 5,7-Liter-V8-Einstieg und „Scat Pack“ bringt den großen 6,4-Liter-392-HEMI-Sauger.',
+        example: 'Charger R/T, Challenger R/T Scat Pack Widebody',
+      },
+      {
+        code: 'SRT / Hellcat / Redeye / Demon',
+        meaning:
+          'Die kompressorgeladene Eskalationsleiter der Street & Racing Technology (SRT): Hellcat (717 PS), Hellcat Redeye (808 PS), Jailbreak und die extremen Drag-Strip-Sondermodelle Demon (840 hp) sowie Demon 170 (1.025 hp auf E85).',
+        example: 'Charger SRT Hellcat Redeye, Challenger SRT Demon 170',
+      },
+      {
+        code: 'HEMI V8 (5.7 / 6.4 „392“ / 6.2 SC)',
+        meaning:
+          'Benannt nach den halbkugelförmigen („hemispherical“) Brennräumen der historischen 426-HEMI-Rennmotoren: Heute unterscheidet Dodge den 5,7-l-Sauger, den 6,4-l-Sauger („392“ = Kubikzoll) und den 6,2-l-Kompressor-HEMI.',
+        example: '426 HEMI (1966), 392 HEMI (6,4 l), 6.2L Supercharged HEMI',
+      },
+      {
+        code: 'Viper (SR I – VX) & ACR',
+        meaning:
+          'Dodges kompromissloser V10-Supersportwagen über fünf Generationen (SR I/II, ZB I/II, VX) mit bis zu 8,4 Litern Hubraum; „ACR“ (American Club Racer) kennzeichnet die radikalen Flügel-Track-Versionen mit zahlreichen Rundenrekorden.',
+        example: 'Viper GTS (SR II), Viper SRT-10, Viper ACR Extreme (VX)',
+      },
+      {
+        code: 'Widebody / Last Call / Daytona',
+        meaning:
+          'Spezielle Performance- und Traditions-Editionen: „Widebody“ verbreitert die Kotflügel für 305er-Reifen rundum, „Daytona“ zitiert das geflügelte 1969er NASCAR-Aero-Car (und den neuen E-Charger) und „Last Call“ verabschiedete 2023 die V8-Ära.',
+        example: 'Charger Daytona (1969 / 2024), Challenger Last Call Black Ghost',
+      },
+    ],
+    quirks: [
+      'Was bedeutet „Scat Pack“? Der Name entstand 1968 als augenzwinkernde Anspielung auf Frank Sinatras „Rat Pack“ und den englischen Ausdruck „scat!“ („hau ab / mach dich aus dem Staub!“) – erkennbar an der   rennfahrenden Biene („Super Bee“) am Kotflügel.',
+      'Abspaltung von Ram Trucks: Bis 2009 liefen Amerikas berühmte Pickups unter dem Namen „Dodge Ram“ (inklusive des wilden Viper-V10-Pickups Ram SRT-10), bevor Fiat-Chrysler „Ram“ als eigenständige Nutzfahrzeug-Marke mit dem Widder-Logo ausgliederte.',
+    ],
+  },
 };
 
 // Dynamischer Fallback für zukünftig ergänzte Marken ohne eigenen Guide-Eintrag
