@@ -30850,47 +30850,6 @@ function CompareView({
           </div>
         ))}
       </div>
-      
-      {/* Numerischer Leistungsvergleich mit Balken */}
-      <div className="bg-slate-900 rounded-2xl border border-slate-800/80 overflow-hidden mb-6">
-        <div className="px-5 py-4 bg-slate-950/50 border-b border-slate-800/70">
-            </div>
-
-            {/* Randloses 16:10-Bild mit nahtlosem dunklem Gradienten */}
-            <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
-              <CarImage vehicle={car} imageInfo={imageMap[car.id]} quality="card" />
-              <div className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-24 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
-              <button
-                type="button"
-                onClick={() => onOpenLightbox(car)}
-                title="In Lightbox vergrößern"
-                aria-label={`${car.fullName} vergrößern`}
-                className="absolute top-3 right-3 p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-slate-200 transition-[border-color,transform,opacity] duration-150 ease-out active:scale-[0.96] cursor-pointer"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Kurzinfo – -mt-px & z-10 gegen Subpixel-Linien */}
-            <div className="relative z-10 -mt-px px-5 pb-5 pt-2 flex items-center justify-between gap-3 bg-slate-900">
-              <div className="min-w-0">
-                <h2 className="text-lg font-bold text-white truncate">{car.fullName}</h2>
-                <p className="text-xs text-slate-400 truncate">
-                  {car.years} · {car.drivetrainShort}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenDetail(car)}
-                className={`${UNDERLINE_HOVER_CLASS} text-xs font-semibold text-sky-400 hover:text-sky-300 cursor-pointer shrink-0 py-1`}
-              >
-                Datenblatt <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
 
       {/* Numerischer Leistungsvergleich mit Balken */}
       <div className="bg-slate-900 rounded-2xl border border-slate-800/80 overflow-hidden mb-6">
