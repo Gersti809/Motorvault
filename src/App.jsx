@@ -42096,6 +42096,25 @@ const pickCleanWikiImage = (data) => {
   };
 };
 
+const resolveVehicleImageEntry = (vehicle, cachedEntry = null) => {
+  if (cachedEntry && cachedEntry.cardUrl) {
+    return { ...cachedEntry, loadedFromApi: true };
+  }
+  const fallbackUrl =
+    (typeof buildSpecialFilePathUrl === 'function' && vehicle?.wikiFile
+      ? buildSpecialFilePathUrl(vehicle.wikiFile)
+      : null) ||
+    vehicle?.image ||
+    vehicle?.img ||
+    '';
+  return {
+    cardUrl: fallbackUrl,
+    hdUrl: fallbackUrl,
+    fallbackCardUrl: fallbackUrl,
+    fallbackHdUrl: fallbackUrl,
+    loadedFromApi: false,
+  };
+};
 
 function useVehicleImages(vehicles, priorityOptions = {}) {
   const {
